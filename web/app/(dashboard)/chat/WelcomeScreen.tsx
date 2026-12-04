@@ -87,7 +87,7 @@ export function WelcomeScreen({
         <div className="absolute bottom-[-10%] right-[-5%] h-[42%] w-[48%] rounded-full bg-secondary-container/20 blur-[110px]" />
       </div>
 
-      <div className="relative mx-auto flex w-full min-w-0 max-w-4xl flex-col items-center px-4 py-8 pb-12 md:px-6 md:py-10 md:pb-14">
+      <div className="relative mx-auto flex w-full min-w-0 max-w-3xl flex-col items-center px-4 py-8 pb-12 md:px-6 md:py-10 md:pb-14">
         <div className="mb-10 flex flex-col items-center text-center md:mb-12">
           <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-secondary-container/40 bg-secondary-container/30 px-4 py-1.5 text-on-secondary-container backdrop-blur-md">
             <BadgeCheck className="size-4 shrink-0" aria-hidden />
@@ -105,35 +105,31 @@ export function WelcomeScreen({
           </p>
         </div>
 
-        <div className="grid w-full max-w-4xl grid-cols-1 gap-6 md:grid-cols-2">
+        <div className="grid w-full grid-cols-1 gap-3 md:grid-cols-2">
           {SUGGESTED_PROMPTS.map(
             ({ title, description, prompt, tone, Icon }, i) => (
               <button
                 key={`${i}-${title}`}
                 type="button"
                 onClick={() => onSuggestionClick(prompt)}
-                className="glass-card group rounded-2xl p-6 text-left transition-transform duration-300 hover:-translate-y-1"
+                className="group flex items-start gap-3 rounded-2xl border border-border/70 bg-card p-4 text-left transition-colors hover:border-primary/40 hover:bg-muted/50"
               >
-                <div
-                  className={`mb-4 flex size-10 items-center justify-center rounded-full transition-transform ${toneIconWrap[tone]}`}
+                <span
+                  className={`flex size-9 shrink-0 items-center justify-center rounded-xl transition-transform ${toneIconWrap[tone]}`}
                 >
-                  <Icon className="size-5" strokeWidth={2} />
-                </div>
-                <h3 className="font-body-lg text-body-lg font-semibold text-on-surface">
-                  {title}
-                </h3>
-                <p className="font-legal-sm text-legal-sm mt-2 text-on-surface-variant">
-                  {description}
-                </p>
+                  <Icon className="size-[18px]" strokeWidth={2} />
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-sm font-semibold text-foreground">{title}</span>
+                  <span className="mt-1 block text-[13px] leading-snug text-muted-foreground">
+                    {description}
+                  </span>
+                </span>
               </button>
             )
           )}
         </div>
 
-        <p className="font-legal-sm mt-10 max-w-2xl text-center text-[12px] text-on-surface-variant/70">
-          EduLaw AI có thể đưa ra thông tin chưa hoàn toàn chính xác. Vui lòng
-          kiểm chứng lại với văn bản quy phạm pháp luật gốc.
-        </p>
       </div>
     </div>
   );

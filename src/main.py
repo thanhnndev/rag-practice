@@ -22,6 +22,7 @@ from src.api.eval_router import router as eval_router
 from src.api.audit_router import router as audit_router
 from src.api.health_router import router as health_router
 from src.api.tools_router import router as tools_router
+from src.api.documents_router import router as documents_router
 from src.core.config import DB_URL, MODEL_PRELOAD_REQUIRED, PRELOAD_MODELS, RATE_LIMIT_PER_KEY
 from src.db.database import Base, get_db
 from src.core.logging import setup_logging, get_logger
@@ -222,3 +223,4 @@ app.include_router(audit_router)
 app.include_router(health_router)
 app.include_router(tools_router)
 app.include_router(eval_router)
+app.include_router(documents_router)

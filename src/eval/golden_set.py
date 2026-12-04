@@ -90,6 +90,12 @@ def citation_cases(articles: list[dict]) -> list[dict]:
     return cases
 
 
+def amendment_reference(number: str, sources: list) -> str:
+    """Say what each amending article did: a repealed article must not be described as merely amended."""
+    return f"Điều {number}: " + "; ".join(
+        f"{(action or 'Sửa đổi, bổ sung').lower()} bởi Điều {article} văn bản {doc}" for doc, article, action in sources)
+
+
 def amendment_cases(client: OpenAI, conn, count: int, rng: random.Random) -> list[dict]:
     from neo4j import GraphDatabase
 
@@ -97,7 +103,7 @@ def amendment_cases(client: OpenAI, conn, count: int, rng: random.Random) -> lis
         rows = driver.execute_query("""
             MATCH (s:Article)-[r:AMENDS_ARTICLE]->(t:Article)<-[:HAS_ARTICLE]-(d:Document)
             RETURN t.id AS id, t.number AS number, t.title AS title, d.doc_number AS doc_number,
-                   d.title AS doc_title, collect(DISTINCT [s.doc_number, s.number]) AS sources
+                   d.title AS doc_title, collect(DISTINCT [s.doc_number, s.number, r.action]) AS sources
             ORDER BY doc_number, number""", database_=config.NEO4J_DATABASE).records
     cases = []
     for row in rng.sample(rows, min(count, len(rows))):
@@ -108,8 +114,7 @@ def amendment_cases(client: OpenAI, conn, count: int, rng: random.Random) -> lis
                         f"đã được sửa đổi, bổ sung như thế nào?",
             "expected": [{"doc_number": row["doc_number"], "article": row["number"]}],
             "expected_amended_by": sorted({source[0] for source in row["sources"]}),
-            "reference_answer": f"Điều {row['number']} được sửa đổi, bổ sung bởi "
-                                + ", ".join(f"Điều {a} văn bản {n}" for n, a in row["sources"]),
+            "reference_answer": amendment_reference(row["number"], row["sources"]),
         })
     return cases
 

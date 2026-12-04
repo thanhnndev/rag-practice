@@ -76,6 +76,17 @@ export function parseSources(content: string): Source[] {
   return sources;
 }
 
+/** Id of an ingested document when the URL is one of the corpus links (served from our own database). */
+export function corpusDocumentId(url: string): string | null {
+  return url.match(/^https?:\/\/(?:www\.)?vbpl\.vn\/van-ban\/chi-tiet\/--([\w-]+)/i)?.[1] ?? null;
+}
+
+/** Where a cited source should open: the in-app reader for corpus documents, otherwise the URL itself. */
+export function sourceHref(url: string): string {
+  const id = corpusDocumentId(url);
+  return id ? `/documents/${encodeURIComponent(id)}` : url;
+}
+
 /**
  * Remove trailing assistant "Nguồn tham khảo" block so prose does not duplicate SourceReferenceLink rows.
  * Matches the structure described in the legal agent system prompt (optional --- separator).

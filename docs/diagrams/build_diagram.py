@@ -44,7 +44,7 @@ steps = [
     ("Dataset HuggingFace", ["vietnamese-legal-documents", "metadata · nội dung · quan hệ"]),
     ("Crawl liên kết", ["Luật giáo dục làm gốc,", "mở rộng theo quan hệ"]),
     ("Parser pháp luật", ["Chương › Mục › Điều ›", "Khoản › Điểm; câu sửa đổi"]),
-    ("Chunk theo cấu trúc", ["17 văn bản · 625 điều", "1.100 chunk + ngày, hiệu lực"]),
+    ("Chunk theo cấu trúc", ["17 văn bản · 626 điều", "1.100 chunk + ngày, hiệu lực"]),
     ("Embedding + BM25", ["text-embedding-3-small", "1536 chiều + sparse BM25"]),
 ]
 for i, (title, lines) in enumerate(steps):
@@ -58,7 +58,7 @@ text(800, 262, "Mỗi chunk mang breadcrumb đầy đủ vị trí; Điều là 
 band(20, 305, 1560, 190, "② Lưu trữ (Docker, chỉ mở trên 127.0.0.1)", "#f0fdf4", "#15803d")
 box(90, 355, 420, 115, "Qdrant — vector store", ["1.100 điểm: dense + BM25", "payload: số hiệu, Điều, ngày hiệu lực, tình trạng"], "#15803d")
 box(590, 355, 420, 115, "PostgreSQL", ["vbpl_db (văn bản) · legal_articles (Điều)", "người dùng · phiên chat · phản hồi"], "#15803d")
-box(1090, 355, 440, 115, "Neo4j — đồ thị pháp luật", ["987 quan hệ văn bản: căn cứ, hướng dẫn,", "sửa đổi, thay thế, bãi bỏ · 58 sửa đổi cấp Điều"], "#15803d")
+box(1090, 355, 440, 115, "Neo4j — đồ thị pháp luật", ["945 quan hệ văn bản: căn cứ, hướng dẫn,", "sửa đổi, thay thế, bãi bỏ · 58 sửa đổi cấp Điều"], "#15803d")
 arrow([(1412, 230), (1412, 292), (470, 292), (470, 352)])
 arrow([(800, 292), (800, 352)])
 arrow([(1310, 292), (1310, 352)])

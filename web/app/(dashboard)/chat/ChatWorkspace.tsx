@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Send, Square, RotateCcw } from "lucide-react";
+import { ArrowUp, Square, RotateCcw } from "lucide-react";
 import { toast } from "sonner";
 import Toast, { ToastType } from "@/components/Toast";
 import { DeleteSessionConfirmDialog } from "@/components/DeleteSessionConfirmDialog";
@@ -21,6 +21,15 @@ import { WelcomeScreen } from "./WelcomeScreen";
 import type { ThinkingStep } from "./ThinkingStepsList";
 import { MessageBubble } from "./MessageBubble";
 import { ChatTopBar } from "./ChatTopBar";
+import { Button } from "@/components/ui/button";
+import {
+  MessageScroller,
+  MessageScrollerButton,
+  MessageScrollerContent,
+  MessageScrollerItem,
+  MessageScrollerProvider,
+  MessageScrollerViewport,
+} from "@/components/ui/message-scroller";
 
 interface ToastItem {
   id: number;
@@ -94,8 +103,6 @@ export function ChatWorkspace({
 
   const accumulatedRef = useRef("");
   const abortRef = useRef<AbortController | null>(null);
-  /** Scroll only this region — never call scrollIntoView (would also scroll document → double scroll / gap). */
-  const messagesScrollRef = useRef<HTMLDivElement>(null);
   const toastIdRef = useRef(0);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const activeToolCallIdRef = useRef<string | null>(null);
@@ -116,18 +123,6 @@ export function ChatWorkspace({
   const removeToast = useCallback((id: number) => {
     setToasts((prev) => prev.filter((t) => t.id !== id));
   }, []);
-
-  const scrollToBottom = useCallback(() => {
-    const el = messagesScrollRef.current;
-    if (!el) return;
-    requestAnimationFrame(() => {
-      el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
-    });
-  }, []);
-
-  useEffect(() => {
-    scrollToBottom();
-  }, [messages, scrollToBottom]);
 
   useEffect(() => {
     let cancelled = false;
@@ -765,8 +760,19 @@ export function ChatWorkspace({
   }
 
   const showWelcome = !routeSessionId && messages.length === 0;
-  const templateDock =
-    showWelcome && !editingMessageId && streamStatus !== "streaming";
+  const isStreaming = streamStatus === "streaming";
+  const draft = editingMessageId ? editText : input;
+  const canRegenerate =
+    streamStatus === "idle" && !editingMessageId && messages.length > 0;
+  // Until the first token arrives there is no assistant message yet; show the agent's progress in its place.
+  const pendingReply =
+    isStreaming && messages[messages.length - 1]?.role === "user";
+  const visibleMessages: Message[] = pendingReply
+    ? [
+        ...messages,
+        { id: "streaming", role: "assistant", content: "", feedback: null, created_at: "" },
+      ]
+    : messages;
 
   return (
     <div className="flex min-h-0 min-w-0 w-full max-w-full flex-1 basis-0 flex-col overflow-hidden bg-background">
@@ -787,159 +793,127 @@ export function ChatWorkspace({
         onConfirm={executeDeleteCurrentSession}
       />
 
-      <div
-        ref={messagesScrollRef}
-        className="surface-scroll min-h-0 min-w-0 flex-1 basis-0 overflow-y-auto overflow-x-hidden overscroll-y-contain"
-      >
+      <div className="min-h-0 min-w-0 flex-1 basis-0">
         {showWelcome ? (
-          <WelcomeScreen
-            greetingName={greetingName}
-            onSuggestionClick={(prompt) => {
-              void sendMessage(prompt);
-            }}
-          />
-        ) : (
-          <div className="w-full min-w-0 max-w-full space-y-6 px-4 py-6 md:px-8">
-            {messages.map((msg) => (
-              <MessageBubble
-                key={msg.id}
-                message={msg}
-                onFeedback={handleFeedback}
-                thinkingSteps={thinkingSteps}
-                feedbackText={feedbackTextMap[msg.id] ?? ""}
-                onFeedbackTextChange={(text) =>
-                  setFeedbackTextMap((prev) => ({ ...prev, [msg.id]: text }))
-                }
-                streamStatus={streamStatus}
-                agentPhase={agentPhase}
-                errorStatusCode={errorStatusCode}
-                streamError={streamError}
-                onStartEdit={startEditing}
-                isIdle={streamStatus === "idle"}
-              />
-            ))}
-
-            {streamStatus === "error" && streamError && (
-              <ErrorMessage statusCode={errorStatusCode} errorText={streamError} />
-            )}
+          <div className="surface-scroll h-full overflow-y-auto overflow-x-hidden">
+            <WelcomeScreen
+              greetingName={greetingName}
+              onSuggestionClick={(prompt) => {
+                void sendMessage(prompt);
+              }}
+            />
           </div>
+        ) : (
+          <MessageScrollerProvider
+            autoScroll
+            defaultScrollPosition="end"
+          >
+            <MessageScroller>
+              <MessageScrollerViewport aria-label="Nội dung cuộc trò chuyện">
+                <MessageScrollerContent className="mx-auto w-full max-w-3xl gap-8 px-4 py-6">
+                  {visibleMessages.map((msg) => (
+                    <MessageScrollerItem
+                      key={msg.id}
+                      messageId={msg.id}
+                      scrollAnchor={msg.role === "user"}
+                      className="[content-visibility:visible]"
+                    >
+                      <MessageBubble
+                        message={msg}
+                        onFeedback={handleFeedback}
+                        thinkingSteps={thinkingSteps}
+                        feedbackText={feedbackTextMap[msg.id] ?? ""}
+                        onFeedbackTextChange={(text) =>
+                          setFeedbackTextMap((prev) => ({ ...prev, [msg.id]: text }))
+                        }
+                        streamStatus={streamStatus}
+                        agentPhase={agentPhase}
+                        onStartEdit={startEditing}
+                      />
+                    </MessageScrollerItem>
+                  ))}
+
+                  {streamStatus === "error" && streamError && (
+                    <MessageScrollerItem messageId="error">
+                      <ErrorMessage statusCode={errorStatusCode} errorText={streamError} />
+                    </MessageScrollerItem>
+                  )}
+                </MessageScrollerContent>
+              </MessageScrollerViewport>
+              <MessageScrollerButton className="rounded-full shadow-md" />
+            </MessageScroller>
+          </MessageScrollerProvider>
         )}
       </div>
 
-      <div className="shrink-0 border-t border-outline-variant/20 bg-surface/92 px-4 pt-3 backdrop-blur-xl supports-[backdrop-filter]:bg-surface/80 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] md:px-8 md:pt-4">
-        <div className="w-full min-w-0 max-w-full">
-          {templateDock ? (
-            <div className="glass-card flex min-w-0 items-end gap-2 rounded-2xl border border-outline-variant/35 p-2 shadow-glass-card transition-shadow focus-within:border-primary/40 focus-within:ring-2 focus-within:ring-primary/25 sm:gap-3 sm:p-3">
-              <textarea
-                ref={textareaRef}
-                value={input}
-                onChange={(e) => {
+      <div className="shrink-0 px-4 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))]">
+        <div className="mx-auto w-full min-w-0 max-w-3xl">
+          <div className="rounded-3xl border border-border bg-card p-2 shadow-glass-card transition-[box-shadow,border-color] focus-within:border-primary/50 focus-within:ring-3 focus-within:ring-primary/15">
+            <textarea
+              ref={textareaRef}
+              value={draft}
+              onChange={(e) => {
+                if (editingMessageId) {
+                  setEditText(e.target.value);
+                } else {
                   setInput(e.target.value);
                   autoResize();
-                }}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" && !e.shiftKey) {
-                    e.preventDefault();
-                    void sendMessage();
-                  }
-                }}
-                placeholder="Nhập câu hỏi hoặc yêu cầu tư vấn pháp lý…"
-                rows={1}
-                className="max-h-40 min-h-14 min-w-0 flex-1 resize-none border-0 bg-transparent px-1 py-2 text-body-md text-on-surface placeholder:text-on-surface-variant/55 focus:outline-none focus:ring-0 sm:min-h-[3.25rem] sm:px-2 sm:py-3"
-              />
-              <button
-                type="button"
-                onClick={() => void sendMessage()}
-                disabled={!input.trim()}
-                className="flex shrink-0 items-center justify-center rounded-xl bg-primary-container p-3.5 text-on-primary-container shadow-[0_0_20px_rgba(26,86,219,0.35)] transition-all hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-45 sm:rounded-2xl sm:p-4"
-                aria-label="Gửi"
-              >
-                <Send className="size-5" aria-hidden />
-              </button>
+                }
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.shiftKey) {
+                  e.preventDefault();
+                  void sendMessage();
+                }
+              }}
+              aria-label="Câu hỏi"
+              placeholder="Hỏi về văn bản pháp luật giáo dục Việt Nam…"
+              disabled={isStreaming}
+              rows={1}
+              className="block max-h-[min(200px,40vh)] min-h-11 w-full resize-none overflow-y-auto border-0 bg-transparent px-3 py-2 text-[15px] text-foreground placeholder:text-muted-foreground/60 focus:outline-none disabled:cursor-not-allowed disabled:opacity-55"
+            />
+            <div className="flex items-center gap-2">
+              <span className="min-w-0 flex-1 truncate px-3 text-xs text-muted-foreground/70">
+                {editingMessageId ? "Đang chỉnh sửa tin nhắn" : "Enter để gửi · Shift+Enter xuống dòng"}
+              </span>
+              {editingMessageId && (
+                <Button type="button" variant="ghost" size="sm" className="rounded-full" onClick={cancelEditing}>
+                  Hủy
+                </Button>
+              )}
+              {canRegenerate && (
+                <Button type="button" variant="ghost" size="sm" className="rounded-full" onClick={() => void regenerate()}>
+                  <RotateCcw aria-hidden />
+                  Tạo lại
+                </Button>
+              )}
+              {isStreaming ? (
+                <Button
+                  type="button"
+                  size="icon-lg"
+                  variant="outline"
+                  className="rounded-full"
+                  onClick={() => abortRef.current?.abort()}
+                  aria-label="Dừng truyền"
+                >
+                  <Square className="fill-current" aria-hidden />
+                </Button>
+              ) : (
+                <Button
+                  type="button"
+                  size="icon-lg"
+                  className="rounded-full"
+                  onClick={() => void sendMessage()}
+                  disabled={!draft.trim()}
+                  aria-label="Gửi"
+                >
+                  <ArrowUp aria-hidden />
+                </Button>
+              )}
             </div>
-          ) : (
-            <div className="glass-card min-w-0 rounded-2xl border border-outline-variant/35 p-3 shadow-glass-card transition-[box-shadow,border-color] focus-within:border-primary/40 focus-within:ring-2 focus-within:ring-primary/25 sm:p-3.5">
-              <textarea
-                ref={textareaRef}
-                value={editingMessageId ? editText : input}
-                onChange={(e) => {
-                  if (!editingMessageId) {
-                    setInput(e.target.value);
-                    autoResize();
-                  } else {
-                    setEditText(e.target.value);
-                  }
-                }}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" && !e.shiftKey) {
-                    e.preventDefault();
-                    void sendMessage();
-                  }
-                }}
-                placeholder="Hỏi về văn bản pháp luật giáo dục Việt Nam…"
-                disabled={streamStatus === "streaming"}
-                rows={1}
-                className={`min-h-11 w-full max-h-[min(200px,40vh)] resize-none overflow-y-auto rounded-xl border-0 bg-transparent px-1 py-2 text-body-md text-on-surface placeholder:text-on-surface-variant/55 focus:outline-none focus:ring-0 disabled:cursor-not-allowed disabled:opacity-55 sm:px-3 sm:py-2.5 ${
-                  streamStatus === "idle" && messages.length > 0 ? "shadow-none" : ""
-                }`}
-              />
-              <div className="mt-2 flex flex-wrap items-center justify-end gap-2 border-t border-outline-variant/15 pt-2 sm:flex-nowrap">
-                {editingMessageId ? (
-                  <button
-                    type="button"
-                    onClick={cancelEditing}
-                    className="min-h-11 rounded-xl border border-outline-variant bg-surface-container-high px-4 py-2 text-legal-sm font-medium text-on-surface transition-colors hover:bg-surface-container-highest"
-                  >
-                    Hủy
-                  </button>
-                ) : streamStatus === "streaming" ? (
-                  <button
-                    type="button"
-                    onClick={() => abortRef.current?.abort()}
-                    className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-error/35 bg-error-container/25 px-4 py-2 text-legal-sm font-semibold text-error transition-colors hover:bg-error-container/40"
-                    aria-label="Dừng truyền"
-                  >
-                    <Square className="size-3.5" aria-hidden />
-                    Dừng
-                  </button>
-                ) : streamStatus === "idle" && messages.length > 0 ? (
-                  <div className="flex flex-wrap justify-end gap-2">
-                    <button
-                      type="button"
-                      onClick={() => void regenerate()}
-                      className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-outline-variant bg-surface-container-high px-4 py-2 text-legal-sm font-medium text-on-surface transition-colors hover:bg-surface-container-highest"
-                    >
-                      <RotateCcw className="size-3.5" aria-hidden />
-                      Tạo lại
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => void sendMessage()}
-                      disabled={!input.trim()}
-                      className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-primary-container px-5 py-2 text-legal-sm font-semibold text-on-primary-container shadow-[0_0_18px_rgba(26,86,219,0.28)] transition-all hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-50"
-                    >
-                      <Send className="size-3.5" aria-hidden />
-                      Gửi
-                    </button>
-                  </div>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => void sendMessage()}
-                    disabled={!input.trim()}
-                    className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-primary-container px-5 py-2 text-legal-sm font-semibold text-on-primary-container shadow-[0_0_18px_rgba(26,86,219,0.28)] transition-all hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-50"
-                  >
-                    <Send className="size-3.5" aria-hidden />
-                    Gửi
-                  </button>
-                )}
-              </div>
-            </div>
-          )}
-          <p className="mt-2.5 px-1 text-center text-legal-sm text-on-surface-variant/65 md:mt-3">
-            {templateDock
-              ? "EduLaw AI có thể đưa ra thông tin chưa hoàn toàn chính xác. Vui lòng kiểm chứng lại với văn bản quy phạm pháp luật gốc."
-              : "AI có thể sai — hãy xác minh thông tin quan trọng."}
+          </div>
+          <p className="mt-2 px-1 text-center text-xs text-muted-foreground/70">
+            AI có thể sai — hãy kiểm chứng với văn bản quy phạm pháp luật gốc.
           </p>
         </div>
       </div>

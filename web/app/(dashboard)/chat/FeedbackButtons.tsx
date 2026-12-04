@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { Copy, ThumbsUp, ThumbsDown, Check } from "lucide-react";
 
+import { Button } from "@/components/ui/button";
+
 export interface FeedbackButtonsProps {
   messageId: string;
   currentFeedback: number | null;
@@ -60,74 +62,45 @@ export function FeedbackButtons({
     }
   }
 
-  const iconBtn =
-    "inline-flex size-10 shrink-0 items-center justify-center rounded-xl border border-transparent text-on-surface-variant transition-colors hover:border-outline-variant/40 hover:bg-surface-container-high hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/35 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-surface)]";
-
   return (
-    <div className="mt-3 w-full min-w-0">
-      <div
-        className="flex w-full min-w-0 flex-col gap-0 rounded-2xl border border-outline-variant/30 bg-surface-container-low/75 p-1 shadow-[0_1px_0_rgba(255,255,255,0.5)_inset] backdrop-blur-sm sm:flex-row sm:items-center sm:gap-0"
-        role="toolbar"
-        aria-label="Sao chép và đánh giá câu trả lời"
-      >
+    <div className="w-full min-w-0">
+      <div className="flex items-center gap-0.5" role="toolbar" aria-label="Sao chép và đánh giá câu trả lời">
         {copyText?.trim() ? (
-          <>
-            <button
-              type="button"
-              onClick={() => void handleCopy()}
-              className={`${iconBtn} sm:rounded-l-[0.85rem] sm:rounded-r-none`}
-              title={copied ? "Đã sao chép" : "Sao chép nội dung"}
-            >
-              {copied ? (
-                <Check size={20} className="text-[var(--color-secondary)]" aria-hidden />
-              ) : (
-                <Copy size={20} aria-hidden />
-              )}
-              <span className="sr-only">{copied ? "Đã sao chép" : "Sao chép"}</span>
-            </button>
-            <div
-              className="hidden h-8 w-px shrink-0 self-center bg-outline-variant/45 sm:block"
-              aria-hidden
-            />
-          </>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            onClick={() => void handleCopy()}
+            title={copied ? "Đã sao chép" : "Sao chép nội dung"}
+            aria-label={copied ? "Đã sao chép" : "Sao chép"}
+          >
+            {copied ? <Check className="text-secondary" aria-hidden /> : <Copy aria-hidden />}
+          </Button>
         ) : null}
-
-        <div className="flex min-w-0 flex-1 items-center justify-start gap-0.5 sm:justify-start sm:px-1">
-          <button
-            type="button"
-            onClick={() => handleClick(1)}
-            className={`${iconBtn} ${
-              currentFeedback === 1
-                ? "border-secondary-container/50 bg-secondary-container/40 text-on-secondary-container hover:text-on-secondary-container"
-                : ""
-            } ${copyText?.trim() ? "sm:rounded-none" : "sm:rounded-l-[0.85rem] sm:rounded-r-none"}`}
-            title="Phản hồi tốt"
-            aria-pressed={currentFeedback === 1}
-            aria-label={
-              currentFeedback === 1 ? "Bỏ thích câu trả lời" : "Đánh giá tốt"
-            }
-          >
-            <ThumbsUp size={20} strokeWidth={2} aria-hidden />
-          </button>
-          <button
-            type="button"
-            onClick={() => handleClick(-1)}
-            className={`${iconBtn} ${
-              currentFeedback === -1
-                ? "border-error/35 bg-error/10 text-error hover:text-error"
-                : ""
-            } ${copyText?.trim() ? "sm:rounded-none sm:rounded-r-[0.85rem]" : "sm:rounded-l-none sm:rounded-r-[0.85rem]"}`}
-            title="Phản hồi chưa tốt"
-            aria-pressed={currentFeedback === -1}
-            aria-label={
-              currentFeedback === -1
-                ? "Bỏ không thích"
-                : "Đánh giá chưa tốt"
-            }
-          >
-            <ThumbsDown size={20} strokeWidth={2} aria-hidden />
-          </button>
-        </div>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          onClick={() => handleClick(1)}
+          className={currentFeedback === 1 ? "bg-secondary/10 text-secondary" : undefined}
+          title="Phản hồi tốt"
+          aria-pressed={currentFeedback === 1}
+          aria-label={currentFeedback === 1 ? "Bỏ thích câu trả lời" : "Đánh giá tốt"}
+        >
+          <ThumbsUp aria-hidden />
+        </Button>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          onClick={() => handleClick(-1)}
+          className={currentFeedback === -1 ? "bg-destructive/10 text-destructive" : undefined}
+          title="Phản hồi chưa tốt"
+          aria-pressed={currentFeedback === -1}
+          aria-label={currentFeedback === -1 ? "Bỏ không thích" : "Đánh giá chưa tốt"}
+        >
+          <ThumbsDown aria-hidden />
+        </Button>
       </div>
 
       {showTextInput && currentFeedback !== 0 && (

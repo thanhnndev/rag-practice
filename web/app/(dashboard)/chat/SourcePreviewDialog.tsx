@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import type { Source } from "@/lib/chat-utils";
+import { corpusDocumentId, sourceHref, type Source } from "@/lib/chat-utils";
+import { LegalDocument } from "@/components/shared/LegalDocument";
 import { BookOpen, Loader2 } from "lucide-react";
 import {
   Dialog,
@@ -44,6 +45,7 @@ export function SourcePreviewDialog({
 }: SourcePreviewDialogProps) {
   const [iframeLoaded, setIframeLoaded] = useState(false);
   const safeUrl = useMemo(() => sanitizeIframeUrl(source.url), [source.url]);
+  const documentId = corpusDocumentId(source.url);
 
   useEffect(() => {
     if (!open) return;
@@ -80,12 +82,12 @@ export function SourcePreviewDialog({
               <DialogDescription className="font-legal-sm text-legal-sm leading-snug text-on-surface-variant">
                 <span className="sr-only">Địa chỉ nguồn:</span>
                 <Link
-                  href={source.url}
+                  href={sourceHref(source.url)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="line-clamp-2 break-all text-primary underline decoration-primary/30 underline-offset-2 transition-colors hover:text-primary-container hover:decoration-primary-container"
                 >
-                  {source.url}
+                  {documentId ? "Mở toàn văn trong tab mới" : source.url}
                 </Link>
               </DialogDescription>
               <p className="font-label-caps text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant/90">
@@ -96,7 +98,7 @@ export function SourcePreviewDialog({
         </DialogHeader>
 
         <div className="relative min-h-0 flex-1 bg-surface-container-high/40">
-          {!iframeLoaded && safeUrl && (
+          {!documentId && !iframeLoaded && safeUrl && (
             <div
               className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-surface-container-lowest/85 backdrop-blur-sm"
               aria-live="polite"
@@ -110,7 +112,11 @@ export function SourcePreviewDialog({
               </span>
             </div>
           )}
-          {safeUrl ? (
+          {documentId ? (
+            <div className="size-full overflow-y-auto bg-card">
+              <LegalDocument id={documentId} />
+            </div>
+          ) : safeUrl ? (
             open && (
               <iframe
                 key={safeUrl}

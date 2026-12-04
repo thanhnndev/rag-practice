@@ -19,7 +19,7 @@
 | 5–6 | Đồ thị | Văn bản nào hướng dẫn, sửa đổi, thay thế; sửa đổi tới từng Điều | Neo4j |
 | 6–9 | Demo | Bốn câu hỏi bên dưới | Web |
 | 9–11 | Đánh giá | Bảng hit@1: 0,47 → 0,58 → 0,89 → 0,96; nói rõ cách đọc | Báo cáo mục 5 |
-| 11–12 | Hạn chế, hướng đi | Corpus nhỏ, chưa đo chất lượng câu trả lời | Báo cáo mục 6–7 |
+| 11–12 | Hạn chế, hướng đi | Corpus nhỏ, điểm câu trả lời do LLM tự chấm | Báo cáo mục 6–7 |
 
 ## Demo
 

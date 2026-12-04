@@ -35,7 +35,7 @@ Nguồn: bộ dữ liệu `th1nhng0/vietnamese-legal-documents` trên HuggingFac
 
 1. **Chọn văn bản theo quan hệ:** lấy các Luật về giáo dục làm gốc, mở rộng sang văn bản hướng dẫn, sửa đổi,
    thay thế, bãi bỏ chúng. Kết quả crawl: 150 văn bản, 410 văn bản tham chiếu (chỉ metadata), 1.493 quan hệ.
-2. **Nạp theo ngân sách ~1.100 chunk để tiết kiệm token:** 17 văn bản, 625 điều, 1.100 chunk (khoảng 1,2 triệu ký tự).
+2. **Nạp theo ngân sách ~1.100 chunk để tiết kiệm token:** 17 văn bản, 626 điều, 1.100 chunk (khoảng 1,2 triệu ký tự).
 
 Trong 17 văn bản có Luật Giáo dục 43/2019/QH14, Luật sửa đổi 123/2025/QH15, Luật Nhà giáo 73/2025/QH15,
 Luật Giáo dục đại học (125/2025, 34/2018, 08/2012), Luật Giáo dục nghề nghiệp (124/2025, 74/2014) cùng một số
@@ -48,7 +48,7 @@ nghị định và thông tư.
 - **Văn bản sửa đổi:** nội dung trích trong dấu “…” được giữ trong điều sửa đổi, không bị hiểu nhầm là điều mới.
 - **Metadata:** loại, số hiệu, thứ bậc pháp lý, cơ quan ban hành, ngày ban hành, ngày hiệu lực, tình trạng.
 - **Đồ thị:** `HAS_ARTICLE`, `HAS_CLAUSE`, `IN_ARTICLE`; giữa văn bản có `BASED_ON`, `REFERENCES`, `GUIDES`,
-  `AMENDS`, `REPLACES`, `REVOKES` (987 quan hệ); giữa các điều có `AMENDS_ARTICLE` (58 quan hệ).
+  `AMENDS`, `REPLACES`, `REVOKES` (945 quan hệ); giữa các điều có `AMENDS_ARTICLE` (58 quan hệ).
 
 ## 4. Quy trình truy xuất
 
@@ -81,7 +81,27 @@ Chi tiết: [evals/retrieval_report.md](../evals/retrieval_report.md).
 
 - Câu hỏi ngữ nghĩa do DeepSeek sinh từ chính corpus, chưa được người kiểm duyệt.
 - Câu trích dẫn và sửa đổi được tạo theo mẫu có sẵn số điều, số hiệu; điểm 1,00 chỉ chứng tỏ bộ lọc theo trích dẫn hoạt động.
-- Số liệu đo **retrieval**, chưa đo chất lượng câu trả lời (faithfulness, answer relevancy).
+- Bảng trên chỉ đo **retrieval**; chất lượng câu trả lời xem mục 5.1.
+
+### 5.1. Đánh giá câu trả lời (end-to-end)
+
+Chạy cả 50 câu qua đúng luồng chat; `deepseek-flash` vừa trả lời vừa chấm, chưa được người kiểm duyệt.
+
+| Nhóm | Số câu | Truy xuất đúng điều | Trích dẫn đúng | Nêu đúng văn bản sửa đổi | Correctness | Faithfulness |
+|---|---|---|---|---|---|---|
+| Tất cả | 50 | 1,00 | 0,98 | 1,00 | 0,98 | 0,98 |
+| Ngữ nghĩa | 30 | 1,00 | 0,97 | – | 1,00 | 1,00 |
+| Trích dẫn | 8 | 1,00 | 1,00 | – | 1,00 | 1,00 |
+| Sửa đổi | 7 | 1,00 | 1,00 | 1,00 | 0,86 | 0,86 |
+| Ngoài phạm vi | 5 | – | – | – | 1,00 | 1,00 |
+
+Trung bình khoảng 5 giây/câu. Chi tiết: [evals/answer_report.md](../evals/answer_report.md).
+
+- Câu `amendment-40` bị chấm 0 do đáp án tham chiếu ghi sai: Luật 123/2025/QH15 **bãi bỏ** Điều 73
+  (đã đối chiếu văn bản), câu trả lời của hệ thống đúng. Đáp án trong golden set đã được sửa; bảng giữ
+  nguyên số liệu của lần chạy.
+- `semantic-10` đúng nội dung nhưng trích Luật sửa đổi thay vì điều được kỳ vọng.
+- Lần chạy này thực hiện trước khi sửa lỗi parser mất tiêu đề điều và nạp lại dữ liệu.
 
 ## 6. Hạn chế
 
@@ -98,4 +118,4 @@ Chi tiết: [evals/retrieval_report.md](../evals/retrieval_report.md).
 
 - Nạp toàn bộ văn bản giáo dục và cập nhật định kỳ.
 - Lưu phiên bản hợp nhất của từng Điều theo thời điểm.
-- Người am hiểu pháp luật duyệt golden set; bổ sung đánh giá câu trả lời.
+- Người am hiểu pháp luật duyệt golden set và kiểm tra điểm chấm câu trả lời.
