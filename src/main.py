@@ -22,7 +22,6 @@ from src.api.eval_router import router as eval_router
 from src.api.audit_router import router as audit_router
 from src.api.health_router import router as health_router
 from src.api.tools_router import router as tools_router
-from src.api.compat_router import router as compat_router
 from src.core.config import DB_URL, MODEL_PRELOAD_REQUIRED, PRELOAD_MODELS, RATE_LIMIT_PER_KEY
 from src.db.database import Base, get_db
 from src.core.logging import setup_logging, get_logger
@@ -30,6 +29,7 @@ from src.db.models import init_db
 from src.seed_data import seed_admin_user
 from src.services.embedder import preload_embedder
 from src.core.limiter import limiter
+from src.core.langfuse_tracing import init_tracing, shutdown_tracing
 from src.core.middleware import decode_jwt_role, set_admin_exempt, RequestIDMiddleware, AuditMiddleware
 
 # Import models so they register with Base metadata
@@ -74,7 +74,7 @@ async def _try_preload_models(app: FastAPI) -> None:
     try:
         embedder = await asyncio.to_thread(preload_embedder)
         if embedder is None:
-            # API-based embedder (OpenAI, Google, Cohere) — no local weights
+            # API-based embedder (OpenAI) — no local weights
             app.state.model_ready = True
             app.state.model_loaded_at = datetime.now(timezone.utc).isoformat()
             app.state.model_detail = "api_based_embedder (no preload needed)"
@@ -102,13 +102,12 @@ async def _try_preload_models(app: FastAPI) -> None:
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     setup_logging()
-    from src.core.observability import init_observability
-    init_observability()
+    init_tracing()
     logger.info("app_startup", version="0.1.0")
     _try_init_db()
     await _try_preload_models(app)
     yield
-
+    shutdown_tracing()
 
 
 app = FastAPI(
@@ -222,5 +221,4 @@ app.include_router(admin_router)
 app.include_router(audit_router)
 app.include_router(health_router)
 app.include_router(tools_router)
-app.include_router(compat_router)
 app.include_router(eval_router)

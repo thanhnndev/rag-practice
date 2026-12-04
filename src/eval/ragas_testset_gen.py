@@ -53,9 +53,9 @@ def load_docs_from_postgres(limit: int = 100) -> list[Document]:
     Each row becomes one Document with metadata (title, doc_number, issue_date).
     """
     from sqlalchemy import create_engine, text
-    from src.core.config import DATABASE_URL
+    from src.core.config import DB_URL
 
-    engine = create_engine(DATABASE_URL)
+    engine = create_engine(DB_URL)
     docs = []
 
     with engine.connect() as conn:

@@ -1,6 +1,7 @@
 """Admin-only API router for user and API key management."""
 import asyncio
 import httpx
+import json
 import logging
 import os
 import secrets
@@ -15,6 +16,7 @@ from sqlalchemy.orm import Session
 from src.core.auth import hash_api_key, hash_password, require_admin
 from src.core.config import LANGFUSE_ENABLED, LANGFUSE_HOST, LANGFUSE_PUBLIC_KEY, LANGFUSE_SECRET_KEY, QDRANT_BASE_URL
 from src.core.config import QDRANT_API_KEY
+from src.core.langfuse_api import fetch_pages, parse_io
 from src.db.database import get_db
 from src.db.models import ApiKey, AuditLog, ChatMessage, ChatSession, User, UserRole
 from src.db.schemas import (
@@ -638,26 +640,74 @@ def get_tracing(
 # ---------------------------------------------------------------------------
 
 
-def _map_langfuse_trace(raw: dict) -> LangfuseTraceListItem:
-    """Map a raw Langfuse trace dict to our response model."""
-    # Langfuse v4: observations is a list of strings (observation IDs)
-    # Model info is in metadata
-    model = None
-    metadata = raw.get("metadata", {})
-    if metadata:
-        model = metadata.get("model")
+_ROOT_FIELDS = "core,basic,metrics,trace_context"
+_FULL_FIELDS = "core,basic,io,model,usage,metrics,metadata,trace_context"
 
+
+def _langfuse_auth() -> tuple[str, str]:
+    return (LANGFUSE_PUBLIC_KEY, LANGFUSE_SECRET_KEY)
+
+
+def _latency_ms(observation: dict) -> Optional[float]:
+    seconds = observation.get("latency")
+    return None if seconds is None else round(seconds * 1000, 1)
+
+
+def _generation_summary(observations: list[dict]) -> tuple[Optional[str], Optional[float]]:
+    """Model name and summed cost of a trace's observations."""
+    model = next((o.get("model") for o in observations if o.get("model")), None)
+    costs = [o["totalCost"] for o in observations if o.get("totalCost") is not None]
+    return model, (sum(costs) if costs else None)
+
+
+def _map_langfuse_trace(root: dict, generations: Optional[list[dict]] = None) -> LangfuseTraceListItem:
+    """Map a trace's root observation (plus its generations) to our response model."""
+    model, cost = _generation_summary(generations or [])
     return LangfuseTraceListItem(
-        id=raw.get("id", ""),
-        name=raw.get("name"),
-        user_id=raw.get("userId"),
-        tags=raw.get("tags") or [],
-        latency_ms=raw.get("latency"),
-        total_cost=raw.get("totalCost"),
+        id=root.get("traceId", ""),
+        name=root.get("traceName") or root.get("name"),
+        user_id=root.get("userId") or None,
+        tags=root.get("tags") or [],
+        latency_ms=_latency_ms(root),
+        total_cost=cost,
         model=model,
-        timestamp=raw.get("timestamp", ""),
-        url=raw.get("url"),
+        timestamp=root.get("startTime") or "",
+        url=None,
     )
+
+
+def _map_langfuse_observation(obs: dict) -> dict:
+    return {
+        "id": obs.get("id", ""),
+        "name": obs.get("name"),
+        "type": obs.get("type"),  # SPAN, GENERATION, TOOL, AGENT, CHAIN, ...
+        "start_time": obs.get("startTime"),
+        "end_time": obs.get("endTime"),
+        "latency_ms": _latency_ms(obs),
+        "input": parse_io(obs.get("input")),
+        "output": parse_io(obs.get("output")),
+        "metadata": obs.get("metadata"),
+        "model": obs.get("model") or None,
+        "usage": {
+            "input": obs.get("inputUsage") or 0,
+            "output": obs.get("outputUsage") or 0,
+            "total": (obs.get("inputUsage") or 0) + (obs.get("outputUsage") or 0),
+        } if obs.get("type") == "GENERATION" else None,
+        "level": obs.get("level"),
+        "status_message": obs.get("statusMessage") or None,
+        "parent_observation_id": obs.get("parentObservationId"),
+        "total_cost": obs.get("totalCost"),
+    }
+
+
+async def _fetch_trace_observations(client: httpx.AsyncClient, trace_id: str) -> list[dict]:
+    rows, _ = await fetch_pages(
+        client,
+        f"{LANGFUSE_HOST}/api/public/v2/observations",
+        {"traceId": trace_id, "fields": _FULL_FIELDS},
+        _langfuse_auth(),
+    )
+    return sorted(rows, key=lambda o: o.get("startTime") or "")
 
 
 @router.get("/langfuse-traces")
@@ -696,25 +746,39 @@ async def get_langfuse_traces(
         )
         return LangfuseTraceListResponse(entries=[], total=0)
 
-    page = (offset // limit) + 1 if limit > 0 else 1
-
     start = __import__("time").monotonic()
     try:
         async with httpx.AsyncClient(timeout=10.0) as client:
-            resp = await client.get(
-                f"{LANGFUSE_HOST}/api/public/traces",
-                params={"page": page, "limit": limit},
-                auth=(LANGFUSE_PUBLIC_KEY, LANGFUSE_SECRET_KEY),
+            url = f"{LANGFUSE_HOST}/api/public/v2/observations"
+            # The v2 API is cursor based: read up to the requested window and slice it.
+            roots, next_cursor = await fetch_pages(
+                client,
+                url,
+                {"isRootObservation": "true", "fields": _ROOT_FIELDS},
+                _langfuse_auth(),
+                max_items=offset + limit,
             )
-            resp.raise_for_status()
-            data = resp.json()
+            page = roots[offset:offset + limit]
+            generations: dict[str, list[dict]] = {}
+            if page:
+                trace_filter = [
+                    {"type": "stringOptions", "column": "traceId", "operator": "any of",
+                     "value": [root.get("traceId") for root in page]},
+                    {"type": "stringOptions", "column": "type", "operator": "any of", "value": ["GENERATION"]},
+                ]
+                rows, _ = await fetch_pages(
+                    client,
+                    url,
+                    {"filter": json.dumps(trace_filter), "fields": "core,basic,model,usage"},
+                    _langfuse_auth(),
+                )
+                for row in rows:
+                    generations.setdefault(row.get("traceId"), []).append(row)
 
         latency_ms = int((__import__("time").monotonic() - start) * 1000)
-        raw_items = data.get("data", [])
-        meta = data.get("meta", {})
-        total_items = meta.get("totalItems", len(raw_items))
-
-        entries = [_map_langfuse_trace(item) for item in raw_items]
+        # No total count is available; "one more" tells the UI another page exists.
+        total_items = len(roots) + (1 if next_cursor else 0)
+        entries = [_map_langfuse_trace(root, generations.get(root.get("traceId"))) for root in page]
 
         logger.info(
             "Langfuse traces fetched successfully",
@@ -806,41 +870,28 @@ async def get_langfuse_trace_detail(
     start = __import__("time").monotonic()
     try:
         async with httpx.AsyncClient(timeout=10.0) as client:
-            resp = await client.get(
-                f"{LANGFUSE_HOST}/api/public/traces/{trace_id}",
-                auth=(LANGFUSE_PUBLIC_KEY, LANGFUSE_SECRET_KEY),
+            observations = await _fetch_trace_observations(client, trace_id)
+
+        if not observations:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Trace not found in Langfuse",
             )
-            resp.raise_for_status()
-            raw = resp.json()
 
         latency_ms = int((__import__("time").monotonic() - start) * 1000)
 
-        # Extract model from observations
-        model = None
-        observations = raw.get("observations", [])
-        if observations:
-            for obs in observations:
-                obs_model = obs.get("model")
-                if obs_model:
-                    model = obs_model
-                    break
-        if not model:
-            metadata = raw.get("metadata", {})
-            model = metadata.get("model")
-
+        root = next(
+            (o for o in observations if o.get("isRootObservation") or not o.get("parentObservationId")),
+            observations[0],
+        )
+        summary = _map_langfuse_trace(root, observations)
+        trace_input = parse_io(root.get("input"))
+        trace_output = parse_io(root.get("output"))
         detail = LangfuseTraceDetailResponse(
-            id=raw.get("id", ""),
-            name=raw.get("name"),
-            user_id=raw.get("userId"),
-            tags=raw.get("tags") or [],
-            latency_ms=raw.get("latency"),
-            total_cost=raw.get("totalCost"),
-            model=model,
-            timestamp=raw.get("timestamp", ""),
-            url=raw.get("url"),
-            input=raw.get("input"),
-            output=raw.get("output"),
-            metadata=raw.get("metadata"),
+            **summary.model_dump(),
+            input=trace_input if isinstance(trace_input, dict) else root.get("input"),
+            output=trace_output if isinstance(trace_output, dict) else root.get("output"),
+            metadata=root.get("metadata"),
         )
 
         logger.info(
@@ -932,35 +983,9 @@ async def get_langfuse_trace_observations(
 
     try:
         async with httpx.AsyncClient(timeout=10.0) as client:
-            resp = await client.get(
-                f"{LANGFUSE_HOST}/api/public/observations",
-                params={"traceId": trace_id, "limit": 100},
-                auth=(LANGFUSE_PUBLIC_KEY, LANGFUSE_SECRET_KEY),
-            )
-            resp.raise_for_status()
-            data = resp.json()
+            rows = await _fetch_trace_observations(client, trace_id)
 
-        raw_items = data.get("data", [])
-        observations = []
-        for obs in raw_items:
-            observations.append({
-                "id": obs.get("id", ""),
-                "name": obs.get("name"),
-                "type": obs.get("type"),  # span, generation, tool, event, retriever
-                "start_time": obs.get("startTime"),
-                "end_time": obs.get("endTime"),
-                "latency_ms": obs.get("latency"),
-                "input": obs.get("input"),
-                "output": obs.get("output"),
-                "metadata": obs.get("metadata"),
-                "model": obs.get("model"),
-                "usage": obs.get("usage"),
-                "level": obs.get("level"),
-                "status_message": obs.get("statusMessage"),
-                "parent_observation_id": obs.get("parentObservationId"),
-                "total_cost": obs.get("totalCost"),
-            })
-
+        observations = [_map_langfuse_observation(obs) for obs in rows]
         return {"observations": observations, "total": len(observations)}
 
     except httpx.HTTPStatusError as e:
@@ -1048,124 +1073,97 @@ async def get_langfuse_metrics(
     start = __import__("time").monotonic()
 
     try:
-        all_daily: list[dict] = []
-
         async with httpx.AsyncClient(timeout=10.0) as client:
-            # Paginate through all pages
-            page = 1
-            total_pages = 1
 
-            while page <= total_pages:
+            async def query(dimensions: list, measures: list, filters: list) -> list[dict]:
+                spec = {
+                    "view": "observations",
+                    "dimensions": [{"field": name} for name in dimensions],
+                    "metrics": [{"measure": m, "aggregation": a} for m, a in measures],
+                    "timeDimension": {"granularity": "day"},
+                    "filters": filters,
+                    "fromTimestamp": from_timestamp,
+                    "toTimestamp": to_timestamp,
+                }
                 resp = await client.get(
-                    f"{LANGFUSE_HOST}/api/public/metrics/daily",
-                    params={
-                        "fromTimestamp": from_timestamp,
-                        "toTimestamp": to_timestamp,
-                        "page": page,
-                        "limit": 100,
-                    },
-                    auth=(LANGFUSE_PUBLIC_KEY, LANGFUSE_SECRET_KEY),
+                    f"{LANGFUSE_HOST}/api/public/v2/metrics",
+                    params={"query": json.dumps(spec)},
+                    auth=_langfuse_auth(),
                 )
                 resp.raise_for_status()
-                data = resp.json()
+                return resp.json().get("data") or []
 
-                items = data.get("data", [])
-                all_daily.extend(items)
-
-                meta = data.get("meta", {})
-                total_pages = meta.get("totalPages", 1)
-                page += 1
+            volume = await query([], [("count", "count"), ("traceId", "uniq")], [])
+            usage = await query(
+                ["providedModelName"],
+                [("inputTokens", "sum"), ("outputTokens", "sum"), ("totalCost", "sum")],
+                [{"type": "stringOptions", "column": "type", "operator": "any of", "value": ["GENERATION"]}],
+            )
 
         latency_ms = int((__import__("time").monotonic() - start) * 1000)
 
-        # Aggregate totals across all daily points
-        total_traces = 0
-        total_cost: Optional[float] = None
-        total_input_tokens = 0
-        total_output_tokens = 0
-        total_tokens = 0
+        def add_cost(current: Optional[float], value) -> Optional[float]:
+            return current if value is None else (current or 0.0) + float(value)
 
-        # Model-level aggregation: model -> {cost, input, output, total}
+        days_agg: dict[str, dict] = {}
         model_agg: dict[str, dict] = {}
 
-        parsed_daily: list[LangfuseDailyMetricPoint] = []
+        def empty() -> dict:
+            return {"cost": None, "input": 0, "output": 0, "traces": 0, "observations": 0}
 
-        for point in all_daily:
-            date = point.get("date", "")
-            count_traces = point.get("countTraces", 0)
-            count_observations = point.get("countObservations", 0)
-            point_cost = point.get("totalCost")
-            usage_list = point.get("usage", [])
+        for row in volume:
+            day = days_agg.setdefault(str(row.get("time_dimension", ""))[:10], empty())
+            day["traces"] += int(row.get("uniq_traceId") or 0)
+            day["observations"] += int(row.get("count_count") or 0)
 
-            # Sum usage across all models in this daily point
-            day_input = 0
-            day_output = 0
-            day_total = 0
+        for row in usage:
+            # Token sums arrive as strings or numbers. Totals are input + output:
+            # the API's totalTokens also adds provider cache-detail counters.
+            input_tokens = int(row.get("sum_inputTokens") or 0)
+            output_tokens = int(row.get("sum_outputTokens") or 0)
+            cost = row.get("sum_totalCost")
+            if not (input_tokens or output_tokens or cost):
+                continue  # empty day buckets
+            targets = [
+                days_agg.setdefault(str(row.get("time_dimension", ""))[:10], empty()),
+                model_agg.setdefault(row.get("providedModelName") or "unknown", empty()),
+            ]
+            for target in targets:
+                target["input"] += input_tokens
+                target["output"] += output_tokens
+                target["cost"] = add_cost(target["cost"], cost)
 
-            for usage in usage_list:
-                # Langfuse may return model: null; .get("model", "unknown") would still be None.
-                model_name = usage.get("model") or "unknown"
-                input_usage = usage.get("inputUsage", 0) or 0
-                output_usage = usage.get("outputUsage", 0) or 0
-                total_usage = usage.get("totalUsage", 0) or 0
-
-                day_input += input_usage
-                day_output += output_usage
-                day_total += total_usage
-
-                # Accumulate per-model
-                if model_name not in model_agg:
-                    model_agg[model_name] = {
-                        "total_cost": None,
-                        "total_input_tokens": 0,
-                        "total_output_tokens": 0,
-                        "total_tokens": 0,
-                    }
-                model_agg[model_name]["total_input_tokens"] += input_usage
-                model_agg[model_name]["total_output_tokens"] += output_usage
-                model_agg[model_name]["total_tokens"] += total_usage
-
-                # Model cost: Langfuse API may provide cost per usage entry
-                usage_cost = usage.get("calculatedTotalCost")
-                if usage_cost is not None:
-                    if model_agg[model_name]["total_cost"] is None:
-                        model_agg[model_name]["total_cost"] = 0.0
-                    model_agg[model_name]["total_cost"] += float(usage_cost)
-
-            total_traces += count_traces
-            total_input_tokens += day_input
-            total_output_tokens += day_output
-            total_tokens += day_total
-
-            # Accumulate total cost
-            if point_cost is not None:
-                if total_cost is None:
-                    total_cost = 0.0
-                total_cost += float(point_cost)
-
-            parsed_daily.append(
-                LangfuseDailyMetricPoint(
-                    date=date,
-                    count_traces=count_traces,
-                    count_observations=count_observations,
-                    total_cost=point_cost,
-                    total_input_tokens=day_input,
-                    total_output_tokens=day_output,
-                    total_tokens=day_total,
-                )
+        parsed_daily = [
+            LangfuseDailyMetricPoint(
+                date=date,
+                count_traces=agg["traces"],
+                count_observations=agg["observations"],
+                total_cost=agg["cost"],
+                total_input_tokens=agg["input"],
+                total_output_tokens=agg["output"],
+                total_tokens=agg["input"] + agg["output"],
             )
-
-        # Build by_model list
+            for date, agg in sorted(days_agg.items(), reverse=True)
+            if agg["observations"] or agg["input"] or agg["output"]
+        ]
         by_model = [
             LangfuseModelMetric(
                 model=model_name,
-                total_cost=agg["total_cost"],
-                total_input_tokens=agg["total_input_tokens"],
-                total_output_tokens=agg["total_output_tokens"],
-                total_tokens=agg["total_tokens"],
+                total_cost=agg["cost"],
+                total_input_tokens=agg["input"],
+                total_output_tokens=agg["output"],
+                total_tokens=agg["input"] + agg["output"],
             )
             for model_name, agg in sorted(model_agg.items())
         ]
+
+        total_traces = sum(point.count_traces for point in parsed_daily)
+        total_input_tokens = sum(point.total_input_tokens for point in parsed_daily)
+        total_output_tokens = sum(point.total_output_tokens for point in parsed_daily)
+        total_tokens = total_input_tokens + total_output_tokens
+        total_cost: Optional[float] = None
+        for point in parsed_daily:
+            total_cost = add_cost(total_cost, point.total_cost)
 
         result = LangfuseMetricsResponse(
             total_traces=total_traces,

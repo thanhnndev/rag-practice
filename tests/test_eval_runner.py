@@ -234,8 +234,8 @@ class TestUploadAndRun:
 
             # Mock the experiment result
             mock_experiment_result = MagicMock()
-            mock_experiment_result.id = "exp-001"
-            mock_dataset.run.return_value = mock_experiment_result
+            mock_experiment_result.experiment_id = "exp-001"
+            mock_dataset.run_experiment.return_value = mock_experiment_result
 
             mock_task = MagicMock(return_value={"output": "test answer"})
 

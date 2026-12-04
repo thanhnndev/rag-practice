@@ -187,8 +187,8 @@ export default function Home() {
               <div className="mb-6 space-y-6">
                 <div className="flex justify-end">
                   <div className="max-w-[85%] rounded-2xl rounded-tr-sm bg-surface-container-high px-5 py-3.5 text-base leading-relaxed text-on-surface shadow-sm">
-                    Điều kiện thành lập trung tâm ngoại ngữ năm 2026 đối với
-                    vốn đầu tư là gì?
+                    Điều kiện thành lập trường trung học phổ thông chuyên là
+                    gì?
                   </div>
                 </div>
                 <div className="flex justify-start">
@@ -212,9 +212,9 @@ export default function Home() {
                     <p className="mb-3 text-base leading-relaxed text-on-surface">
                       Căn cứ theo{" "}
                       <span className="rounded bg-secondary-container px-1.5 py-0.5 font-semibold text-on-secondary-container">
-                        Nghị định 46/2017/NĐ-CP
+                        Điều 70, Nghị định 125/2024/NĐ-CP
                       </span>{" "}
-                      và các sửa đổi bổ sung...
+                      về đầu tư và hoạt động giáo dục...
                     </p>
                   </div>
                 </div>

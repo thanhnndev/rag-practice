@@ -25,7 +25,7 @@ from sqlalchemy.orm import Session
 from src.agent.sessions import add_message
 from src.core.auth import get_current_active_user
 from src.core.guardrails import normalize_citation
-from src.core.langfuse_tracing import observe, get_current_span, get_trace_id
+from src.core.langfuse_tracing import get_trace_id, new_trace_id, span_context, trace_attributes
 from src.db.database import get_db
 from src.db.models import User
 
@@ -75,11 +75,39 @@ async def _handle_route(query: str, has_context: bool) -> tuple[str, str, float]
     return await asyncio.to_thread(_handle_route_sync, query, has_context)
 
 
+async def _traced_route(
+    query: str, has_context: bool, user_id: str, session_id: Optional[str], trace_id: Optional[str],
+) -> tuple[str, str, float]:
+    """Input guard result and routing, recorded as the first step of the request's trace."""
+    with trace_attributes(user_id=user_id, session_id=session_id, trace_name="chat"):
+        async with span_context("guardrail_and_routing", input=query, trace_id=trace_id) as span:
+            response, intent, confidence = await _handle_route(query, has_context=has_context)
+            span.update(output={"intent": intent, "confidence": confidence,
+                                "answered_by_router": bool(response)})
+    return response, intent, confidence
+
+
+def _agent_routing(intent: str, confidence: float) -> dict:
+    """Translate a router label into agent_stream_generator arguments."""
+    from src.services.semantic_router import Intent as IntentEnum
+
+    raw = intent.split(":")[-1].lower()
+    if raw not in IntentEnum._value2member_map_:
+        return {"pre_routed": None, "use_tools": True}
+    intent_enum = IntentEnum(raw)
+    no_search = (IntentEnum.CHITCHAT, IntentEnum.CLARIFY, IntentEnum.NON_LEGAL, IntentEnum.OUT_OF_SCOPE)
+    return {
+        "pre_routed": {"intent": intent_enum, "confidence": confidence, "ambiguity": 0.3},
+        "use_tools": intent_enum not in no_search,
+    }
+
+
 async def _yield_direct_response(
     response: str,
     intent: str,
     session_id: Optional[str],
     db: Session,
+    trace_id: Optional[str] = None,
 ):
     """Emit a complete SSE response for router short-circuit paths."""
     yield _sse_event({"token": response, "intent": intent, "session_id": session_id}, event="token")
@@ -92,7 +120,7 @@ async def _yield_direct_response(
         "done": True,
         "response": normalize_citation(response),
         "session_id": session_id,
-        "trace_id": get_trace_id(),
+        "trace_id": trace_id or get_trace_id(),
     }, event="done")
 
 
@@ -143,10 +171,11 @@ async def _stream_event_generator(
     # keeps proxies and the browser from treating cold-start routing as silence.
     yield _sse_event({"type": "ping", "stage": "routing"}, event="ping")
 
-    response, intent, confidence = await _handle_route(query, has_context=has_context)
-    
+    trace_id = new_trace_id()
+    response, intent, confidence = await _traced_route(query, has_context, user_id, session_id, trace_id)
+
     if response:
-        async for event in _yield_direct_response(response, intent, session_id, db):
+        async for event in _yield_direct_response(response, intent, session_id, db, trace_id):
             yield event
         return
 
@@ -157,33 +186,30 @@ async def _stream_event_generator(
     from src.agent.agent import create_agent
     from src.agent.streaming import agent_stream_generator
 
-    _pre_routed = None
-    _tools = None
-    from src.services.semantic_router import Intent as IntentEnum
-    _raw = intent.split(":")[-1].lower()
-    if _raw in IntentEnum._value2member_map_:
-        _intent_enum = IntentEnum(_raw)
-        _pre_routed = {
-            "intent": _intent_enum,
-            "confidence": confidence,
-            "ambiguity": 0.3,
-        }
-        if _intent_enum in (IntentEnum.CHITCHAT, IntentEnum.CLARIFY, IntentEnum.NON_LEGAL, IntentEnum.OUT_OF_SCOPE):
-            _tools = []
-
-    client = create_agent()
+    routing = _agent_routing(intent, confidence)
+    run_info: dict = {}
+    try:
+        agent = create_agent()
+    except Exception as e:
+        logger.error(
+            "Agent initialization failed",
+            extra={"event": "chat_stream_error", "session_id": session_id, "error_type": type(e).__name__},
+        )
+        yield _sse_event({"error": "Streaming failed", "session_id": session_id}, event="error")
+        return
     full_text = ""
 
     async def _token_generator():
         """Wrap agent_stream_generator so we can interleave with heartbeat."""
         async for token in agent_stream_generator(
-            client=client,
+            agent=agent,
             user_input=query,
             session_id=session_id,
             db=db,
             user_id=user_id,
-            pre_routed=_pre_routed,
-            tools=_tools,
+            run_info=run_info,
+            **routing,
+            **({"trace_id": trace_id} if trace_id else {}),
         ):
             yield token
 
@@ -235,7 +261,7 @@ async def _stream_event_generator(
                         "done": True,
                         "response": normalized_text,
                         "session_id": session_id,
-                        "trace_id": get_trace_id(),
+                        "trace_id": run_info.get("trace_id"),
                     }, event="done")
                     await _cancel_all()
                     return
@@ -261,7 +287,7 @@ async def _stream_event_generator(
                         "done": True,
                         "response": normalized_text,
                         "session_id": session_id,
-                        "trace_id": get_trace_id(),
+                        "trace_id": run_info.get("trace_id"),
                     }, event="done")
                     await _cancel_all()
                     return
@@ -294,16 +320,6 @@ async def _stream_event_generator(
                 "error_type": type(e).__name__,
             },
         )
-        # Langfuse error annotation — wrapped in try/except so tracing never breaks error handling
-        try:
-            span = get_current_span()
-            if span is not None:
-                span.update(metadata={
-                    "error_type": type(e).__name__,
-                    "error_message": str(e),
-                })
-        except Exception:
-            pass  # Never break error handling if tracing fails
         yield _sse_event({
             "error": "Streaming failed",
             "session_id": session_id,
@@ -320,7 +336,6 @@ async def _aget_from_iter(iter):
 
 
 @router.post("/stream")
-@observe(name="chat_stream")
 async def chat_stream(
     body: ChatRequest,
     current_user: User = Depends(get_current_active_user),
@@ -355,7 +370,6 @@ async def chat_stream(
 # --- Synchronous endpoint ---
 
 @router.post("")
-@observe(name="chat_sync")
 async def chat_sync(
     body: ChatRequest,
     current_user: User = Depends(get_current_active_user),
@@ -382,7 +396,9 @@ async def chat_sync(
             session_id=body.session_id,
         )
 
-    response, intent, confidence = await _handle_route(body.query, has_context=has_context)
+    trace_id = new_trace_id()
+    response, intent, confidence = await _traced_route(
+        body.query, has_context, current_user.id, body.session_id, trace_id)
     
     if response:
         return ChatResponse(response=response, session_id=body.session_id)
@@ -390,32 +406,17 @@ async def chat_sync(
     from src.agent.agent import create_agent
     from src.agent.streaming import agent_stream_generator
 
-    _pre_routed = None
-    _tools = None
-    from src.services.semantic_router import Intent as IntentEnum
-    _raw = intent.split(":")[-1].lower()
-    if _raw in IntentEnum._value2member_map_:
-        _intent_enum = IntentEnum(_raw)
-        _pre_routed = {
-            "intent": _intent_enum,
-            "confidence": confidence,
-            "ambiguity": 0.3,
-        }
-        if _intent_enum in (IntentEnum.CHITCHAT, IntentEnum.CLARIFY, IntentEnum.NON_LEGAL, IntentEnum.OUT_OF_SCOPE):
-            _tools = []
-
-    client = create_agent()
     tokens: list[str] = []
 
     try:
         async for token in agent_stream_generator(
-            client=client,
+            agent=create_agent(),
             user_input=body.query,
             session_id=body.session_id,
             db=db,
             user_id=current_user.id,
-            pre_routed=_pre_routed,
-            tools=_tools,
+            **_agent_routing(intent, confidence),
+            **({"trace_id": trace_id} if trace_id else {}),
         ):
             if token is None:
                 break
@@ -433,16 +434,6 @@ async def chat_sync(
                 "error_type": type(e).__name__,
             },
         )
-        # Langfuse error annotation — wrapped in try/except so tracing never breaks error handling
-        try:
-            span = get_current_span()
-            if span is not None:
-                span.update(metadata={
-                    "error_type": type(e).__name__,
-                    "error_message": str(e),
-                })
-        except Exception:
-            pass  # Never break error handling if tracing fails
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Chat processing failed",

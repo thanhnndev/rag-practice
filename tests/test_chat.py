@@ -11,15 +11,17 @@ modules inside function bodies.
 """
 import asyncio
 import json
-from pathlib import Path
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
+from pydantic_ai.messages import ToolReturnPart
+from pydantic_ai.models.function import DeltaToolCall, FunctionModel
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
+from src.agent.agent import LegalAgent
 from src.core.auth import hash_password
 from src.core.auth import create_access_token
 from src.db.database import Base, get_db
@@ -32,25 +34,23 @@ _ORIGINAL_LIMITER = app.state.limiter
 # Test DB configuration — uses a separate file from other test files
 # ---------------------------------------------------------------------------
 
-TEST_DB_PATH = Path(__file__).parent / "test_chat.db"
 # ---------------------------------------------------------------------------
 # Database fixtures (local to this file — fresh DB per test)
 # ---------------------------------------------------------------------------
 
 
 @pytest.fixture(scope="function")
-def db_engine():
+def db_engine(tmp_path):
     """Create a fresh SQLite engine per test with full schema."""
     engine = create_engine(
-        "sqlite:///./tests/test_chat.db",
+        f"sqlite:///{(tmp_path / 'test_chat.db').as_posix()}",
         connect_args={"check_same_thread": False},
         poolclass=StaticPool,
     )
     Base.metadata.create_all(bind=engine)
     yield engine
     Base.metadata.drop_all(bind=engine)
-    if TEST_DB_PATH.exists():
-        TEST_DB_PATH.unlink(missing_ok=True)
+    engine.dispose()
 
 
 @pytest.fixture(scope="function")
@@ -116,245 +116,39 @@ def _make_auth_headers(db_session, email, password):
     return user, token, {"Authorization": f"Bearer {token}"}
 
 
-def _make_stream_chunks(tokens, finish_reason="stop"):
-    """Return a list of mock ChatCompletionChunk objects.
+def _text_agent(tokens, delay_s: float = 0.0, error: str = None) -> LegalAgent:
+    """A real LegalAgent whose model streams the given tokens."""
+    async def stream(messages, info):
+        if error:
+            raise RuntimeError(error)
+        for token in tokens:
+            await asyncio.sleep(delay_s)
+            yield token
 
-    Each token chunk has content=token with finish_reason=None.
-    The final chunk has finish_reason=finish_reason.
-    """
-    chunks = []
-    for i, token in enumerate(tokens):
-        chunk = MagicMock()
-        chunk.id = "test-chunk"
-        delta = MagicMock()
-        delta.content = token
-        delta.tool_calls = None
-        choice = MagicMock()
-        choice.delta = delta
-        choice.finish_reason = None
-        choice.index = 0
-        chunk.choices = [choice]
-        chunks.append(chunk)
-
-    # Final chunk with finish_reason
-    final = MagicMock()
-    final.id = "test-chunk"
-    delta = MagicMock()
-    delta.content = None
-    delta.tool_calls = None
-    choice = MagicMock()
-    choice.delta = delta
-    choice.finish_reason = finish_reason
-    choice.index = 0
-    final.choices = [choice]
-    chunks.append(final)
-
-    return chunks
+    return LegalAgent(model=FunctionModel(stream_function=stream))
 
 
-def _make_tool_call_stream_chunks(tool_name="search_legal_knowledge", tool_args='{"query": "test"}', tool_result="Found relevant law.", final_response="Based on the law..."):
-    """Return mock chunks simulating a tool call turn followed by a final response.
+def _tool_calling_agent(final_response: str) -> LegalAgent:
+    """Calls the search tool once, then answers."""
+    async def stream(messages, info):
+        if any(isinstance(p, ToolReturnPart) for m in messages for p in m.parts):
+            yield final_response
+        else:
+            yield {0: DeltaToolCall(name="search_legal_knowledge", json_args='{"query": "education law"}', tool_call_id="call_1")}
 
-    Turn 1: tool_call finish_reason
-    Turn 2: final response with content
-    """
-    chunks = []
-
-    # Turn 1: tool call
-    tc_chunk = MagicMock()
-    tc_chunk.id = "test-chunk"
-    delta = MagicMock()
-    delta.content = None
-    tc_func = MagicMock()
-    tc_func.name = tool_name
-    tc_func.arguments = tool_args
-    tc_item = MagicMock()
-    tc_item.index = 0
-    tc_item.id = f"call_0"
-    tc_item.function = tc_func
-    delta.tool_calls = [tc_item]
-    choice = MagicMock()
-    choice.delta = delta
-    choice.finish_reason = "tool_calls"
-    choice.index = 0
-    tc_chunk.choices = [choice]
-    chunks.append(tc_chunk)
-
-    # Turn 2: final response
-    for token in final_response.split():
-        fr_chunk = MagicMock()
-        fr_chunk.id = "test-chunk"
-        delta = MagicMock()
-        delta.content = token + " "
-        delta.tool_calls = None
-        choice = MagicMock()
-        choice.delta = delta
-        choice.finish_reason = None
-        choice.index = 0
-        fr_chunk.choices = [choice]
-        chunks.append(fr_chunk)
-
-    # Final chunk
-    final = MagicMock()
-    final.id = "test-chunk"
-    delta = MagicMock()
-    delta.content = None
-    delta.tool_calls = None
-    choice = MagicMock()
-    choice.delta = delta
-    choice.finish_reason = "stop"
-    choice.index = 0
-    final.choices = [choice]
-    chunks.append(final)
-
-    return chunks
+    return LegalAgent(model=FunctionModel(stream_function=stream))
 
 
-def _make_mock_client(chunks):
-    """Create a mock OpenAI client whose chat.completions.create returns an async iterator of the given chunks.
-
-    streaming.py always awaits async_client.chat.completions.create(...), so the
-    return value must be awaitable (AsyncMock wrapping an async iterator) — not a
-    plain sync iter() which raises "'MagicMock' object can't be awaited".
-    """
-
-    class _AsyncChunkIterator:
-        """Async iterator wrapping a sync iterator of chunks."""
-
-        def __init__(self, chunk_list):
-            self._chunks = iter(chunk_list)
-
-        def __aiter__(self):
-            return self
-
-        async def __anext__(self):
-            try:
-                return next(self._chunks)
-            except StopIteration:
-                raise StopAsyncIteration
-
-    mock_client = MagicMock()
-    mock_client.async_client = MagicMock()
-    mock_client.async_client.chat.completions.create = AsyncMock(
-        return_value=_AsyncChunkIterator(chunks)
-    )
-    return mock_client
+def _route_as(monkeypatch, intent: str) -> None:
+    handler = MagicMock()
+    handler.handle.return_value = ("", intent, 0.9)
+    monkeypatch.setattr("src.services.route_handler.get_route_handler", lambda: handler)
 
 
-class _SlowAsyncIterator:
-    """Wraps an iterator of chunks with asyncio.sleep between each yield.
-
-    Simulates slow token delivery so a stream can exceed the 15-second heartbeat
-    interval — used to verify heartbeat pings appear during long-running streams.
-    """
-
-    def __init__(self, chunks, delay_per_chunk_ms: int = 100):
-        self._chunks = iter(chunks)
-        self._delay = delay_per_chunk_ms / 1000.0
-
-    def __aiter__(self):
-        return self
-
-    async def __anext__(self):
-        await asyncio.sleep(self._delay)
-        return next(self._chunks)
-
-
-async def _slow_async_generator(chunks, delay_per_chunk_ms: int = 100):
-    """Async generator that yields chunks with a delay between each.
-
-    Simulates slow token delivery for heartbeat timing tests.
-    """
-    for chunk in chunks:
-        await asyncio.sleep(delay_per_chunk_ms / 1000.0)
-        yield chunk
-
-
-def _make_slow_mock_client(chunks, delay_per_chunk_ms: int = 100):
-    """Create a mock client whose async_client returns a slow async iterator.
-
-    Pass delay_per_chunk_ms to control how slowly tokens are delivered.
-    A stream of 200 tokens at 100ms each = ~20 seconds, which exceeds the
-    15-second heartbeat interval so ping events should appear mid-stream.
-
-    The mock client must provide an ``async_client`` attribute whose
-    ``chat.completions.create`` is an AsyncMock that yields the async generator.
-    Using AsyncMock (not MagicMock) for create() is essential: the streaming
-    code does ``await client.async_client.chat.completions.create(...)``, and
-    AsyncMock's await returns return_value, whereas MagicMock would try to
-    await the return_value itself.
-    """
-    mock_client = MagicMock()
-    mock_client.async_client = MagicMock()
-    mock_client.async_client.chat.completions.create = AsyncMock(
-        return_value=_slow_async_generator(chunks, delay_per_chunk_ms=delay_per_chunk_ms)
-    )
-    return mock_client
-
-
-def _make_tool_call_stream_chunks_with_result(
-    tool_name="search_legal_knowledge",
-    tool_args='{"query": "test"}',
-    tool_result="Found relevant law.",
-    final_response="Based on the law...",
-):
-    """Return mock chunks simulating a tool call turn followed by a final response.
-
-    Mirrors _make_tool_call_stream_chunks but also returns the expected tool
-    result string — needed for SSE event assertions.
-    """
-    chunks = []
-
-    # Turn 1: tool call
-    tc_chunk = MagicMock()
-    tc_chunk.id = "test-chunk"
-    delta = MagicMock()
-    delta.content = None
-    tc_func = MagicMock()
-    tc_func.name = tool_name
-    tc_func.arguments = tool_args
-    tc_item = MagicMock()
-    tc_item.index = 0
-    tc_item.id = "call_0"
-    tc_item.type = "function"
-    tc_item.function = tc_func
-    delta.tool_calls = [tc_item]
-    choice = MagicMock()
-    choice.delta = delta
-    choice.finish_reason = "tool_calls"
-    choice.index = 0
-    tc_chunk.choices = [choice]
-    chunks.append(tc_chunk)
-
-    # Tool result message (sent as a separate turn after tool execution)
-    # The streaming generator receives this via the next LLM turn
-    for token in final_response.split():
-        fr_chunk = MagicMock()
-        fr_chunk.id = "test-chunk"
-        delta = MagicMock()
-        delta.content = token + " "
-        delta.tool_calls = None
-        choice = MagicMock()
-        choice.delta = delta
-        choice.finish_reason = None
-        choice.index = 0
-        fr_chunk.choices = [choice]
-        chunks.append(fr_chunk)
-
-    # Final chunk
-    final = MagicMock()
-    final.id = "test-chunk"
-    delta = MagicMock()
-    delta.content = None
-    delta.tool_calls = None
-    choice = MagicMock()
-    choice.delta = delta
-    choice.finish_reason = "stop"
-    choice.index = 0
-    final.choices = [choice]
-    chunks.append(final)
-
-    return chunks, tool_result
+@pytest.fixture(autouse=True)
+def _offline_router(monkeypatch):
+    """Keep routing local: chit-chat needs neither embeddings nor retrieval."""
+    _route_as(monkeypatch, "CHITCHAT:CHITCHAT")
 
 
 # ---------------------------------------------------------------------------
@@ -387,7 +181,7 @@ def test_chat_sync_returns_response(client, db_session, mock_agent):
     """POST /api/chat with valid JWT, mock client returns tokens → 200 with concatenated response."""
     _, _, headers = _make_auth_headers(db_session, "sync_user@example.com", "password123")
     tokens = ["Hello", " ", "world", "!"]
-    mock_client = _make_mock_client(_make_stream_chunks(tokens))
+    mock_client = _text_agent(tokens)
 
     mock_agent.create_agent.return_value = mock_client
     resp = client.post(
@@ -410,7 +204,7 @@ def test_chat_stream_sse_format(client, db_session, mock_agent):
     """POST /api/chat/stream with valid JWT → SSE events with token and done format."""
     _, _, headers = _make_auth_headers(db_session, "sse_user@example.com", "password123")
     tokens = ["Hello", " ", "world"]
-    mock_client = _make_mock_client(_make_stream_chunks(tokens))
+    mock_client = _text_agent(tokens)
 
     mock_agent.create_agent.return_value = mock_client
     with client.stream(
@@ -488,7 +282,7 @@ def test_chat_sync_with_session_persists_messages(client, db_session, mock_agent
     # Create user and session
     user, _, headers = _make_auth_headers(db_session, "session_user@example.com", "password123")
     tokens = ["Session", " ", "response"]
-    mock_client = _make_mock_client(_make_stream_chunks(tokens))
+    mock_client = _text_agent(tokens)
 
     # Create session via sessions endpoint
     session_resp = client.post(
@@ -537,7 +331,7 @@ def test_chat_sync_without_session(client, db_session, mock_agent):
 
     _, _, headers = _make_auth_headers(db_session, "no_session@example.com", "password123")
     tokens = ["No", " ", "session"]
-    mock_client = _make_mock_client(_make_stream_chunks(tokens))
+    mock_client = _text_agent(tokens)
 
     mock_agent.create_agent.return_value = mock_client
     resp = client.post(
@@ -580,8 +374,7 @@ def test_chat_sync_agent_error(client, db_session, mock_agent):
     """Mock client raises Exception → 500 response with error detail."""
     _, _, headers = _make_auth_headers(db_session, "error_user@example.com", "password123")
 
-    mock_client = MagicMock()
-    mock_client.chat.completions.create.side_effect = Exception("API connection failed")
+    mock_client = _text_agent([], error="API connection failed")
 
     mock_agent.create_agent.return_value = mock_client
     resp = client.post(
@@ -662,8 +455,7 @@ def test_chat_stream_heartbeat_during_streaming(client, db_session, mock_agent):
     )
     # 200 tokens at 100ms each = ~20 seconds stream — exceeds 15s heartbeat interval
     tokens = [f"token{i} " for i in range(200)]
-    chunks = _make_stream_chunks(tokens)
-    mock_client = _make_slow_mock_client(chunks, delay_per_chunk_ms=100)
+    mock_client = _text_agent(tokens, delay_s=0.1)
 
     mock_agent.create_agent.return_value = mock_client
 
@@ -709,32 +501,14 @@ def test_chat_stream_heartbeat_during_streaming(client, db_session, mock_agent):
     )
 
 
-def test_chat_stream_tool_call_sse_events(client, db_session, mock_agent):
-    """Verify SSE stream emits tool_call events when the agent executes a tool.
-
-    Mocks a turn that returns finish_reason='tool_calls', then a second turn with
-    the final response. The SSE stream must include at least one event with
-    event: tool_call (or similar) before the done event.
-
-    This test initially FAILS until T03 implements tool_call SSE event emission.
-    After T03, the streaming generator will yield tool_call events when a tool
-    is invoked, causing this test to pass.
-    """
-    _, _, headers = _make_auth_headers(
-        db_session, "toolcall_user@example.com", "password123"
-    )
-    chunks, expected_tool_result = _make_tool_call_stream_chunks_with_result(
-        tool_name="search_legal_knowledge",
-        tool_args='{"query": "education law"}',
-        tool_result="Article 5: Education law applies...",
-        final_response="Based on the education law...",
-    )
-    # Use _make_slow_mock_client with fast delivery (1ms) — the async structure
-    # (AsyncMock + async_client) is required because streaming.py awaits
-    # client.async_client.chat.completions.create(...)
-    mock_client = _make_slow_mock_client(chunks, delay_per_chunk_ms=1)
-
-    mock_agent.create_agent.return_value = mock_client
+def test_chat_stream_tool_call_sse_events(client, db_session, mock_agent, monkeypatch):
+    """The stream emits a tool_call start/result pair around a tool execution."""
+    _, _, headers = _make_auth_headers(db_session, "toolcall_user@example.com", "password123")
+    _route_as(monkeypatch, "AMBIGUOUS")
+    search = AsyncMock(return_value="Article 5: Education law applies...")
+    monkeypatch.setattr("src.agent.agent.async_execute_tool", search)
+    monkeypatch.setattr("src.agent.streaming.async_execute_tool", search)
+    mock_agent.create_agent.return_value = _tool_calling_agent("Based on the education law...")
 
     with client.stream(
         "POST",
@@ -743,41 +517,21 @@ def test_chat_stream_tool_call_sse_events(client, db_session, mock_agent):
         headers=headers,
     ) as resp:
         assert resp.status_code == 200
-        lines = list(resp.iter_lines())
+        body = resp.read().decode("utf-8")
 
-    tool_call_events = []
-    done_seen = False
-
-    current_event = None
-    for line in lines:
-        stripped = line.strip()
-        if stripped.startswith("event:"):
-            current_event = stripped[len("event:") :].strip()
-        elif stripped.startswith("data:") and stripped != "data:":
-            data_str = stripped[len("data:") :].strip()
-            try:
-                data = json.loads(data_str)
-            except json.JSONDecodeError:
-                continue
-            if data.get("done") is True:
-                done_seen = True
-                current_event = None
-            # Collect any tool_call event
-            if current_event and "tool_call" in current_event:
-                tool_call_events.append({"event": current_event, "data": data})
-
-    assert len(tool_call_events) >= 1, (
-        "Expected at least one SSE event with event: tool_call (or similar) "
-        "when the agent executes a tool. No tool_call SSE events found in stream. "
-        "(T03: tool_call SSE event emission not implemented)"
-    )
+    events = [line[len("event:"):].strip() for line in body.splitlines() if line.startswith("event:")]
+    tool_events = [e for e in events if "tool" in e]
+    assert len(tool_events) >= 2 and len(tool_events) % 2 == 0
+    assert events[-1] == "done"
+    assert search.await_count >= 1
+    assert "Based on the education law..." in body
 
 
 def test_chat_stream_sse_streaming_response(client, db_session, mock_agent):
     """Verify SSE streaming response actually produces complete token stream via the endpoint."""
     _, _, headers = _make_auth_headers(db_session, "sse_full@example.com", "password123")
     tokens = ["A", "B", "C"]
-    mock_client = _make_mock_client(_make_stream_chunks(tokens))
+    mock_client = _text_agent(tokens)
 
     mock_agent.create_agent.return_value = mock_client
     with client.stream(

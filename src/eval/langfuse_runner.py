@@ -274,9 +274,18 @@ def run_experiment(
     try:
         dataset = langfuse_client.get_dataset(dataset_name)
 
-        result = dataset.run(
-            experiment_name=experiment_name,
-            task=task_fn,
+        def task(*, item, **kwargs):
+            return task_fn({
+                "id": item.id,
+                "input": item.input,
+                "expected_output": item.expected_output,
+                "metadata": item.metadata,
+            })
+
+        result = dataset.run_experiment(
+            name=experiment_name,
+            task=task,
+            evaluators=evaluators or [],
             max_concurrency=max_concurrency,
         )
 
@@ -293,7 +302,7 @@ def run_experiment(
         )
 
         return {
-            "id": getattr(result, "id", experiment_name),
+            "id": getattr(result, "experiment_id", None) or experiment_name,
             "name": experiment_name,
             "dataset_name": dataset_name,
             "status": "completed",

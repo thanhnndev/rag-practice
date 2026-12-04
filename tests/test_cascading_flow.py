@@ -16,11 +16,12 @@ class TestCascadingFlow:
         """Test that FAQ matches return immediate response without calling agent"""
         # Arrange
         mock_faq_store = Mock(spec=FAQStore)
-        mock_faq_store.lookup.return_value = ("Đây là câu trả lời FAQ", 0.8)
+        mock_faq_store.lookup.return_value = ("Đây là câu trả lời FAQ", 0.95)
         
         route_handler = RouteHandler()
         route_handler.faq_store = mock_faq_store
         route_handler.semantic_router = Mock(spec=SemanticRouter)
+        route_handler.semantic_router.detect_intent_rule_based.return_value = None
         
         # Act
         response, intent, confidence = route_handler.handle("faq question", has_context=False)
@@ -28,7 +29,7 @@ class TestCascadingFlow:
         # Assert
         assert response == "Đây là câu trả lời FAQ"
         assert intent == "FAQ"
-        assert confidence == 0.8
+        assert confidence == 0.95
         # Ensure semantic router was not called for FAQ match
         route_handler.semantic_router.route.assert_not_called()
 
@@ -39,6 +40,7 @@ class TestCascadingFlow:
         mock_faq_store.lookup.return_value = (None, 0.0)
         
         mock_semantic_router = Mock(spec=SemanticRouter)
+        mock_semantic_router.detect_intent_rule_based.return_value = None
         mock_semantic_router.route.return_value = (Intent.OUT_OF_SCOPE, 0.85)
         
         route_handler = RouteHandler()
@@ -49,8 +51,8 @@ class TestCascadingFlow:
         response, intent, confidence = route_handler.handle("out of scope query", has_context=False)
         
         # Assert
-        assert "Xin lỗi, tôi chỉ hỗ trợ tư vấn pháp luật giáo dục Việt Nam" in response
-        assert intent == "OOS"
+        assert response == ""  # soft OOS: the agent declines politely
+        assert intent == "OOS:OUT_OF_SCOPE"
         assert confidence == 0.85
 
     def test_chitchat_query_returns_instruction_without_agent_call(self):
@@ -60,6 +62,7 @@ class TestCascadingFlow:
         mock_faq_store.lookup.return_value = (None, 0.0)
         
         mock_semantic_router = Mock(spec=SemanticRouter)
+        mock_semantic_router.detect_intent_rule_based.return_value = None
         mock_semantic_router.route.return_value = (Intent.CHITCHAT, 0.75)
         
         route_handler = RouteHandler()
@@ -90,6 +93,7 @@ class TestCascadingFlow:
         mock_faq_store.lookup.return_value = (None, 0.0)
         
         mock_semantic_router = Mock(spec=SemanticRouter)
+        mock_semantic_router.detect_intent_rule_based.return_value = None
         mock_semantic_router.route.return_value = (Intent.LEGAL_EDU, 0.90)
         
         route_handler = RouteHandler()
@@ -111,6 +115,7 @@ class TestCascadingFlow:
         mock_faq_store.lookup.return_value = ("Low confidence answer", 0.6)  # Below threshold of 0.75
         
         mock_semantic_router = Mock(spec=SemanticRouter)
+        mock_semantic_router.detect_intent_rule_based.return_value = None
         mock_semantic_router.route.return_value = (Intent.LEGAL_EDU, 0.85)
         
         route_handler = RouteHandler()

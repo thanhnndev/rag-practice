@@ -45,7 +45,14 @@ class SemanticRouter:
             r"tiểu học", r"trung học", r"phổ thông", r"đại học", r"quyền lợi",
             r"nghĩa vụ", r"khen thưởng", r"kỷ luật", r"nghỉ phép", r"lương",
             r"tuổi dự tuyển", r"kiểm tra", r"thực hành", r"học bổng", r"hòa giải", r"thủ tục",
-            r"văn bản", r"pháp luật", r"số hiệu", r"ban hành", r"áp dụng"
+            r"văn bản", r"pháp luật", r"số hiệu", r"ban hành", r"áp dụng",
+            r"nhà giáo", r"giáo dục", r"người học", r"nhà trường"
+        ]
+        # Topics that keep a question in scope even if it also hits an out-of-scope word
+        # ("xây dựng chương trình giáo dục").
+        self.education_keywords = [
+            r"giáo dục", r"nhà giáo", r"giáo viên", r"giảng viên", r"học sinh", r"sinh viên",
+            r"người học", r"nhà trường", r"mầm non", r"đại học", r"đào tạo",
         ]
         self.broad_legal_keywords = [
             r"luật giáo dục", r"quy định chung", r"cho tôi hỏi về luật",
@@ -235,7 +242,8 @@ class SemanticRouter:
         word_count = len(query.split())
         
         # 1. Chặn câu hỏi OOS
-        if any(re.search(p, query_lower) for p in self.oos_keywords):
+        is_education = any(re.search(p, query_lower) for p in self.education_keywords)
+        if not is_education and any(re.search(p, query_lower) for p in self.oos_keywords):
             return Intent.OUT_OF_SCOPE
             
         # 2. Nhận diện System How-to / Clarify signals
@@ -284,7 +292,7 @@ class SemanticRouter:
             _specific = [
                 r"học phí", r"lương", r"phụ cấp", r"thăng hạng", r"biên chế",
                 r"tuyển sinh", r"học bổng", r"giáo viên", r"giảng viên",
-                r"mầm non", r"tiểu học", r"trung học", r"đại học",
+                r"mầm non", r"tiểu học", r"trung học", r"đại học", r"nhà giáo", r"giáo dục",
                 r"điều\s+\d+", r"khoản\s+\d+", r"nghị định", r"thông tư",
             ]
             is_specific = any(re.search(p, query_lower) for p in _specific)
@@ -339,8 +347,10 @@ class SemanticRouter:
             logger.info("routing_chitchat", extra={"intent": Intent.CHITCHAT.value, "confidence": 0.9})
             return Intent.CHITCHAT, 0.9, ambiguity
 
-        logger.info("routing_non_legal", extra={"intent": Intent.NON_LEGAL.value, "score": round(best_score, 3)})
-        return Intent.NON_LEGAL, best_score, ambiguity
+        # Nothing is similar enough to decide: search anyway rather than block a legal
+        # question; the agent prompt still refuses off-topic requests.
+        logger.info("routing_uncertain", extra={"intent": Intent.AMBIGUOUS.value, "score": round(best_score, 3)})
+        return Intent.AMBIGUOUS, best_score, ambiguity
 
 _router_instance: Optional["SemanticRouter"] = None
 

@@ -40,7 +40,6 @@ from src.core.langfuse_tracing import (
     span_context,
     get_current_span,
     inject_retrieval_metadata,
-    observe_span,
     observe,
 )
 

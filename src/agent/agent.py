@@ -1,27 +1,38 @@
-import os
-import json
+"""The legal assistant agent, built on Pydantic AI.
+
+``LegalAgent`` owns the model, prompts and tools. The SSE chat flow drives it from
+``src.agent.streaming``; evaluation and the CLI use the blocking ``run()``.
+"""
 import logging
-from src.core.config import LOG_LEVEL, DEFAULT_MODEL, LANGFUSE_ENABLED
-from src.core.llm import provider_settings, completion_options
-from src.core.langfuse_tracing import observe, get_current_span
-from .tools import get_tool_schemas, execute_tool
+from dataclasses import dataclass
+from typing import Optional, Union
+
+from pydantic_ai import Agent, RunContext, Tool
+from pydantic_ai.exceptions import UsageLimitExceeded
+from pydantic_ai.messages import (
+    ModelMessage,
+    ModelRequest,
+    ModelResponse,
+    SystemPromptPart,
+    TextPart,
+    ToolReturnPart,
+    UserPromptPart,
+)
+from pydantic_ai.models import Model
+from pydantic_ai.tools import ToolDefinition
+from pydantic_ai.usage import UsageLimits
+
+from src.core.config import DEFAULT_MODEL, LOG_LEVEL
+from src.core.langfuse_tracing import init_tracing, observe
+from src.core.llm import agent_model_settings, build_chat_model
+
+from .tools import SEARCH_TOOL_NAME, TOOLS, async_execute_tool
 
 logging.basicConfig(level=LOG_LEVEL, format="%(asctime)s [%(levelname)s] %(message)s")
 logger = logging.getLogger(__name__)
 
-# Langfuse OpenAI integration (SDK v4) — drop-in replacement for automatic tracing.
-# Docs: https://github.com/langfuse/langfuse-python
-# When LANGFUSE_ENABLED: import from langfuse.openai which auto-traces all calls.
-# When disabled: import from standard openai.
-if LANGFUSE_ENABLED:
-    try:
-        from langfuse.openai import OpenAI, AsyncOpenAI
-        logger.info("Langfuse: using langfuse.openai (auto-tracing enabled)")
-    except ImportError:
-        from openai import OpenAI, AsyncOpenAI
-        logger.warning("Langfuse: langfuse.openai unavailable, falling back to openai")
-else:
-    from openai import OpenAI, AsyncOpenAI
+# Send every Pydantic AI run to Langfuse (no-op when it is not configured).
+init_tracing()
 
 
 SYSTEM_PROMPT = """ Bạn là Chuyên gia Tư vấn Pháp luật Giáo dục Việt Nam.
@@ -58,6 +69,9 @@ NGUYÊN TẮC
 - TUYỆT ĐỐI KHÔNG trích dẫn điều luật từ nội dung CONTENT — chỉ trích dẫn từ dòng SOURCE.
 
 4. XỬ LÝ VĂN BẢN PHÁP LUẬT
+- Nếu kết quả có dòng "SỬA ĐỔI:", nội dung trong CONTENT đã bị thay đổi: trả lời theo quy định mới, nêu rõ ngày hiệu lực và trích dẫn cả SOURCE của văn bản sửa đổi.
+- Nếu STATUS là "Hết hiệu lực" hoặc "Hết hiệu lực một phần", phải ghi chú tình trạng đó trong phần Lưu ý.
+- Khi nhiều văn bản cùng quy định một vấn đề, ưu tiên văn bản còn hiệu lực, có hiệu lực pháp lý cao hơn và ban hành mới hơn.
 - Nếu TITLE + số hiệu văn bản khớp với yêu cầu người dùng:
   - được phép trả lời tổng quan về văn bản đó (chỉ dùng thông tin từ search result).
 - Nếu không tìm thấy đúng văn bản:
@@ -77,181 +91,131 @@ Nguồn tham khảo:
 
 Nếu KHÔNG có văn bản khớp → KHÔNG thêm Nguồn tham khảo."""
 
+NO_SEARCH_PROMPT = (
+    "Lượt này KHÔNG có công cụ tìm kiếm. Không được viết như thể đang gọi công cụ, không nêu kết quả "
+    "tra cứu và không trả lời nội dung pháp luật. Chào hỏi, hỏi lại cho rõ hoặc từ chối lịch sự."
+)
+
+# Tool call id of the search the chat flow runs itself before calling the model.
+PRE_SEARCH_CALL_ID = "pre_search_1"
+REDUNDANT_SEARCH_NOTICE = "Kết quả đã được cung cấp ở trên từ pre-search. Không cần tìm kiếm lại."
+MAX_TURNS_MESSAGE = "Agent reached the maximum number of processing turns."
+
+
+@dataclass
+class AgentDeps:
+    """Per-run state shared with the tools and instructions."""
+
+    pre_routed: Optional[dict] = None
+    # False for routes (chitchat, out of scope, ...) that must not search.
+    search_enabled: bool = True
+    # True when a pre-search already put usable results into the context.
+    presearch_found: bool = False
+
+
+async def search_legal_knowledge(ctx: RunContext[AgentDeps], query: str) -> str:
+    """Search for Vietnamese legal documents based on a semantic query.
+
+    Args:
+        query: The legal question or keywords to search for.
+    """
+    if ctx.deps.presearch_found:
+        logger.warning("redundant_tool_call", extra={"tool_name": SEARCH_TOOL_NAME})
+        return REDUNDANT_SEARCH_NOTICE
+    result = await async_execute_tool(SEARCH_TOOL_NAME, {"query": query}, pre_routed=ctx.deps.pre_routed)
+    return str(result)
+
+
+async def _offer_search(ctx: RunContext[AgentDeps], tool_def: ToolDefinition) -> Optional[ToolDefinition]:
+    return tool_def if ctx.deps.search_enabled else None
+
+
+def response_format_instructions(ctx: RunContext[AgentDeps]) -> Optional[str]:
+    """Add the answer format only once there are search results to format."""
+    if not ctx.deps.search_enabled:
+        return NO_SEARCH_PROMPT
+    searched = ctx.deps.presearch_found or any(
+        isinstance(part, ToolReturnPart) and part.tool_call_id != PRE_SEARCH_CALL_ID
+        for message in ctx.messages
+        for part in message.parts
+    )
+    return RESPONSE_PROMPT if searched else None
+
+
+def to_model_messages(history: Optional[list[dict]]) -> list[ModelMessage]:
+    """Convert stored ``{"role", "content"}`` chat turns into Pydantic AI messages.
+
+    Tool traffic from earlier turns is not replayed: stored messages carry no
+    matching tool results, and providers reject unanswered tool calls.
+    """
+    messages: list[ModelMessage] = []
+    for item in history or []:
+        content = item.get("content")
+        if not content:
+            continue
+        role = item.get("role")
+        if role == "user":
+            messages.append(ModelRequest(parts=[UserPromptPart(content=content)]))
+        elif role == "assistant":
+            messages.append(ModelResponse(parts=[TextPart(content=content)]))
+        elif role == "system":
+            messages.append(ModelRequest(parts=[SystemPromptPart(content=content)]))
+    return messages
+
 
 class LegalAgent:
-    _active_contexts = []
+    def __init__(self, model: Union[str, Model, None] = None):
+        if isinstance(model, Model):
+            self.model = model.model_name
+            chat_model, settings = model, None
+        else:
+            self.model = model or DEFAULT_MODEL
+            chat_model = build_chat_model(self.model)
+            settings = agent_model_settings(self.model)
 
-    def __init__(self, model=None):
-        # Use DEFAULT_MODEL (env) if no model provided
-        self.model = model or DEFAULT_MODEL
-
-        settings = provider_settings(self.model)
-        if not settings["api_key"]:
-            raise ValueError(f"API key is not configured for model {self.model}.")
-        self.client = OpenAI(**settings)
-        self.async_client = AsyncOpenAI(**settings)
-        logger.info(f"Initialized LegalAgent with model: {self.model}")
-
-        self.system_prompt = SYSTEM_PROMPT
-
-    @observe(name="agent_run_stream", as_type="chain")
-    def run_stream(self, user_input: str, history: list = None, max_turns: int = 3):
-        logger.info("input_query", extra={"query": user_input})
-        messages = [{"role": "system", "content": self.system_prompt}]
-        if history:
-            messages.extend(history)
-        messages.append({"role": "user", "content": user_input})
-        tools = get_tool_schemas()
-
-        reflected = False
-        response_prompt_added = False
-
-        for turn in range(max_turns):
-            logger.info(f"Turn {turn + 1}/{max_turns}")
-
-            response = self.client.chat.completions.create(
-                model=self.model,
-                **completion_options(self.model),
-                tools=tools,
-                messages=messages,
-                temperature=0.5,
-            )
-
-            message = response.choices[0].message
-            finish_reason = response.choices[0].finish_reason
-
-            if finish_reason != "tool_calls":
-                logger.info("direct_response", extra={"turn": turn + 1, "finish_reason": finish_reason})
-                if not response_prompt_added:
-                    messages.append({"role": "system", "content": RESPONSE_PROMPT})
-                    response_prompt_added = True
-                stream = self.client.chat.completions.create(
-                    model=self.model,
-                    **completion_options(self.model),
-                    messages=messages,
-                    stream=True,
-                    temperature=0.5,
+        self.agent: Agent[AgentDeps, str] = Agent(
+            chat_model,
+            name="legal_agent",
+            deps_type=AgentDeps,
+            instructions=[SYSTEM_PROMPT, response_format_instructions],
+            tools=[
+                Tool(
+                    search_legal_knowledge,
+                    name=SEARCH_TOOL_NAME,
+                    description=TOOLS[SEARCH_TOOL_NAME]["description"],
+                    prepare=_offer_search,
                 )
-                for chunk in stream:
-                    if chunk.choices and chunk.choices[0].delta.content:
-                        yield chunk.choices[0].delta.content
-                return
-
-            messages.append(message)
-
-            if message.tool_calls:
-                for tool_call in message.tool_calls:
-                    func_name = tool_call.function.name
-                    func_args = json.loads(tool_call.function.arguments)
-                    logger.info(f"Calling tool: {func_name}({func_args})")
-                    result = execute_tool(func_name, func_args)
-
-                    messages.append({
-                        "role": "tool",
-                        "tool_call_id": tool_call.id,
-                        "content": str(result),
-                    })
-
-                    result_str = str(result)
-                    logger.info(f"Result: {result_str[:200]}")
-                    is_not_found = (
-                        "không tìm thấy" in result_str.lower() or
-                        "no relevant" in result_str.lower() or
-                        "empty" in result_str.lower() or
-                        "not found" in result_str.lower()
-                    )
-
-                    if is_not_found and not reflected:
-                        reflected = True
-                        logger.info("reflection_triggered", extra={"query": func_args.get('query', '')})
-                        reflection = (
-                            f"Truy vấn '{func_args.get('query', '')}' không có kết quả phù hợp. "
-                            f"Hãy trả lời dựa trên những gì bạn có."
-                        )
-                        messages.append({"role": "assistant", "content": reflection})
-
-                if not response_prompt_added:
-                    messages.append({"role": "system", "content": RESPONSE_PROMPT})
-                    response_prompt_added = True
+            ],
+            model_settings=settings,
+        )
+        logger.info("Initialized LegalAgent with model: %s", self.model)
 
     @observe(name="agent_run", as_type="chain")
     def run(self, user_input: str, history: list = None, max_turns: int = 3) -> str:
+        """Answer one question and return the full text (blocking)."""
         logger.info("input_query", extra={"query": user_input})
-        messages = [{"role": "system", "content": self.system_prompt}]
-        if history:
-            messages.extend(history)
-        messages.append({"role": "user", "content": user_input})
-        tools = get_tool_schemas()
-
-        reflected = False
-        response_prompt_added = False
-
-        for turn in range(max_turns):
-            logger.info(f"Turn {turn + 1}/{max_turns}")
-
-            response = self.client.chat.completions.create(
-                model=self.model,
-                **completion_options(self.model),
-                tools=tools,
-                messages=messages,
-                temperature=0.5,
+        try:
+            result = self.agent.run_sync(
+                user_input,
+                message_history=to_model_messages(history),
+                deps=AgentDeps(),
+                usage_limits=UsageLimits(request_limit=max_turns),
             )
+        except UsageLimitExceeded:
+            logger.warning("max_turns_reached", extra={"turns": max_turns})
+            return MAX_TURNS_MESSAGE
+        return result.output
 
-            message = response.choices[0].message
-            finish_reason = response.choices[0].finish_reason
 
-            if finish_reason != "tool_calls":
-                logger.info("direct_response", extra={"turn": turn + 1, "finish_reason": finish_reason})
-                if not response_prompt_added:
-                    messages.append({"role": "system", "content": RESPONSE_PROMPT})
-                    response = self.client.chat.completions.create(
-                        model=self.model,
-                        **completion_options(self.model),
-                        messages=messages,
-                        temperature=0.5,
-                    )
-                    return response.choices[0].message.content or ""
-                return message.content or ""
+def create_agent() -> LegalAgent:
+    """Factory function to create a LegalAgent instance."""
+    return LegalAgent()
 
-            messages.append(message)
 
-            if message.tool_calls:
-                for tool_call in message.tool_calls:
-                    func_name = tool_call.function.name
-                    func_args = json.loads(tool_call.function.arguments)
-                    logger.info(f"Calling tool: {func_name}({func_args})")
-                    result = execute_tool(func_name, func_args)
-                    logger.info(f"Result: {str(result)[:200]}")
+def run_agent_loop(agent: LegalAgent, user_input: str, history: list = None, max_turns: int = 3) -> str:
+    """Helper to run the agent loop for a given input."""
+    return agent.run(user_input, history=history, max_turns=max_turns)
 
-                    messages.append({
-                        "role": "tool",
-                        "tool_call_id": tool_call.id,
-                        "content": str(result),
-                    })
-
-                    result_str = str(result)
-                    is_not_found = (
-                        "không tìm thấy" in result_str.lower() or
-                        "no relevant" in result_str.lower() or
-                        "empty" in result_str.lower() or
-                        "not found" in result_str.lower()
-                    )
-
-                    if is_not_found and not reflected:
-                        reflected = True
-                        logger.info("reflection_triggered", extra={"query": func_args.get('query', '')})
-                        reflection = (
-                            f"Truy vấn '{func_args.get('query', '')}' không có kết quả phù hợp. "
-                            f"Hãy trả lời dựa trên những gì bạn có."
-                        )
-                        messages.append({"role": "assistant", "content": reflection})
-
-                if not response_prompt_added:
-                    messages.append({"role": "system", "content": RESPONSE_PROMPT})
-                    response_prompt_added = True
-
-        logger.warning("max_turns_reached", extra={"turns": max_turns})
-        return "Agent reached the maximum number of processing turns."
 
 def main():
     """Interactive loop - enter a prompt and receive results."""
@@ -266,19 +230,11 @@ def main():
             break
 
         try:
-            response = agent.run(user_input)
-            print(f"\nAgent: {response}")
+            print(f"\nAgent: {agent.run(user_input)}")
         except Exception as e:
-            logger.error(f"Error: {e}")
+            logger.error("Error: %s", e)
             print(f"\nError: {e}")
 
-def create_agent():
-    """Factory function to create a LegalAgent instance."""
-    return LegalAgent()
-
-def run_agent_loop(agent: LegalAgent, user_input: str, history: list = None, max_turns: int = 3) -> str:
-    """Helper to run the agent loop for a given input."""
-    return agent.run(user_input, history=history, max_turns=max_turns)
 
 if __name__ == "__main__":
     main()

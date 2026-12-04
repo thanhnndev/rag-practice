@@ -1,4 +1,5 @@
 """Tests for admin feedback and logs endpoints."""
+from datetime import datetime, timezone
 import json
 import os
 import tempfile
@@ -54,6 +55,8 @@ def test_admin_list_feedback_200(client, db_session, admin_user):
     )
     msg2 = ChatMessage(session_id=session.id, role=MessageRole.assistant, content="Good answer", feedback=1)
     msg3 = ChatMessage(session_id=session.id, role=MessageRole.user, content="Neutral", feedback=None)
+    msg1.created_at = datetime(2024, 1, 1, tzinfo=timezone.utc)
+    msg2.created_at = datetime(2024, 1, 2, tzinfo=timezone.utc)
     db_session.add_all([msg1, msg2, msg3])
     db_session.commit()
 

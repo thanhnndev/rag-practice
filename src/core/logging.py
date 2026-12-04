@@ -4,6 +4,7 @@ Provides setup_logging() called from main.py lifespan to configure structlog
 with JSON rendering, contextvars support, and request-level context binding.
 """
 import logging
+import os
 import sys
 import json
 from contextvars import ContextVar
@@ -48,6 +49,17 @@ def merge_custom_contextvars(logger: Any, method_name: str, event_dict: dict) ->
     return event_dict
 
 
+class SharedRotatingFileHandler(RotatingFileHandler):
+    """Keep writing when Windows refuses to rename a log another process holds open."""
+
+    def doRollover(self) -> None:
+        try:
+            super().doRollover()
+        except PermissionError:
+            if self.stream is None:
+                self.stream = self._open()
+
+
 def setup_logging(level: str = "INFO") -> None:
     """Configure structlog with JSON rendering and contextvars support.
 
@@ -84,6 +96,10 @@ def setup_logging(level: str = "INFO") -> None:
     # so that uvicorn, sqlalchemy, etc. produce structured output
     log_level = getattr(logging, level.upper(), logging.INFO)
 
+    # Redirected Windows consoles default to cp1252, which cannot encode Vietnamese.
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+
     handler = logging.StreamHandler(sys.stdout)
     handler.setLevel(log_level)
     handler.addFilter(RequestIDFilter())
@@ -116,16 +132,18 @@ def setup_logging(level: str = "INFO") -> None:
     # Add RotatingFileHandler writing JSONL to .logs/app.jsonl (10MB × 5 backups)
     # Wrap in try/except so stdout-only logging is the fallback on failure
     try:
-        logs_dir = Path(__file__).parent.parent.parent / ".logs"
+        logs_dir = Path(os.getenv("LOG_DIR") or Path(__file__).parent.parent.parent / ".logs")
         logs_dir.mkdir(exist_ok=True)
-        file_handler = RotatingFileHandler(
-            logs_dir / "app.jsonl",
-            maxBytes=10_000_000,
-            backupCount=5,
-        )
-        file_handler.setLevel(log_level)
-        file_handler.setFormatter(JSONLogFormatter())
-        root_logger.addHandler(file_handler)
+        if not any(isinstance(h, SharedRotatingFileHandler) for h in root_logger.handlers):
+            file_handler = SharedRotatingFileHandler(
+                logs_dir / "app.jsonl",
+                maxBytes=10_000_000,
+                backupCount=5,
+                encoding="utf-8",
+            )
+            file_handler.setLevel(log_level)
+            file_handler.setFormatter(JSONLogFormatter())
+            root_logger.addHandler(file_handler)
     except Exception:
         pass  # Fallback: stdout-only logging
 

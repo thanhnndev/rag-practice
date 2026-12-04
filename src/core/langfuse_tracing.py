@@ -1,113 +1,84 @@
 """
-Centralized Langfuse tracing utilities with graceful degradation.
+Centralized Langfuse (SDK v5) tracing utilities with graceful degradation.
 
-Replaces duplicate try/except Langfuse import blocks scattered across 6 files.
 Provides:
+  - init_tracing() / shutdown_tracing() — client setup, Pydantic AI instrumentation, flush
   - span_context() — async context manager for nested spans
-  - sync_span_context() — sync context manager for non-async code
+  - trace_attributes() — attach user/session ids to every span in a block
   - get_trace_id() — get current trace ID
   - score_trace() / score_current_span() — log evaluation scores
-  - observe_span() — decorator wrapper
-  - Legacy helpers: get_current_span(), inject_retrieval_metadata()
+  - get_current_span() — proxy that updates the current span
 
-All functions are no-ops when LANGFUSE_ENABLED=false or langfuse not installed.
+All functions are no-ops when Langfuse is not configured.
 """
 
 import logging
+import sys
 import time
-from contextlib import asynccontextmanager, contextmanager
-from typing import Any, AsyncGenerator, Generator, Optional
+from contextlib import asynccontextmanager, nullcontext
+from typing import Any, AsyncGenerator, Optional
+
+from langfuse import get_client, observe, propagate_attributes
 
 from src.core.config import LANGFUSE_ENABLED
 
 logger = logging.getLogger(__name__)
 
+__all__ = [
+    "CurrentSpanProxy",
+    "get_current_span",
+    "get_trace_id",
+    "init_tracing",
+    "inject_retrieval_metadata",
+    "is_tracing_enabled",
+    "new_trace_id",
+    "record_generation",
+    "observe",
+    "score_current_span",
+    "score_trace",
+    "shutdown_tracing",
+    "span_context",
+    "trace_attributes",
+]
+
 
 class _DummySpan:
-    def __enter__(self):
-        return self
-
-    def __exit__(self, *args):
-        pass
-
-    async def __aenter__(self):
-        return self
-
-    async def __aexit__(self, *args):
-        pass
-
     def update(self, **kwargs):
-        pass
-
-    def end(self):
         pass
 
     def score(self, *args, **kwargs):
         pass
 
-    def score_trace(self, *args, **kwargs):
-        pass
-
-    @property
-    def trace_id(self):
-        return None
-
-# ---------------------------------------------------------------------------
-# Langfuse SDK imports with graceful degradation
-# ---------------------------------------------------------------------------
-
-try:
-    from langfuse import get_client, observe, propagate_attributes
-
-    _SDK_AVAILABLE = True
-except ImportError:
-    _SDK_AVAILABLE = False
-
-    def observe(*args, **kwargs):
-        """No-op decorator when langfuse is not installed."""
-        def decorator(fn):
-            return fn
-        return decorator
-
-    class _DummyClient:
-        def start_as_current_observation(self, *args, **kwargs):
-            return _DummySpan()
-
-        def get_current_trace_id(self):
-            return None
-
-        def update_current_span(self, **kwargs):
-            pass
-
-        def score_current_trace(self, *args, **kwargs):
-            pass
-
-        def score_current_span(self, *args, **kwargs):
-            pass
-
-        def flush(self):
-            pass
-
-    def propagate_attributes(**kwargs):
-        class _DummyPropagate:
-            def __enter__(self):
-                return self
-            def __exit__(self, *args):
-                pass
-        return _DummyPropagate()
-
-    def get_client():
-        return _DummyClient()
-
-
-# ---------------------------------------------------------------------------
-# Public API
-# ---------------------------------------------------------------------------
-
 
 def is_tracing_enabled() -> bool:
     """Check if Langfuse tracing is active."""
-    return LANGFUSE_ENABLED and _SDK_AVAILABLE
+    return LANGFUSE_ENABLED
+
+
+def init_tracing() -> bool:
+    """Initialize Langfuse and instrument every Pydantic AI agent. Safe to call repeatedly."""
+    if not is_tracing_enabled():
+        return False
+    try:
+        from pydantic_ai import Agent
+
+        # get_client() installs the OpenTelemetry tracer provider that Pydantic AI exports to.
+        get_client()
+        Agent.instrument_all()
+        return True
+    except Exception as exc:
+        logger.warning("Langfuse tracing could not be initialized: %s", exc)
+        return False
+
+
+def shutdown_tracing() -> None:
+    """Flush buffered spans before the process exits."""
+    if not is_tracing_enabled():
+        return
+    try:
+        get_client().flush()
+    except Exception as exc:
+        logger.debug("Failed to flush traces: %s", exc)
 
 
 def get_trace_id() -> Optional[str]:
@@ -120,53 +91,72 @@ def get_trace_id() -> Optional[str]:
         return None
 
 
-def score_trace(name: str, value: float, data_type: str = "NUMERIC", comment: str = None) -> bool:
-    """Log an evaluation score to the current trace.
+def new_trace_id() -> Optional[str]:
+    """Id shared by the spans of one request that are opened separately (routing, agent)."""
+    if not is_tracing_enabled():
+        return None
+    try:
+        return get_client().create_trace_id()
+    except Exception:
+        return None
 
-    Returns True if score was logged, False if tracing unavailable.
-    """
+
+def record_generation(**kwargs) -> None:
+    """Set model / usage on the current embedding or generation observation."""
+    if not is_tracing_enabled():
+        return
+    try:
+        get_client().update_current_generation(**kwargs)
+    except Exception as exc:
+        logger.debug("Failed to record generation: %s", exc)
+
+
+def trace_attributes(
+    user_id: Optional[str] = None,
+    session_id: Optional[str] = None,
+    trace_name: Optional[str] = None,
+):
+    """Context manager that propagates trace attributes to all spans created inside it."""
+    if not is_tracing_enabled():
+        return nullcontext()
+    return propagate_attributes(
+        user_id=str(user_id) if user_id else None,
+        session_id=str(session_id) if session_id else None,
+        trace_name=trace_name,
+    )
+
+
+def _score(method: str, name: str, value: float, data_type: str, comment: Optional[str]) -> bool:
     if not is_tracing_enabled():
         return False
     try:
         kwargs: dict[str, Any] = {"name": name, "value": value, "data_type": data_type}
         if comment:
             kwargs["comment"] = comment
-        get_client().score_current_trace(**kwargs)
+        getattr(get_client(), method)(**kwargs)
         return True
     except Exception as e:
-        logger.debug(f"Failed to score trace: {e}")
+        logger.debug("Failed to score %s: %s", name, e)
         return False
+
+
+def score_trace(name: str, value: float, data_type: str = "NUMERIC", comment: str = None) -> bool:
+    """Log an evaluation score to the current trace. Returns True if it was logged."""
+    return _score("score_current_trace", name, value, data_type, comment)
 
 
 def score_current_span(name: str, value: float, data_type: str = "NUMERIC", comment: str = None) -> bool:
-    """Log an evaluation score to the current span.
-
-    Returns True if score was logged, False if tracing unavailable.
-    """
-    if not is_tracing_enabled():
-        return False
-    try:
-        kwargs: dict[str, Any] = {"name": name, "value": value, "data_type": data_type}
-        if comment:
-            kwargs["comment"] = comment
-        get_client().score_current_span(**kwargs)
-        return True
-    except Exception as e:
-        logger.debug(f"Failed to score span: {e}")
-        return False
+    """Log an evaluation score to the current span. Returns True if it was logged."""
+    return _score("score_current_span", name, value, data_type, comment)
 
 
 @asynccontextmanager
 async def span_context(
     name: str,
     input: Any = None,
-    output: Any = None,
     as_type: str = "span",
-    model: str = None,
     metadata: dict = None,
-    user_id: str = None,
-    session_id: str = None,
-    tags: list = None,
+    trace_id: Optional[str] = None,
 ) -> AsyncGenerator:
     """Async context manager for creating nested Langfuse spans.
 
@@ -175,94 +165,33 @@ async def span_context(
             result = await embedder.embed_query_async(q)
             span.update(output={"dim": len(result)})
 
-    Spans auto-nest via OTEL context propagation.
+    Spans auto-nest via OTEL context propagation. Exceptions from the block propagate.
     """
-    if not is_tracing_enabled():
-        yield _DummySpan()
-        return
-
+    manager = None
+    span: Any = _DummySpan()
+    if is_tracing_enabled():
+        try:
+            manager = get_client().start_as_current_observation(
+                name=name, as_type=as_type, input=input, metadata=metadata,
+                **({"trace_context": {"trace_id": trace_id}} if trace_id else {}),
+            )
+            span = manager.__enter__()
+        except Exception as e:
+            logger.debug("span_context error (%s): %s", name, e)
+            manager = None
     try:
-        client = get_client()
-        kwargs: dict[str, Any] = {"as_type": as_type, "name": name}
-        if input is not None:
-            kwargs["input"] = input
-        if output is not None:
-            kwargs["output"] = output
-        if model is not None:
-            kwargs["model"] = model
-        if metadata is not None:
-            kwargs["metadata"] = metadata
-        if user_id is not None:
-            kwargs["user_id"] = user_id
-        if session_id is not None:
-            kwargs["session_id"] = session_id
-        if tags is not None:
-            kwargs["tags"] = tags
-
-        with client.start_as_current_observation(**kwargs) as span:
-            yield span
-    except Exception as e:
-        logger.debug(f"span_context error ({name}): {e}")
-        yield _DummySpan()
-
-
-@contextmanager
-def sync_span_context(
-    name: str,
-    input: Any = None,
-    output: Any = None,
-    as_type: str = "span",
-    model: str = None,
-    metadata: dict = None,
-) -> Generator:
-    """Sync context manager for creating nested Langfuse spans.
-
-    Usage:
-        with sync_span_context("cache_lookup", input={"query": q}) as span:
-            result = cache.get(q)
-            span.update(output={"hit": result is not None})
-    """
-    if not is_tracing_enabled():
-        yield _DummySpan()
-        return
-
-    try:
-        client = get_client()
-        kwargs: dict[str, Any] = {"as_type": as_type, "name": name}
-        if input is not None:
-            kwargs["input"] = input
-        if output is not None:
-            kwargs["output"] = output
-        if model is not None:
-            kwargs["model"] = model
-        if metadata is not None:
-            kwargs["metadata"] = metadata
-
-        with client.start_as_current_observation(**kwargs) as span:
-            yield span
-    except Exception as e:
-        logger.debug(f"sync_span_context error ({name}): {e}")
-        yield _DummySpan()
-
-
-def observe_span(name: str, as_type: str = "span"):
-    """Decorator that wraps a function in a Langfuse span.
-
-    Usage:
-        @observe_span("my_function", as_type="tool")
-        async def my_function(query: str):
-            ...
-    """
-    return observe(name=name, as_type=as_type)
-
-
-# ---------------------------------------------------------------------------
-# Backward compatibility — legacy helpers used by existing code
-# ---------------------------------------------------------------------------
+        yield span
+    except BaseException:
+        if manager is not None:
+            manager.__exit__(*sys.exc_info())
+        raise
+    else:
+        if manager is not None:
+            manager.__exit__(None, None, None)
 
 
 class CurrentSpanProxy:
-    """Proxy for get_client().update_current_span() — backward compat."""
+    """Proxy for get_client().update_current_span()."""
 
     def update(self, **kwargs):
         if not is_tracing_enabled():
@@ -274,21 +203,19 @@ class CurrentSpanProxy:
 
 
 def get_current_span() -> CurrentSpanProxy:
-    """Legacy helper — returns a proxy for span.update() calls."""
+    """Return a proxy for span.update() calls on the current span."""
     return CurrentSpanProxy()
 
 
 def inject_retrieval_metadata(response, start_time, search_type=None):
-    """Legacy helper — inject retrieval metadata into current span."""
+    """Attach retrieval result metadata to the current span."""
     if not is_tracing_enabled():
         return
     try:
-        span = get_current_span()
-        if span is not None:
-            span.update(metadata={
-                "result_count": getattr(response, "total_results", 0),
-                "search_type": search_type or getattr(response, "search_type", "unknown"),
-                "latency_ms": round((time.time() - start_time) * 1000, 2),
-            })
+        get_current_span().update(metadata={
+            "result_count": getattr(response, "total_results", 0),
+            "search_type": search_type or getattr(response, "search_type", "unknown"),
+            "latency_ms": round((time.time() - start_time) * 1000, 2),
+        })
     except Exception:
         pass

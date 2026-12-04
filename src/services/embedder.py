@@ -5,6 +5,8 @@ from typing import List
 
 from dotenv import load_dotenv
 
+from src.core.langfuse_tracing import observe, record_generation
+
 load_dotenv()
 
 
@@ -22,8 +24,16 @@ class OpenAIEmbedder:
         self.vector_size = 1536
         self.device = "cloud"
         
+    def _record(self, response) -> None:
+        usage = getattr(response, "usage", None)
+        tokens = getattr(usage, "total_tokens", None)
+        record_generation(model=self.model_name,
+                          usage_details={"input": tokens} if isinstance(tokens, int) else None)
+
+    @observe(name="embedding", as_type="embedding", capture_output=False)
     def embed_text(self, text: str) -> List[float]:
         response = self.client.embeddings.create(input=text, model=self.model_name)
+        self._record(response)
         return response.data[0].embedding
         
     def embed_batch(self, texts: List[str]) -> List[List[float]]:
@@ -35,8 +45,10 @@ class OpenAIEmbedder:
     def embed_query(self, text: str) -> List[float]:
         return self.embed_text(text)
         
+    @observe(name="embedding", as_type="embedding", capture_output=False)
     async def embed_query_async(self, text: str) -> List[float]:
         response = await self.async_client.embeddings.create(input=text, model=self.model_name)
+        self._record(response)
         return response.data[0].embedding
         
     async def embed_batch_async(self, texts: List[str]) -> List[List[float]]:

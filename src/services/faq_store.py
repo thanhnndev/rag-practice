@@ -13,13 +13,11 @@ class FAQStore:
         self.embedder = Embedder()
         self._collection_vector_size: Optional[int] = None
         
-        from qdrant_client import QdrantClient
-        os.environ.setdefault("QDRANT_HOST", "http://qdrant:27453")
-        qdrant_host = os.getenv("QDRANT_HOST", "http://qdrant:27453")
-        url = qdrant_host if qdrant_host.startswith("http") else f"http://{qdrant_host}"
-        api_key = os.getenv("QDRANT_API_KEY") or None
-        self.client = QdrantClient(url=url, api_key=api_key)
-        
+        from src.core.config import QDRANT_HOST, QDRANT_PORT
+
+        url = QDRANT_HOST if "://" in QDRANT_HOST else f"http://{QDRANT_HOST}:{QDRANT_PORT}"
+        self.client = QdrantClient(url=url, api_key=os.getenv("QDRANT_API_KEY") or None)
+
         self.thresholds = {
             "CHITCHAT": 0.80,
             "HOWTO": 0.75,
@@ -50,6 +48,8 @@ class FAQStore:
         Returns (answer, score) or (None, 0.0) if no match.
         """
         try:
+            if not self.client.collection_exists(self.collection_name):
+                return None, 0.0  # no FAQ loaded: skip the embedding call
             query_vec = self.embedder.embed_query(query)
             expected_dim = self._get_collection_vector_size()
             if expected_dim is not None and len(query_vec) != expected_dim:

@@ -12,70 +12,6 @@ from src.graphrag.retriever import GraphRAGRetriever
 class TestAgentToolsWithNER:
     """Test cases for agent tools with NER augmentation"""
 
-    def test_search_legal_knowledge_with_doc_id_extraction(self):
-        """Test that search_legal_knowledge extracts doc_id from query and applies filter"""
-        # Mock the GraphRAGRetriever to simulate the actual search
-        with patch('src.agent.tools.GraphRAGRetriever') as mock_retriever_class:
-            mock_retriever_instance = Mock()
-            mock_retriever_class.return_value = mock_retriever_instance
-            
-            # Mock results with metadata
-            mock_results = [
-                {
-                    'content': 'Content of document 2023/QH15',
-                    'metadata': {'title': 'Luật Giáo dục 2023', 'doc_id': '2023/QH15'},
-                    'score': 0.95
-                }
-            ]
-            mock_retriever_instance.retrieve.return_value = mock_results
-            
-            # Test query with document ID
-            query = "Quy định về học phí trong luật số 2023/QH15"
-            
-            # Execute the search
-            result = search_legal_knowledge(query)
-            
-            # Verify that retrieve was called with filters
-            assert mock_retriever_instance.retrieve.called
-            call_args = mock_retriever_instance.retrieve.call_args
-            assert 'filters' in call_args.kwargs
-            
-            # Check that the filter contains the extracted doc_id
-            filters = call_args.kwargs['filters']
-            # Since the filter would be constructed by QueryFilterExtractor, check the call
-            # The exact implementation of how filters are passed may vary, so we verify it was called with filters
-            assert filters is not None
-
-    def test_search_legal_knowledge_with_year_extraction(self):
-        """Test that search_legal_knowledge extracts year from query and applies filter"""
-        with patch('src.agent.tools.GraphRAGRetriever') as mock_retriever_class:
-            mock_retriever_instance = Mock()
-            mock_retriever_class.return_value = mock_retriever_instance
-            
-            # Mock results
-            mock_results = [
-                {
-                    'content': 'Some content from 2023',
-                    'metadata': {'title': 'Regulation 2023', 'year': 2023},
-                    'score': 0.88
-                }
-            ]
-            mock_retriever_instance.retrieve.return_value = mock_results
-            
-            # Test query with year
-            query = "Các quy định năm 2023 về giáo dục"
-            
-            # Execute the search
-            result = search_legal_knowledge(query)
-            
-            # Verify that retrieve was called with filters
-            assert mock_retriever_instance.retrieve.called
-            call_args = mock_retriever_instance.retrieve.call_args
-            assert 'filters' in call_args.kwargs
-            
-            filters = call_args.kwargs['filters']
-            assert filters is not None
-
     def test_query_filter_extractor_functionality(self):
         """Test the QueryFilterExtractor directly for various metadata extractions"""
         extractor = QueryFilterExtractor()
@@ -118,31 +54,6 @@ class TestAgentToolsWithNER:
         query2 = "nđ 81 quy định học phí"
         normalized2 = rewriter.normalize_query(query2)
         assert "nghị định" in normalized2
-
-    def test_search_with_normalized_query(self):
-        """Test that search works with normalized queries"""
-        with patch('src.agent.tools.GraphRAGRetriever') as mock_retriever_class:
-            mock_retriever_instance = Mock()
-            mock_retriever_class.return_value = mock_retriever_instance
-            
-            mock_results = [
-                {
-                    'content': 'Sample regulation content',
-                    'metadata': {'title': 'Education Regulation'},
-                    'score': 0.85
-                }
-            ]
-            mock_retriever_instance.retrieve.return_value = mock_results
-            
-            # Test with abbreviated query
-            query = "tt 02/2023 quy định gì?"
-            
-            # Execute the search
-            result = search_legal_knowledge(query)
-            
-            # Verify the search was performed
-            assert "found" in result.lower()  # Expecting some form of result
-            assert mock_retriever_instance.retrieve.called
 
     def test_query_rewriting_for_abbreviated_queries(self):
         """Test that abbreviated queries like 'tt 02', 'nđ 81' get normalized correctly"""

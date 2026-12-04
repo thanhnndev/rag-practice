@@ -21,25 +21,23 @@ from src.db.models import User, ChatMessage
 # Test DB configuration — uses a separate file from test_auth.db
 # ---------------------------------------------------------------------------
 
-TEST_DB_PATH = Path(__file__).parent / "test_sessions.db"
 # ---------------------------------------------------------------------------
 # Database fixtures (local to this file — fresh DB per test)
 # ---------------------------------------------------------------------------
 
 
 @pytest.fixture(scope="function")
-def db_engine():
+def db_engine(tmp_path):
     """Create a fresh SQLite engine per test with full schema."""
     engine = create_engine(
-        "sqlite:///./tests/test_sessions.db",
+        f"sqlite:///{(tmp_path / 'test_sessions.db').as_posix()}",
         connect_args={"check_same_thread": False},
         poolclass=StaticPool,
     )
     Base.metadata.create_all(bind=engine)
     yield engine
     Base.metadata.drop_all(bind=engine)
-    if TEST_DB_PATH.exists():
-        TEST_DB_PATH.unlink(missing_ok=True)
+    engine.dispose()
 
 
 @pytest.fixture(scope="function")

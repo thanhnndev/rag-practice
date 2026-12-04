@@ -1,10 +1,9 @@
-"""LangSmith-compatible evaluator functions for Vietnamese legal QA scoring.
+"""Evaluator functions for Vietnamese legal QA scoring.
 
 All evaluators are pure string-based — no LLM calls, no external API dependencies.
-Each returns ``{"key": "<metric_name>", "score": <float>}`` with score in [0.0, 1.0].
-
-Designed to work with the ``@traceable``-decorated ``agent.run()`` from
-``src.agent.agent`` so that every evaluation example generates a LangSmith trace.
+Each takes a ``run`` (with ``.outputs``) and an ``example`` (with ``.inputs`` and
+``.outputs``) and returns ``{"key": "<metric_name>", "score": <float>}`` with
+score in [0.0, 1.0].
 """
 
 from __future__ import annotations
@@ -36,7 +35,7 @@ def _safe_str(value: Any) -> str:
 
 
 def _get_run_output(run: Any) -> str:
-    """Get the model output string from a LangSmith Run object."""
+    """Get the model output string from a run object."""
     outputs = getattr(run, "outputs", None) or {}
     if isinstance(outputs, dict):
         # Try keys that agent.run() may produce
@@ -49,7 +48,7 @@ def _get_run_output(run: Any) -> str:
 
 
 def _get_example_input(example: Any) -> str:
-    """Get the question/input string from a LangSmith Example object."""
+    """Get the question/input string from an example object."""
     inputs = getattr(example, "inputs", None) or {}
     if isinstance(inputs, dict):
         for key in ("question", "query", "input", "text", "prompt"):
@@ -60,7 +59,7 @@ def _get_example_input(example: Any) -> str:
 
 
 def _get_expected_answer(example: Any) -> str:
-    """Get the reference answer from a LangSmith Example object."""
+    """Get the reference answer from an example object."""
     outputs = getattr(example, "outputs", None) or {}
     if isinstance(outputs, dict):
         for key in ("answer", "expected", "reference", "response", "text", "content"):

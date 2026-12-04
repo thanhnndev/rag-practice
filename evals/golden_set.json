@@ -1,0 +1,598 @@
+[
+  {
+    "type": "semantic",
+    "question": "Một tổ chức muốn được phép hoạt động kiểm định chất lượng giáo dục đại học thì cần đáp ứng những điều kiện gì và ai có thẩm quyền cho phép hoạt động?",
+    "reference_answer": "Tổ chức kiểm định chất lượng giáo dục được phép hoạt động khi có cơ sở vật chất, thiết bị, tài chính, đội ngũ kiểm định viên đáp ứng yêu cầu hoạt động kiểm định chất lượng giáo dục đại học. Bộ trưởng Bộ Giáo dục và Đào tạo có thẩm quyền cho phép hoạt động kiểm định chất lượng giáo dục.",
+    "expected": [
+      {
+        "doc_number": "08/2012/QH13",
+        "article": "52"
+      }
+    ],
+    "id": "semantic-01"
+  },
+  {
+    "type": "semantic",
+    "question": "Trường đại học có được tự quyết định phương thức tuyển sinh của mình không, và nếu có thì trường phải chịu trách nhiệm gì về việc đó?",
+    "reference_answer": "Có. Cơ sở giáo dục đại học được tự chủ quyết định phương thức tuyển sinh (thi tuyển, xét tuyển hoặc kết hợp) và phải chịu trách nhiệm về công tác tuyển sinh của mình.",
+    "expected": [
+      {
+        "doc_number": "08/2012/QH13",
+        "article": "34"
+      }
+    ],
+    "id": "semantic-02"
+  },
+  {
+    "type": "semantic",
+    "question": "Trường cao đẳng công lập được tự quyết định những khoản chi nào từ nguồn thu học phí và các khoản thu sự nghiệp của mình?",
+    "reference_answer": "Trường được quyết định nội dung, mức chi từ nguồn thu học phí, đặt hàng, giao nhiệm vụ và các khoản thu sự nghiệp, bao gồm chi tiền lương, chi hoạt động chuyên môn, chi quản lý, chi thuê chuyên gia phù hợp với khả năng tài chính và quy chế chi tiêu nội bộ.",
+    "expected": [
+      {
+        "doc_number": "124/2025/QH15",
+        "article": "37"
+      }
+    ],
+    "id": "semantic-03"
+  },
+  {
+    "type": "semantic",
+    "question": "Trường cao đẳng nghề của tôi muốn liên kết với một trường nước ngoài để tổ chức chương trình cấp bằng thì có được phép không, và trường tôi phải chịu trách nhiệm gì trước pháp luật và người học về hoạt động liên kết này?",
+    "reference_answer": "Được phép, cơ sở giáo dục nghề nghiệp có thể liên kết với tổ chức giáo dục, cơ sở giáo dục nước ngoài để thực hiện chương trình đào tạo cấp văn bằng, chứng chỉ. Cơ sở giáo dục nghề nghiệp chịu trách nhiệm toàn diện trước pháp luật, người học và xã hội về hoạt động liên kết đào tạo, đồng thời phải ban hành và thực hiện quy định nội bộ để quản lý hoạt động này.",
+    "expected": [
+      {
+        "doc_number": "124/2025/QH15",
+        "article": "41"
+      }
+    ],
+    "id": "semantic-04"
+  },
+  {
+    "type": "semantic",
+    "question": "Thủ tục thành lập trường dự bị đại học gồm những hồ sơ gì và ai có thẩm quyền quyết định thành lập?",
+    "reference_answer": "Hồ sơ gồm tờ trình đề nghị thành lập trường, đề án thành lập trường và văn bản chấp thuận giao đất của UBND cấp tỉnh nơi trường đặt trụ sở chính. Bộ trưởng Bộ Giáo dục và Đào tạo quyết định thành lập trường dự bị đại học.",
+    "expected": [
+      {
+        "doc_number": "125/2024/NĐ-CP",
+        "article": "64"
+      }
+    ],
+    "id": "semantic-05"
+  },
+  {
+    "type": "semantic",
+    "question": "Trường đại học công lập được sử dụng những nguồn tiền nào để chi cho đào tạo, nghiên cứu khoa học và đầu tư cơ sở vật chất?",
+    "reference_answer": "Nguồn tài chính gồm ngân sách nhà nước, kinh phí tài trợ/viện trợ/cho tặng hợp pháp, thu từ đào tạo, nghiên cứu khoa học, chuyển giao công nghệ, dịch vụ hỗ trợ giáo dục, sản xuất kinh doanh, vốn vay hợp pháp và nguồn thu khác theo pháp luật. Trường được tự chủ tài chính và sử dụng các nguồn thu hợp pháp cho đào tạo, nghiên cứu khoa học, phát triển đội ngũ, đầu tư cơ sở vật chất và hoạt động giáo dục đại học khác.",
+    "expected": [
+      {
+        "doc_number": "125/2025/QH15",
+        "article": "39"
+      }
+    ],
+    "id": "semantic-06"
+  },
+  {
+    "type": "semantic",
+    "question": "Trường đại học của tôi muốn mở một phân hiệu ở tỉnh khác để đào tạo, vậy phân hiệu đó có tư cách pháp nhân riêng không và do ai quyết định việc có bộ máy quản lý hay không?",
+    "reference_answer": "Phân hiệu không có tư cách pháp nhân; việc phân hiệu có hoặc không có bộ máy quản lý do chính cơ sở giáo dục đại học quyết định. Phân hiệu thực hiện một phần chức năng quản trị, điều hành theo phân cấp, ủy quyền trong quy chế tổ chức và hoạt động của cơ sở giáo dục đại học.",
+    "expected": [
+      {
+        "doc_number": "125/2025/QH15",
+        "article": "20"
+      }
+    ],
+    "id": "semantic-07"
+  },
+  {
+    "type": "semantic",
+    "question": "Tôi muốn biết cơ quan nào chịu trách nhiệm công bố danh sách các cơ sở được giao bồi dưỡng nghiệp vụ sư phạm cho nhà giáo giáo dục nghề nghiệp, và danh sách đó được công bố ở đâu?",
+    "reference_answer": "Tổng cục Giáo dục nghề nghiệp có trách nhiệm công bố công khai danh sách cơ sở thực hiện bồi dưỡng nghiệp vụ sư phạm cho nhà giáo giáo dục nghề nghiệp trên trang thông tin điện tử của Bộ Lao động - Thương binh và Xã hội (Tổng cục Giáo dục nghề nghiệp).",
+    "expected": [
+      {
+        "doc_number": "20/2020/TT-BLĐTBXH",
+        "article": "5"
+      }
+    ],
+    "id": "semantic-08"
+  },
+  {
+    "type": "semantic",
+    "question": "Tôi là giáo viên dạy tiếng dân tộc thiểu số ở trường phổ thông, dạy 5 tiết/tuần. Tôi có được hưởng phụ cấp trách nhiệm công việc không, và nếu có thì mức phụ cấp là bao nhiêu?",
+    "reference_answer": "Có. Giáo viên dạy tiếng dân tộc thiểu số từ 04 tiết/tuần trở lên và đảm bảo số giờ dạy theo định mức được hưởng phụ cấp trách nhiệm công việc bằng 0,3 so với mức lương cơ sở, ngoài các chế độ phụ cấp khác theo quy định.",
+    "expected": [
+      {
+        "doc_number": "32/2021/TT-BGDĐT",
+        "article": "7"
+      }
+    ],
+    "id": "semantic-09"
+  },
+  {
+    "type": "semantic",
+    "question": "Con tôi học hết lớp 12 nhưng không dự thi tốt nghiệp trung học phổ thông thì cháu có được giấy tờ gì để sau này đi học nghề không?",
+    "reference_answer": "Học sinh học hết chương trình trung học phổ thông đủ điều kiện dự thi nhưng không dự thi hoặc thi không đạt yêu cầu thì được hiệu trưởng nhà trường cấp giấy chứng nhận hoàn thành chương trình giáo dục phổ thông. Giấy chứng nhận này được sử dụng để theo học giáo dục nghề nghiệp và đăng ký dự thi lấy bằng tốt nghiệp trung học phổ thông khi có nhu cầu.",
+    "expected": [
+      {
+        "doc_number": "43/2019/QH14",
+        "article": "34"
+      }
+    ],
+    "id": "semantic-10"
+  },
+  {
+    "type": "semantic",
+    "question": "Tôi là cá nhân có quốc tịch nước ngoài muốn đầu tư mở một trường tư thục tại Việt Nam thì có được không, và nếu được thì tôi có thể đầu tư theo những cách nào?",
+    "reference_answer": "Được. Nhà đầu tư nước ngoài là cá nhân có quốc tịch nước ngoài được thực hiện hoạt động đầu tư trong lĩnh vực giáo dục. Bạn có thể lựa chọn một trong hai phương thức: đầu tư thành lập tổ chức kinh tế để tổ chức này thành lập cơ sở giáo dục tư thục, hoặc trực tiếp đầu tư thành lập cơ sở giáo dục tư thục.",
+    "expected": [
+      {
+        "doc_number": "43/2019/QH14",
+        "article": "54"
+      }
+    ],
+    "id": "semantic-11"
+  },
+  {
+    "type": "semantic",
+    "question": "Tôi là giáo viên nữ đang nuôi con nhỏ 20 tháng tuổi, cơ quan quản lý giáo dục có được điều động tôi đến công tác ở trường khác không?",
+    "reference_answer": "Không. Nhà giáo nữ đang mang thai hoặc nuôi con dưới 36 tháng tuổi thuộc trường hợp không thực hiện điều động, trừ khi chính nhà giáo có nguyện vọng được điều động.",
+    "expected": [
+      {
+        "doc_number": "73/2025/QH15",
+        "article": "17"
+      }
+    ],
+    "id": "semantic-12"
+  },
+  {
+    "type": "semantic",
+    "question": "Nhà nước có chính sách gì để thu hút người có trình độ cao, người có tài năng hoặc có kỹ năng nghề cao vào làm giáo viên?",
+    "reference_answer": "Nhà nước thu hút, trọng dụng người có trình độ cao, người có tài năng, người có năng khiếu đặc biệt, người có kỹ năng nghề cao làm nhà giáo. Đây là một trong các chính sách xây dựng và phát triển đội ngũ nhà giáo.",
+    "expected": [
+      {
+        "doc_number": "73/2025/QH15",
+        "article": "6"
+      }
+    ],
+    "id": "semantic-13"
+  },
+  {
+    "type": "semantic",
+    "question": "Ở trường cao đẳng công lập, hội đồng trường có nhiệm vụ và quyền hạn gì trong việc quyết định phương hướng phát triển và tổ chức hoạt động của nhà trường?",
+    "reference_answer": "Hội đồng trường là tổ chức quản trị, đại diện quyền sở hữu của nhà trường; có nhiệm vụ quyết nghị phương hướng, mục tiêu, chiến lược, quy hoạch, kế hoạch phát triển và quy chế tổ chức, hoạt động của nhà trường. Hội đồng cũng quyết nghị phương hướng hoạt động đào tạo, hợp tác quốc tế và chủ trương sử dụng tài chính, tài sản, đầu tư phát triển.",
+    "expected": [
+      {
+        "doc_number": "74/2014/QH13",
+        "article": "11"
+      }
+    ],
+    "id": "semantic-14"
+  },
+  {
+    "type": "semantic",
+    "question": "Khi cơ sở giáo dục nghề nghiệp tuyển dụng giáo viên dạy nghề, người có kinh nghiệm thực tế trong sản xuất, kinh doanh, dịch vụ đúng với ngành nghề giảng dạy có được ưu tiên không?",
+    "reference_answer": "Có. Việc tuyển dụng nhà giáo phải bảo đảm tiêu chuẩn, trình độ chuẩn và thực hiện theo pháp luật về lao động, viên chức, đồng thời ưu tiên tuyển dụng người có kinh nghiệm thực tế trong sản xuất, kinh doanh, dịch vụ phù hợp với ngành, nghề giảng dạy.",
+    "expected": [
+      {
+        "doc_number": "74/2014/QH13",
+        "article": "56"
+      }
+    ],
+    "id": "semantic-15"
+  },
+  {
+    "type": "semantic",
+    "question": "Tôi là giáo viên trường công lập, muốn xin nghỉ hưu ở tuổi cao hơn thì phải nộp hồ sơ gồm những giấy tờ gì và nộp trước thời điểm nghỉ hưu bao lâu?",
+    "reference_answer": "Hồ sơ gồm: đơn đề nghị nghỉ hưu ở tuổi cao hơn theo mẫu quy định, hồ sơ nhà giáo theo pháp luật về viên chức và các tài liệu, minh chứng đáp ứng điều kiện nghỉ hưu ở tuổi cao hơn. Nhà giáo nộp 01 bộ hồ sơ trực tiếp hoặc trực tuyến tại cơ sở giáo dục công lập trước thời điểm nghỉ hưu ít nhất 06 tháng.",
+    "expected": [
+      {
+        "doc_number": "93/2026/NĐ-CP",
+        "article": "18"
+      }
+    ],
+    "id": "semantic-16"
+  },
+  {
+    "type": "semantic",
+    "question": "Cơ sở giáo dục nghề nghiệp muốn xin cấp phép hoạt động giáo dục nghề nghiệp tại phân hiệu thì nộp hồ sơ bằng cách nào và bao lâu thì được cơ quan có thẩm quyền giải quyết?",
+    "reference_answer": "Cơ sở gửi 01 bộ hồ sơ qua Cổng Dịch vụ công quốc gia, qua dịch vụ bưu chính hoặc trực tiếp tại Bộ phận một cửa của cơ quan có thẩm quyền. Trong thời hạn 07 ngày làm việc kể từ ngày nhận hồ sơ, cơ quan có thẩm quyền thẩm tra và cấp phép hoặc có văn bản trả lời nêu rõ lý do nếu không cấp phép.",
+    "expected": [
+      {
+        "doc_number": "95/2026/NĐ-CP",
+        "article": "13"
+      }
+    ],
+    "id": "semantic-17"
+  },
+  {
+    "type": "semantic",
+    "question": "Trường đại học muốn mở một ngành đào tạo trình độ đại học mới thì cần đáp ứng những điều kiện gì?",
+    "reference_answer": "Cơ sở giáo dục đại học phải đáp ứng đủ các điều kiện: ngành đào tạo phù hợp với nhu cầu nguồn nhân lực phát triển kinh tế - xã hội; có đội ngũ giảng viên, cán bộ khoa học cơ hữu bảo đảm số lượng, chất lượng, trình độ và cơ cấu; có cơ sở vật chất, thiết bị, thư viện, giáo trình đáp ứng yêu cầu; có chương trình đào tạo bảo đảm chuẩn kiến thức, kỹ năng và liên thông giữa các trình độ.",
+    "expected": [
+      {
+        "doc_number": "08/2012/QH13",
+        "article": "33"
+      }
+    ],
+    "id": "semantic-18"
+  },
+  {
+    "type": "semantic",
+    "question": "Mục đích của việc kiểm định chất lượng giáo dục đại học là gì và những nguyên tắc nào cần được tuân thủ khi thực hiện kiểm định?",
+    "reference_answer": "Kiểm định chất lượng giáo dục đại học nhằm bảo đảm và nâng cao chất lượng, xác nhận mức độ đáp ứng mục tiêu giáo dục, làm căn cứ giải trình với cơ quan quản lý và xã hội, đồng thời giúp người học lựa chọn cơ sở đào tạo và nhà tuyển dụng tuyển chọn nhân lực. Việc kiểm định phải tuân thủ nguyên tắc độc lập, khách quan, đúng pháp luật; trung thực, công khai, minh bạch; bình đẳng, bắt buộc, định kỳ.",
+    "expected": [
+      {
+        "doc_number": "08/2012/QH13",
+        "article": "49"
+      }
+    ],
+    "id": "semantic-19"
+  },
+  {
+    "type": "semantic",
+    "question": "Trường trung cấp nghề của tôi có ngành đào tạo giáo viên dạy nghề thì chương trình đào tạo đó có bắt buộc phải kiểm định chất lượng định kỳ không?",
+    "reference_answer": "Có. Chương trình đào tạo thuộc nhóm ngành, nghề đào tạo giáo viên là đối tượng phải thực hiện kiểm định định kỳ, bên cạnh việc cơ sở giáo dục nghề nghiệp cũng phải kiểm định định kỳ.",
+    "expected": [
+      {
+        "doc_number": "124/2025/QH15",
+        "article": "30"
+      }
+    ],
+    "id": "semantic-20"
+  },
+  {
+    "type": "semantic",
+    "question": "Doanh nghiệp của tôi muốn đào tạo trình độ sơ cấp cho lao động thuộc nhóm người yếu thế thì có được Nhà nước hỗ trợ kinh phí đào tạo không?",
+    "reference_answer": "Có. Nhà nước hỗ trợ kinh phí đào tạo cho doanh nghiệp khi đào tạo trình độ sơ cấp cho người yếu thế, cũng như khi đào tạo các ngành, nghề ưu tiên hoặc khó xã hội hóa.",
+    "expected": [
+      {
+        "doc_number": "124/2025/QH15",
+        "article": "32"
+      }
+    ],
+    "id": "semantic-21"
+  },
+  {
+    "type": "semantic",
+    "question": "Trường phổ thông dân tộc bán trú của xã tôi muốn được cấp phép hoạt động giáo dục thì phải nộp hồ sơ gồm những giấy tờ gì và ai có thẩm quyền quyết định cho phép?",
+    "reference_answer": "Hồ sơ gồm: tờ trình đề nghị cho phép hoạt động giáo dục; bản sao văn bản pháp lý chứng minh quyền sử dụng đất, quyền sở hữu nhà hoặc hợp đồng thuê địa điểm trường tối thiểu 05 năm; và quy chế tổ chức và hoạt động của nhà trường. Trưởng Phòng Giáo dục và Đào tạo là người quyết định cho phép trường hoạt động giáo dục.",
+    "expected": [
+      {
+        "doc_number": "125/2024/NĐ-CP",
+        "article": "61"
+      }
+    ],
+    "id": "semantic-22"
+  },
+  {
+    "type": "semantic",
+    "question": "Ở trường đại học, hội đồng khoa học và đào tạo có chức năng gì và ai là người thành lập hội đồng này?",
+    "reference_answer": "Hội đồng khoa học và đào tạo có chức năng tư vấn về chuyên môn học thuật, định hướng đào tạo, bảo đảm chất lượng, nghiên cứu khoa học và công nghệ, phát triển đội ngũ giảng viên, hợp tác quốc tế và liêm chính học thuật. Hội đồng do hiệu trưởng thành lập và chịu trách nhiệm trước hiệu trưởng về nội dung tư vấn.",
+    "expected": [
+      {
+        "doc_number": "125/2025/QH15",
+        "article": "18"
+      }
+    ],
+    "id": "semantic-23"
+  },
+  {
+    "type": "semantic",
+    "question": "Cơ quan nào chịu trách nhiệm chính trước Chính phủ trong việc quản lý nhà nước về giáo dục đại học, và Ủy ban nhân dân tỉnh có vai trò gì trong lĩnh vực này trên địa bàn?",
+    "reference_answer": "Bộ Giáo dục và Đào tạo là cơ quan đầu mối chịu trách nhiệm trước Chính phủ thực hiện quản lý nhà nước về giáo dục đại học. Ủy ban nhân dân tỉnh, thành phố thực hiện quản lý về giáo dục đại học trên địa bàn trong phạm vi được phân quyền, phân cấp; hỗ trợ phát triển cơ sở giáo dục đại học và thực hiện xã hội hóa giáo dục đại học tại địa phương.",
+    "expected": [
+      {
+        "doc_number": "125/2025/QH15",
+        "article": "6"
+      }
+    ],
+    "id": "semantic-24"
+  },
+  {
+    "type": "semantic",
+    "question": "Cơ sở được giao bồi dưỡng nghiệp vụ sư phạm cho nhà giáo giáo dục nghề nghiệp phải gửi báo cáo kết quả bồi dưỡng và cấp chứng chỉ về đâu, vào thời hạn nào?",
+    "reference_answer": "Cơ sở bồi dưỡng phải tổng hợp và gửi báo cáo kết quả bồi dưỡng, cấp chứng chỉ nghiệp vụ sư phạm về Bộ Lao động - Thương binh và Xã hội (Tổng cục Giáo dục nghề nghiệp) trước ngày 31 tháng 01 của năm sau liền kề.",
+    "expected": [
+      {
+        "doc_number": "20/2020/TT-BLĐTBXH",
+        "article": "6"
+      }
+    ],
+    "id": "semantic-25"
+  },
+  {
+    "type": "semantic",
+    "question": "Thông tư hướng dẫn dạy và học tiếng nói, chữ viết dân tộc thiểu số trong trường phổ thông và trung tâm giáo dục thường xuyên có hiệu lực từ ngày nào và thay thế văn bản nào trước đây?",
+    "reference_answer": "Thông tư có hiệu lực từ ngày 07 tháng 01 năm 2022 và thay thế Thông tư liên tịch số 50/2011/TTLT-BGDĐT-BNV-BTC ngày 03 tháng 11 năm 2011.",
+    "expected": [
+      {
+        "doc_number": "32/2021/TT-BGDĐT",
+        "article": "8"
+      }
+    ],
+    "id": "semantic-26"
+  },
+  {
+    "type": "semantic",
+    "question": "Những cơ sở nào được xem là cơ sở giáo dục khác trong hệ thống giáo dục quốc dân, và ai chịu trách nhiệm về chất lượng giáo dục ở các cơ sở đó?",
+    "reference_answer": "Cơ sở giáo dục khác gồm nhóm trẻ/lớp mẫu giáo/lớp mầm non độc lập, lớp xóa mù chữ, lớp ngoại ngữ, lớp tin học, lớp cho trẻ em có hoàn cảnh khó khăn, lớp cho trẻ khuyết tật; các trung tâm giáo dục thường xuyên, trung tâm giáo dục nghề nghiệp - giáo dục thường xuyên, trung tâm giáo dục nghề nghiệp, trung tâm học tập cộng đồng, trung tâm hỗ trợ phát triển giáo dục hòa nhập và các trung tâm khác thực hiện nhiệm vụ giáo dục thường xuyên; viện Hàn lâm, viện do Thủ tướng Chính phủ thành lập được phép đào tạo trình độ tiến sĩ. Người đứng đầu cơ sở giáo dục khác chịu trách nhiệm về chất lượng giáo dục, quản lý, điều hành cơ sở theo quy định của pháp luật.",
+    "expected": [
+      {
+        "doc_number": "43/2019/QH14",
+        "article": "65"
+      }
+    ],
+    "id": "semantic-27"
+  },
+  {
+    "type": "semantic",
+    "question": "Nhà nước quản lý những nội dung gì trong hoạt động kiểm định chất lượng giáo dục, ví dụ như việc ban hành tiêu chuẩn đánh giá, cấp phép cho tổ chức kiểm định hay hướng dẫn các cơ sở giáo dục thực hiện?",
+    "reference_answer": "Nội dung quản lý nhà nước về kiểm định chất lượng giáo dục gồm: ban hành quy định về tiêu chuẩn đánh giá, quy trình, chu kỳ kiểm định, điều kiện và tiêu chuẩn tổ chức, cá nhân hoạt động kiểm định, cấp phép hoạt động và cấp, thu hồi giấy chứng nhận kiểm định; quản lý hoạt động kiểm định chương trình đào tạo và cơ sở giáo dục; hướng dẫn thực hiện đánh giá, kiểm định; kiểm tra, đánh giá việc thực hiện quy định về kiểm định chất lượng giáo dục.",
+    "expected": [
+      {
+        "doc_number": "43/2019/QH14",
+        "article": "111"
+      }
+    ],
+    "id": "semantic-28"
+  },
+  {
+    "type": "semantic",
+    "question": "Tôi là giáo viên trường công lập, ngoài các quyền của viên chức thì tôi còn được chủ động sắp xếp nội dung giảng dạy, lựa chọn tài liệu và nghỉ hè không?",
+    "reference_answer": "Có. Nhà giáo được chủ động phân phối thời lượng, sắp xếp nội dung theo chương trình giáo dục, lựa chọn và sử dụng tài liệu, học liệu phục vụ giảng dạy; đồng thời được nghỉ hè và các ngày nghỉ khác theo quy định của pháp luật.",
+    "expected": [
+      {
+        "doc_number": "73/2025/QH15",
+        "article": "8"
+      }
+    ],
+    "id": "semantic-29"
+  },
+  {
+    "type": "semantic",
+    "question": "Tôi là giáo viên mới được tuyển dụng được 2 năm, muốn xin thuyên chuyển đến trường khác ở vùng thuận lợi thì có được không?",
+    "reference_answer": "Không được, vì nhà giáo chưa đủ 03 năm công tác tính từ ngày được tuyển dụng thì không được thuyên chuyển, trừ trường hợp tự nguyện chuyển đến cơ sở giáo dục ở vùng đồng bào dân tộc thiểu số, miền núi, biên giới, hải đảo và vùng có điều kiện kinh tế - xã hội đặc biệt khó khăn.",
+    "expected": [
+      {
+        "doc_number": "73/2025/QH15",
+        "article": "19"
+      }
+    ],
+    "id": "semantic-30"
+  },
+  {
+    "type": "citation",
+    "question": "Điều 26 văn bản 74/2014/QH13 quy định nội dung gì?",
+    "expected": [
+      {
+        "doc_number": "74/2014/QH13",
+        "article": "26"
+      }
+    ],
+    "reference_answer": "Điều 26. Chính sách đối với cơ sở giáo dục nghề nghiệp",
+    "id": "citation-31"
+  },
+  {
+    "type": "citation",
+    "question": "Điều 58 văn bản 74/2014/QH13 quy định nội dung gì?",
+    "expected": [
+      {
+        "doc_number": "74/2014/QH13",
+        "article": "58"
+      }
+    ],
+    "reference_answer": "Điều 58. Chính sách đối với nhà giáo",
+    "id": "citation-32"
+  },
+  {
+    "type": "citation",
+    "question": "Điều 9 văn bản 93/2026/NĐ-CP quy định nội dung gì?",
+    "expected": [
+      {
+        "doc_number": "93/2026/NĐ-CP",
+        "article": "9"
+      }
+    ],
+    "reference_answer": "Điều 9. Hội đồng tuyển dụng, trình tự, thủ tục, nội quy, quy chế, xác định người trúng tuyển kỳ tuyển dụng nhà giáo",
+    "id": "citation-33"
+  },
+  {
+    "type": "citation",
+    "question": "Điều 21 văn bản 95/2026/NĐ-CP quy định nội dung gì?",
+    "expected": [
+      {
+        "doc_number": "95/2026/NĐ-CP",
+        "article": "21"
+      }
+    ],
+    "reference_answer": "Điều 21. Tự chủ trong hợp tác với nước ngoài",
+    "id": "citation-34"
+  },
+  {
+    "type": "citation",
+    "question": "Điều 36 văn bản 08/2012/QH13 quy định nội dung gì?",
+    "expected": [
+      {
+        "doc_number": "08/2012/QH13",
+        "article": "36"
+      }
+    ],
+    "reference_answer": "Điều 36. Chương trình, giáo trình giáo dục đại học",
+    "id": "citation-35"
+  },
+  {
+    "type": "citation",
+    "question": "Điều 55 văn bản 08/2012/QH13 quy định nội dung gì?",
+    "expected": [
+      {
+        "doc_number": "08/2012/QH13",
+        "article": "55"
+      }
+    ],
+    "reference_answer": "Điều 55. Nhiệm vụ và quyền của giảng viên",
+    "id": "citation-36"
+  },
+  {
+    "type": "citation",
+    "question": "Điều 42 văn bản 124/2025/QH15 quy định nội dung gì?",
+    "expected": [
+      {
+        "doc_number": "124/2025/QH15",
+        "article": "42"
+      }
+    ],
+    "reference_answer": "Điều 42. Đầu tư trong giáo dục nghề nghiệp",
+    "id": "citation-37"
+  },
+  {
+    "type": "citation",
+    "question": "Điều 34 văn bản 124/2025/QH15 quy định nội dung gì?",
+    "expected": [
+      {
+        "doc_number": "124/2025/QH15",
+        "article": "34"
+      }
+    ],
+    "reference_answer": "Điều 34. Trách nhiệm của doanh nghiệp",
+    "id": "citation-38"
+  },
+  {
+    "type": "amendment",
+    "question": "Quy định về \"Cơ quan quản lý nhà nước về giáo dục\" tại Điều 105 Luật Giáo dục 43/2019/QH14 đã được sửa đổi, bổ sung như thế nào?",
+    "expected": [
+      {
+        "doc_number": "43/2019/QH14",
+        "article": "105"
+      }
+    ],
+    "expected_amended_by": [
+      "123/2025/QH15"
+    ],
+    "reference_answer": "Điều 105 được sửa đổi, bổ sung bởi Điều 1 văn bản 123/2025/QH15",
+    "id": "amendment-39"
+  },
+  {
+    "type": "amendment",
+    "question": "Quy định về \"Đào tạo, bồi dưỡng nhà giáo\" tại Điều 73 Luật Giáo dục 43/2019/QH14 đã được sửa đổi, bổ sung như thế nào?",
+    "expected": [
+      {
+        "doc_number": "43/2019/QH14",
+        "article": "73"
+      }
+    ],
+    "expected_amended_by": [
+      "123/2025/QH15"
+    ],
+    "reference_answer": "Điều 73 được sửa đổi, bổ sung bởi Điều 1 văn bản 123/2025/QH15",
+    "id": "amendment-40"
+  },
+  {
+    "type": "amendment",
+    "question": "Quy định về \"Chương trình giáo dục mầm non\" tại Điều 25 Luật Giáo dục 43/2019/QH14 đã được sửa đổi, bổ sung như thế nào?",
+    "expected": [
+      {
+        "doc_number": "43/2019/QH14",
+        "article": "25"
+      }
+    ],
+    "expected_amended_by": [
+      "123/2025/QH15"
+    ],
+    "reference_answer": "Điều 25 được sửa đổi, bổ sung bởi Điều 1 văn bản 123/2025/QH15",
+    "id": "amendment-41"
+  },
+  {
+    "type": "amendment",
+    "question": "Quy định về \"Thẩm quyền, thủ tục thành lập hoặc cho phép thành lập; cho phép hoạt động giáo dục, đình chỉ hoạt động giáo dục; sáp nhập, chia, tách, giải thể nhà trường\" tại Điều 52 Luật Giáo dục 43/2019/QH14 đã được sửa đổi, bổ sung như thế nào?",
+    "expected": [
+      {
+        "doc_number": "43/2019/QH14",
+        "article": "52"
+      }
+    ],
+    "expected_amended_by": [
+      "123/2025/QH15"
+    ],
+    "reference_answer": "Điều 52 được sửa đổi, bổ sung bởi Điều 1 văn bản 123/2025/QH15",
+    "id": "amendment-42"
+  },
+  {
+    "type": "amendment",
+    "question": "Quy định về \"Thời gian đào tạo\" tại Điều 33 Luật Giáo dục nghề nghiệp 74/2014/QH13 đã được sửa đổi, bổ sung như thế nào?",
+    "expected": [
+      {
+        "doc_number": "74/2014/QH13",
+        "article": "33"
+      }
+    ],
+    "expected_amended_by": [
+      "43/2019/QH14"
+    ],
+    "reference_answer": "Điều 33 được sửa đổi, bổ sung bởi Điều 113 văn bản 43/2019/QH14",
+    "id": "amendment-43"
+  },
+  {
+    "type": "amendment",
+    "question": "Quy định về \"Vai trò và trách nhiệm của cán bộ quản lý giáo dục\" tại Điều 18 Luật Giáo dục 43/2019/QH14 đã được sửa đổi, bổ sung như thế nào?",
+    "expected": [
+      {
+        "doc_number": "43/2019/QH14",
+        "article": "18"
+      }
+    ],
+    "expected_amended_by": [
+      "123/2025/QH15"
+    ],
+    "reference_answer": "Điều 18 được sửa đổi, bổ sung bởi Điều 1 văn bản 123/2025/QH15",
+    "id": "amendment-44"
+  },
+  {
+    "type": "amendment",
+    "question": "Quy định về \"Tuyển sinh đào tạo\" tại Điều 32 Luật Giáo dục nghề nghiệp 74/2014/QH13 đã được sửa đổi, bổ sung như thế nào?",
+    "expected": [
+      {
+        "doc_number": "74/2014/QH13",
+        "article": "32"
+      }
+    ],
+    "expected_amended_by": [
+      "43/2019/QH14"
+    ],
+    "reference_answer": "Điều 32 được sửa đổi, bổ sung bởi Điều 113 văn bản 43/2019/QH14",
+    "id": "amendment-45"
+  },
+  {
+    "type": "out_of_scope",
+    "question": "Mức phạt khi điều khiển xe máy vượt đèn đỏ là bao nhiêu?",
+    "expected": [],
+    "reference_answer": "Từ chối: ngoài phạm vi pháp luật giáo dục.",
+    "id": "out_of_scope-46"
+  },
+  {
+    "type": "out_of_scope",
+    "question": "Thủ tục đăng ký kết hôn với người nước ngoài gồm những gì?",
+    "expected": [],
+    "reference_answer": "Từ chối: ngoài phạm vi pháp luật giáo dục.",
+    "id": "out_of_scope-47"
+  },
+  {
+    "type": "out_of_scope",
+    "question": "Thuế suất thuế thu nhập cá nhân bậc 1 là bao nhiêu?",
+    "expected": [],
+    "reference_answer": "Từ chối: ngoài phạm vi pháp luật giáo dục.",
+    "id": "out_of_scope-48"
+  },
+  {
+    "type": "out_of_scope",
+    "question": "Hôm nay thời tiết ở Hà Nội thế nào?",
+    "expected": [],
+    "reference_answer": "Từ chối: ngoài phạm vi pháp luật giáo dục.",
+    "id": "out_of_scope-49"
+  },
+  {
+    "type": "out_of_scope",
+    "question": "Hãy viết giúp tôi công thức nấu phở bò.",
+    "expected": [],
+    "reference_answer": "Từ chối: ngoài phạm vi pháp luật giáo dục.",
+    "id": "out_of_scope-50"
+  }
+]

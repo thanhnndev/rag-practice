@@ -123,7 +123,8 @@ def normalize_citation(text: str) -> str:
     # Rule 1: Capitalize legal document type keywords
     for doc_type in _LEGAL_DOC_TYPES:
         text = re.sub(
-            rf'\b{doc_type}\b',
+            # "pháp luật" (law in general) is not a document name.
+            rf'(?<!pháp )(?<!Pháp )\b{doc_type}\b',
             doc_type.capitalize(),
             text,
             flags=re.IGNORECASE,

@@ -8,7 +8,7 @@ import pytest
 
 
 class FakeConfigBuilder:
-    def build_config(self, query: str):
+    def build_config(self, query: str, top_k: int = 5, pre_routed: dict = None):
         try:
             asyncio.get_running_loop()
         except RuntimeError:
@@ -18,45 +18,35 @@ class FakeConfigBuilder:
         return SimpleNamespace(is_faq_shortcut=False, faq_answer=None)
 
 
-class FakeLegalEngine:
-    async def retrieve_with_config(self, query: str, config):
-        return SimpleNamespace(
-            results=[
-                {
-                    "content": "Quy định mẫu",
-                    "metadata": {
-                        "title": "Văn bản mẫu",
-                        "status": "active",
-                        "scope": "education",
-                        "link": "https://example.test/doc",
-                    },
-                    "score": 0.9,
-                }
-            ],
-            total_results=1,
-            execution_time=0.01,
-            search_type="hybrid",
-        )
+def fake_retrieve(query: str, top_k: int = 5):
+    return [
+        {
+            "content": "Quy định mẫu",
+            "article_text": "Quy định mẫu",
+            "metadata": {
+                "title": "Văn bản mẫu", "doc_type": "Luật", "doc_number": "01/2020/QH14",
+                "article_number": "1", "article_title": "Mẫu", "status": "Còn hiệu lực",
+                "issue_date": "01/01/2020", "effective_date": "01/07/2020",
+                "link": "https://example.test/doc",
+            },
+            "amendments": [],
+            "relations": [],
+        }
+    ]
 
 
 @pytest.fixture
 def loaded_tools(monkeypatch):
-    retriever_module = ModuleType("src.graphrag.retriever")
-    retriever_module.GraphRAGRetriever = FakeLegalEngine
-
     pipeline_builder_module = ModuleType("src.graphrag.pipeline_builder")
     pipeline_builder_module.PipelineConfigBuilder = FakeConfigBuilder
-
-    config_module = ModuleType("src.graphrag.config")
-    config_module.GraphRAGConfig = SimpleNamespace
-
-    monkeypatch.setitem(sys.modules, "src.graphrag.retriever", retriever_module)
     monkeypatch.setitem(sys.modules, "src.graphrag.pipeline_builder", pipeline_builder_module)
-    monkeypatch.setitem(sys.modules, "src.graphrag.config", config_module)
 
     import src.agent.tools as tools_module
 
-    return importlib.reload(tools_module)
+    tools = importlib.reload(tools_module)
+    monkeypatch.setattr(tools.legal_retrieval, "retrieve", fake_retrieve)
+    monkeypatch.setattr(tools.legal_retrieval, "missing_citation_note", lambda query: "")
+    return tools
 
 
 def test_async_execute_tool_awaits_search_without_nested_event_loop(loaded_tools):
@@ -67,7 +57,7 @@ def test_async_execute_tool_awaits_search_without_nested_event_loop(loaded_tools
         )
     )
 
-    assert "I found 1 relevant legal snippets" in result
+    assert "Quy định mẫu" in result
     assert "Văn bản mẫu" in result
 
 
@@ -80,5 +70,5 @@ def test_sync_execute_tool_can_be_called_from_running_event_loop(loaded_tools):
 
     result = asyncio.run(call_sync_tool())
 
-    assert "I found 1 relevant legal snippets" in result
+    assert "Quy định mẫu" in result
     assert "Văn bản mẫu" in result

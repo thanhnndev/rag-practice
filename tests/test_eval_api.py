@@ -72,60 +72,36 @@ MOCK_DATASETS_LIST = {
     "meta": {"page": 1, "limit": 50, "totalItems": 1, "totalPages": 1},
 }
 
-MOCK_DATASET_ITEMS = {
-    "data": [
-        {
-            "id": "item-001",
-            "input": {"question": "What is Article 12?"},
-            "expectedOutput": {"expected_answer": "Article 12 defines..."},
-            "createdAt": "2024-01-15T10:00:00Z",
-        },
-    ],
-    "meta": {"page": 1, "limit": 100, "totalItems": 1, "totalPages": 1},
+@pytest.fixture(autouse=True)
+def _isolated_state(tmp_path, monkeypatch):
+    """Never touch the real data/eval state file."""
+    monkeypatch.setattr("src.api.eval_router._STATE_FILE", tmp_path / "state.json")
+
+
+MOCK_EXPERIMENTS = {
+    "data": [{
+        "id": "exp-001", "name": "baseline-v1 - 2024-01-15", "datasetId": "ds-001", "itemCount": 1,
+        "startTime": "2024-01-15T10:00:00Z", "endTime": "2024-01-15T10:05:00Z",
+    }],
+    "meta": {},
 }
 
-MOCK_EXPERIMENTS_LIST = {
-    "data": [
-        {
-            "id": "exp-001",
-            "name": "baseline-v1",
-            "datasetName": "legal-qa",
-            "status": "completed",
-            "avgScores": {"overall": 0.85},
-            "evaluationsCount": 10,
-            "createdAt": "2024-01-15T10:00:00Z",
-            "completedAt": "2024-01-15T10:05:00Z",
-        },
-    ],
-    "meta": {"page": 1, "limit": 50, "totalItems": 1, "totalPages": 1},
+MOCK_EXPERIMENT_ITEMS = {
+    "data": [{
+        "traceId": "trace-001", "input": '{"question": "Q1?"}', "output": '{"answer": "A1"}',
+        "expectedOutput": '{"expected_answer": "A1"}',
+        "scores": [{"name": "faithfulness", "value": 0.9}],
+    }],
+    "meta": {},
 }
 
-MOCK_EXPERIMENT_DETAIL = {
-    "id": "exp-001",
-    "name": "baseline-v1",
-    "datasetName": "legal-qa",
-    "status": "completed",
-    "avgScores": {"overall": 0.85},
-    "evaluationsCount": 10,
-    "createdAt": "2024-01-15T10:00:00Z",
-    "completedAt": "2024-01-15T10:05:00Z",
-}
 
-MOCK_SCORES_LIST = {
-    "data": [
-        {
-            "traceId": "trace-001",
-            "name": "answer_relevance",
-            "value": 0.9,
-            "comment": "Good relevance",
-            "source": "API",
-            "input": {"question": "Q1?"},
-            "output": {"answer": "A1"},
-            "expected_output": {"expected_answer": "A1"},
-        },
-    ],
-    "meta": {"page": 1, "limit": 100, "totalItems": 1, "totalPages": 1},
-}
+def _patched(*responses):
+    client = _make_mock_client(get_side_effect=[
+        MagicMock(status_code=200, json=MagicMock(return_value=r)) for r in responses
+    ])
+    return (patch("src.api.eval_router.LANGFUSE_ENABLED", True),
+            patch("src.api.eval_router.httpx.AsyncClient", return_value=client))
 
 
 # ---------------------------------------------------------------------------
@@ -323,26 +299,14 @@ def test_eval_datasets_success(client, admin_user):
 # ---------------------------------------------------------------------------
 
 def test_eval_experiments_success(client, admin_user):
-    """Successful experiments list proxies to Langfuse and returns data."""
-    mock_response = _make_mock_response(MOCK_EXPERIMENTS_LIST)
-    mock_client = _make_mock_client(get_return_value=mock_response)
-
-    token = _admin_jwt()
-    patches = _apply_langfuse_patches()
-    patches.append(patch("src.api.eval_router.httpx.AsyncClient", return_value=mock_client))
-
-    with patches[0], patches[1], patches[2], patches[3], patches[4]:
-        resp = client.get(
-            "/api/admin/evaluations/?limit=50&offset=0",
-            headers={"Authorization": f"Bearer {token}"},
-        )
+    enabled, http = _patched(MOCK_DATASETS_LIST, {"meta": {"totalItems": 1}}, MOCK_EXPERIMENTS)
+    with enabled, http:
+        resp = client.get("/api/admin/evaluations/", headers={"Authorization": f"Bearer {_admin_jwt()}"})
 
     assert resp.status_code == 200
-    data = resp.json()
-    assert data["total"] == 1
-    assert len(data["items"]) == 1
-    assert data["items"][0]["id"] == "exp-001"
-    assert data["items"][0]["avg_score"] == 0.85
+    item = resp.json()["items"][0]
+    assert item["id"] == "exp-001"
+    assert item["dataset_name"] == "legal-qa"
 
 
 # ---------------------------------------------------------------------------
@@ -350,34 +314,18 @@ def test_eval_experiments_success(client, admin_user):
 # ---------------------------------------------------------------------------
 
 def test_eval_dataset_detail_success(client, admin_user):
-    """Successful dataset detail proxies to Langfuse and returns data with items."""
-    mock_dataset_response = _make_mock_response({
-        "id": "ds-001",
+    enabled, http = _patched({
         "name": "legal-qa",
-        "description": "Legal QA benchmark",
+        "items": [{"id": "item-001", "input": {"question": "Q?"}, "expectedOutput": {"expected_answer": "A"}}],
     })
-    mock_items_response = _make_mock_response(MOCK_DATASET_ITEMS)
-
-    mock_client = MagicMock()
-    mock_client.__aenter__ = AsyncMock(return_value=mock_client)
-    mock_client.__aexit__ = AsyncMock(return_value=False)
-    mock_client.get = AsyncMock(side_effect=[mock_dataset_response, mock_items_response])
-
-    token = _admin_jwt()
-    patches = _apply_langfuse_patches()
-    patches.append(patch("src.api.eval_router.httpx.AsyncClient", return_value=mock_client))
-
-    with patches[0], patches[1], patches[2], patches[3], patches[4]:
+    with enabled, http:
         resp = client.get(
             "/api/admin/evaluations/datasets/legal-qa",
-            headers={"Authorization": f"Bearer {token}"},
+            headers={"Authorization": f"Bearer {_admin_jwt()}"},
         )
 
     assert resp.status_code == 200
-    data = resp.json()
-    assert data["name"] == "legal-qa"
-    assert len(data["items"]) == 1
-    assert data["items"][0]["id"] == "item-001"
+    assert resp.json()["items"][0]["id"] == "item-001"
 
 
 # ---------------------------------------------------------------------------
@@ -385,31 +333,19 @@ def test_eval_dataset_detail_success(client, admin_user):
 # ---------------------------------------------------------------------------
 
 def test_eval_experiment_detail_success(client, admin_user):
-    """Successful experiment detail returns experiment + scores."""
-    mock_exp_response = _make_mock_response(MOCK_EXPERIMENT_DETAIL)
-    mock_scores_response = _make_mock_response(MOCK_SCORES_LIST)
-
-    mock_client = MagicMock()
-    mock_client.__aenter__ = AsyncMock(return_value=mock_client)
-    mock_client.__aexit__ = AsyncMock(return_value=False)
-    mock_client.get = AsyncMock(side_effect=[mock_exp_response, mock_scores_response])
-
-    token = _admin_jwt()
-    patches = _apply_langfuse_patches()
-    patches.append(patch("src.api.eval_router.httpx.AsyncClient", return_value=mock_client))
-
-    with patches[0], patches[1], patches[2], patches[3], patches[4]:
+    enabled, http = _patched(MOCK_EXPERIMENTS, MOCK_DATASETS_LIST, MOCK_EXPERIMENT_ITEMS)
+    with enabled, http:
         resp = client.get(
             "/api/admin/evaluations/exp-001",
-            headers={"Authorization": f"Bearer {token}"},
+            headers={"Authorization": f"Bearer {_admin_jwt()}"},
         )
 
     assert resp.status_code == 200
     data = resp.json()
-    assert data["id"] == "exp-001"
-    assert data["name"] == "baseline-v1"
-    assert len(data["item_scores"]) == 1
+    assert data["dataset_name"] == "legal-qa"
+    assert data["avg_score"] == 0.9
     assert data["item_scores"][0]["trace_id"] == "trace-001"
+    assert data["item_scores"][0]["output"] == {"answer": "A1"}
 
 
 # ---------------------------------------------------------------------------
@@ -417,40 +353,17 @@ def test_eval_experiment_detail_success(client, admin_user):
 # ---------------------------------------------------------------------------
 
 def test_eval_run_success(client, admin_user):
-    """POST /run triggers experiment and returns EvalRunResponse."""
-    mock_result = {
-        "id": "exp-001",
-        "name": "test-exp",
-        "dataset_name": "legal-qa",
-        "status": "completed",
-    }
-
-    token = _admin_jwt()
-    patches = _apply_langfuse_patches()
-    # upload_and_run is lazily imported inside trigger_experiment, so patch at source
-    patches.append(
-        patch(
-            "src.eval.langfuse_runner.upload_and_run",
-            return_value=mock_result,
-        )
-    )
-
-    with patches[0], patches[1], patches[2], patches[3], patches[4]:
+    """POST /run starts the experiment in the background."""
+    with patch("src.api.eval_router.LANGFUSE_ENABLED", True), \
+         patch("src.eval.ragas_experiment.run_ragas_experiment", return_value={"avg_scores": {}}):
         resp = client.post(
             "/api/admin/evaluations/run",
-            json={
-                "dataset_name": "legal-qa",
-                "experiment_name": "test-exp",
-                "max_concurrency": 3,
-            },
-            headers={"Authorization": f"Bearer {token}"},
+            json={"dataset_name": "legal-qa", "experiment_name": "test-exp"},
+            headers={"Authorization": f"Bearer {_admin_jwt()}"},
         )
 
     assert resp.status_code == 200
-    data = resp.json()
-    assert data["experiment_id"] == "exp-001"
-    assert data["status"] == "completed"
-    assert data["dataset_name"] == "legal-qa"
+    assert resp.json()["status"] == "started"
 
 
 # ---------------------------------------------------------------------------
@@ -541,27 +454,19 @@ def test_eval_experiments_request_error(client, admin_user):
 
 
 def test_eval_datasets_not_found(client, admin_user):
-    """404 from Langfuse on datasets returns 404 to client."""
-    error_response = MagicMock()
-    error_response.status_code = 404
-    http_error = httpx.HTTPStatusError(
-        "Not Found", request=MagicMock(), response=error_response
-    )
-    mock_response = MagicMock()
-    mock_response.raise_for_status = MagicMock(side_effect=http_error)
-    mock_client = _make_mock_client(get_return_value=mock_response)
-
-    token = _admin_jwt()
-    patches = _apply_langfuse_patches()
-    patches.append(patch("src.api.eval_router.httpx.AsyncClient", return_value=mock_client))
-
-    with patches[0], patches[1], patches[2], patches[4]:
+    """404 from Langfuse on the dataset list means there are no datasets."""
+    response = MagicMock()
+    response.raise_for_status = MagicMock(side_effect=httpx.HTTPStatusError(
+        "Not Found", request=MagicMock(), response=MagicMock(status_code=404)
+    ))
+    with patch("src.api.eval_router.LANGFUSE_ENABLED", True), \
+         patch("src.api.eval_router.httpx.AsyncClient", return_value=_make_mock_client(get_return_value=response)):
         resp = client.get(
             "/api/admin/evaluations/datasets",
-            headers={"Authorization": f"Bearer {token}"},
+            headers={"Authorization": f"Bearer {_admin_jwt()}"},
         )
 
-    assert resp.status_code == 404
+    assert resp.json() == {"items": [], "total": 0}
 
 
 def test_eval_experiment_detail_not_found(client, admin_user):

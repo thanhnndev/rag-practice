@@ -6,7 +6,6 @@ import {
   GitCompareArrows,
   Search,
   UserPlus,
-  CalendarDays,
 } from "lucide-react";
 
 interface WelcomeScreenProps {
@@ -24,41 +23,42 @@ const SUGGESTED_PROMPTS: Array<{
   tone: PromptTone;
   Icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
 }> = [
+  // Every suggestion is answerable from the ingested corpus (docs/BAO_CAO.md).
   {
-    title: "Tra cứu quy chế đào tạo đại học 2024",
+    title: "Hệ thống giáo dục quốc dân",
     description:
-      "Tìm kiếm các điểm mới và quy định chi tiết trong quy chế hiện hành.",
+      "Điều 6 Luật Giáo dục 2019 và nội dung được Luật 123/2025/QH15 sửa đổi.",
     prompt:
-      "Tra cứu quy chế đào tạo đại học 2024: các điểm mới và quy định chi tiết.",
+      "Điều 6 Luật Giáo dục 2019 về hệ thống giáo dục quốc dân đã được sửa đổi, bổ sung như thế nào?",
     tone: "primary",
-    Icon: Search,
+    Icon: GitCompareArrows,
   },
   {
-    title: "Thủ tục bổ nhiệm giảng viên",
+    title: "Quyền của nhà giáo",
     description:
-      "Hướng dẫn tiêu chuẩn và quy trình xét duyệt hồ sơ theo văn bản hiện hành.",
+      "Quyền và nghĩa vụ theo Luật Nhà giáo số 73/2025/QH15.",
     prompt:
-      "Thủ tục và điều kiện bổ nhiệm giảng viên theo quy định giáo dục Việt Nam.",
+      "Nhà giáo có những quyền gì theo Luật Nhà giáo 2025?",
     tone: "secondary",
     Icon: UserPlus,
   },
   {
-    title: "Quy định về nghỉ phép năm 2026",
+    title: "Thành lập trường THPT chuyên",
     description:
-      "Chế độ nghỉ ngơi và đãi ngộ cho cán bộ, giảng viên theo khung pháp lý.",
+      "Điều kiện theo Nghị định 125/2024/NĐ-CP về đầu tư và hoạt động giáo dục.",
     prompt:
-      "Quy định về nghỉ phép và chế độ cho cán bộ giáo dục năm 2026.",
+      "Điều kiện thành lập trường trung học phổ thông chuyên theo Nghị định 125/2024/NĐ-CP là gì?",
     tone: "tertiary",
-    Icon: CalendarDays,
+    Icon: Search,
   },
   {
-    title: "So sánh các thông tư mới nhất",
+    title: "Tự chủ đại học",
     description:
-      "Phân tích khác biệt giữa thông tư cũ và mới một cách có cấu trúc.",
+      "Quy định tại Luật Giáo dục đại học số 125/2025/QH15.",
     prompt:
-      "So sánh các thông tư mới nhất về giáo dục với bản trước — nêu khác biệt chính.",
+      "Quyền tự chủ của cơ sở giáo dục đại học được quy định thế nào trong Luật Giáo dục đại học 2025?",
     tone: "primaryFixed",
-    Icon: GitCompareArrows,
+    Icon: BadgeCheck,
   },
 ];
 

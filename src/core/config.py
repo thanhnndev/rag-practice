@@ -12,20 +12,17 @@ def _env_bool(name: str, default: bool = False) -> bool:
         return default
     return value.lower() in ("true", "1", "yes", "on")
 
-ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "")
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "")
-DASHSCOPE_API_KEY = os.getenv("DASHSCOPE_API_KEY", "")
-DASHSCOPE_ENDPOINT = os.getenv("DASHSCOPE_ENDPOINT", "https://dashscope-intl.aliyuncs.com/compatible-mode/v1")
-QWEN_MODEL = os.getenv("QWEN_MODEL", "qwen-max")
 DEFAULT_MODEL = os.getenv("DEFAULT_MODEL", "deepseek-flash")
 DEEPSEEK_API_KEY = os.getenv("DEEPSEEK_API_KEY", "")
 DEEPSEEK_ENDPOINT = os.getenv("DEEPSEEK_ENDPOINT", "https://api.deepseek.com")
+# Silence the Pydantic AI console banner; tracing goes to Langfuse.
+os.environ.setdefault("PYDANTIC_AI_NO_BANNER", "1")
 LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO")
 FASTAPI_HOST = os.getenv("FASTAPI_HOST", "27480")
 FAQ_SHORTCUT_THRESHOLD = float(os.getenv("FAQ_SHORTCUT_THRESHOLD", "0.82"))
 
 OPENAI_EMBEDDING_MODEL = os.getenv("OPENAI_EMBEDDING_MODEL", "text-embedding-3-small")
-DASHSCOPE_RERANKER = os.getenv("DASHSCOPE_RERANKER", "qwen3-rerank")
 
 def get_db_url() -> str:
     db_user = os.getenv("POSTGRES_USER", "postgres")
@@ -33,7 +30,8 @@ def get_db_url() -> str:
     
     # Kiểm tra xem có đang chạy trong Docker container không
     is_docker = os.getenv("IS_DOCKER", "False").lower() in ("true", "1", "yes")
-    default_host = "db" if is_docker else "localhost"
+    # 127.0.0.1, not localhost: on Windows psycopg stalls on the unbound ::1 address.
+    default_host = "db" if is_docker else "127.0.0.1"
     default_port = "5432" if is_docker else "27438"
     
     db_host = os.getenv("POSTGRES_HOST", default_host)
@@ -78,7 +76,7 @@ RATE_LIMIT_PER_KEY = os.getenv("RATE_LIMIT_PER_KEY", "30/minute")
 RATE_LIMIT_GLOBAL = os.getenv("RATE_LIMIT_GLOBAL", "100/minute")
 
 # --- Qdrant Configuration ---
-QDRANT_HOST = os.getenv("QDRANT_HOST", "http://localhost:27453")
+QDRANT_HOST = os.getenv("QDRANT_HOST", "http://127.0.0.1:27453")
 QDRANT_PORT = int(os.getenv("QDRANT_PORT", "27453"))
 QDRANT_CLUSTER_ENDPOINT = os.getenv("QDRANT_CLUSTER_ENDPOINT", "")
 QDRANT_COLLECTION = os.getenv("QDRANT_COLLECTION", "legal_docs_openai")
@@ -104,7 +102,7 @@ PRELOAD_MODELS = _env_bool("PRELOAD_MODELS", default=False)
 MODEL_PRELOAD_REQUIRED = _env_bool("MODEL_PRELOAD_REQUIRED", default=False)
 
 # --- Neo4j Configuration for GraphRAG ---
-NEO4J_URI = os.getenv("NEO4J_URI", "bolt://localhost:27487")
+NEO4J_URI = os.getenv("NEO4J_URI", "bolt://127.0.0.1:27487")
 NEO4J_USERNAME = os.getenv("NEO4J_USERNAME", "neo4j")
 NEO4J_PASSWORD = os.getenv("NEO4J_PASSWORD", "neo4j12345")
 NEO4J_DATABASE = os.getenv("NEO4J_DATABASE", "neo4j")
@@ -123,22 +121,21 @@ SMTP_FROM_EMAIL = os.getenv("SMTP_FROM_EMAIL", "")
 SMTP_USE_TLS = os.getenv("SMTP_USE_TLS", "True").lower() in ("true", "1", "yes")
 
 # --- Langfuse Tracing Configuration (self-hosted) ---
-# Langfuse replaces LangSmith (M014). Set LANGFUSE_ENABLED=false to disable tracing.
-# For self-hosted: LANGFUSE_HOST=http://localhost:3000 (or your Langfuse URL)
-# Get keys from Langfuse Settings → Projects → API Keys
-LANGFUSE_PUBLIC_KEY = os.getenv("LANGFUSE_PUBLIC_KEY", "")
-LANGFUSE_SECRET_KEY = os.getenv("LANGFUSE_SECRET_KEY", "")
-LANGFUSE_HOST = os.getenv("LANGFUSE_HOST", "")
+# Defaults match the Langfuse project created by compose.yaml. Set a variable to "" to disable.
+for _name, _value in (
+    ("LANGFUSE_PUBLIC_KEY", "pk-lf-local-demo"),
+    ("LANGFUSE_SECRET_KEY", "sk-lf-local-demo"),
+    ("LANGFUSE_HOST", "http://127.0.0.1:27491"),
+):
+    os.environ.setdefault(_name, _value)
+LANGFUSE_PUBLIC_KEY = os.environ["LANGFUSE_PUBLIC_KEY"]
+LANGFUSE_SECRET_KEY = os.environ["LANGFUSE_SECRET_KEY"]
+LANGFUSE_HOST = os.environ["LANGFUSE_HOST"]
 LANGFUSE_ENABLED = bool(LANGFUSE_PUBLIC_KEY and LANGFUSE_SECRET_KEY and LANGFUSE_HOST)
 LANGFUSE_PROJECT = os.getenv("LANGFUSE_PROJECT", "luat-giao-duc-agent")
 
-# Legacy LangSmith env vars (deprecated, kept for backward compat)
-LANGSMITH_API_KEY = os.getenv("LANGSMITH_API_KEY", "")
-LANGSMITH_TRACING_ENABLED = os.getenv("LANGSMITH_TRACING", "false").lower() == "true"
-LANGSMITH_PROJECT = os.getenv("LANGSMITH_PROJECT", "luat-giao-duc-agent")
-
 # --- Redis Configuration for Caching ---
-REDIS_HOST = os.getenv("REDIS_HOST", "localhost")
+REDIS_HOST = os.getenv("REDIS_HOST", "127.0.0.1")
 REDIS_PORT = int(os.getenv("REDIS_PORT", "27479"))
 REDIS_DB = int(os.getenv("REDIS_DB", "0"))
 REDIS_PASSWORD = os.getenv("REDIS_PASSWORD", "")
@@ -155,11 +152,3 @@ GRAPHRAG_MAX_CONCURRENT_SEARCHES = int(os.getenv("GRAPHRAG_MAX_CONCURRENT_SEARCH
 
 # --- Performance Monitoring ---
 GRAPHRAG_PERFORMANCE_MONITORING = os.getenv("GRAPHRAG_PERFORMANCE_MONITORING", "true").lower() == "true"
-
-# --- LangSmith Observability ---
-LANGCHAIN_TRACING_V2 = _env_bool("LANGCHAIN_TRACING_V2", default=False)
-LANGCHAIN_ENDPOINT = os.getenv("LANGCHAIN_ENDPOINT", "https://api.smith.langchain.com")
-LANGCHAIN_API_KEY = os.getenv("LANGCHAIN_API_KEY", "")
-LANGCHAIN_PROJECT = os.getenv("LANGCHAIN_PROJECT", "vbpl-graphrag")
-
-

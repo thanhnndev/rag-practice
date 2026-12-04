@@ -9,6 +9,8 @@ from typing import Any, Dict, List
 import requests
 from dotenv import load_dotenv
 
+from src.core.langfuse_tracing import get_current_span, observe
+
 load_dotenv()
 
 logger = logging.getLogger(__name__)
@@ -24,7 +26,10 @@ class CohereReranker:
         self.max_retries = 3
         self.base_delay = 1.0  # seconds
 
+    @observe(name="cohere_rerank", capture_input=False, capture_output=False)
     def rerank(self, query: str, documents: List[Dict[str, Any]], top_n: int = 5) -> List[Dict[str, Any]]:
+        get_current_span().update(input={"query": query, "candidates": len(documents), "top_n": top_n},
+                                  metadata={"model": self.model})
         if not documents: return []
         
         # Resolve key lazily so import doesn't crash on missing config
@@ -68,6 +73,10 @@ class CohereReranker:
                     doc = documents[idx]
                     doc['rerank_score'] = item['relevance_score']
                     reranked.append(doc)
+                get_current_span().update(output=[
+                    {"source": d.get("metadata", {}).get("breadcrumb"), "score": d["rerank_score"]}
+                    for d in reranked
+                ])
                 return reranked
                 
             except requests.exceptions.Timeout:
@@ -80,7 +89,8 @@ class CohereReranker:
                 break  # Non-retryable error
         
         # All retries exhausted — fallback to fusion scores
-        print(f"[-] Cohere Reranker Error (after {self.max_retries} retries): {last_error}")
+        logger.warning("Cohere rerank failed, keeping fused order: %s", last_error)
+        get_current_span().update(level="WARNING", status_message=f"rerank failed: {last_error}")
         return documents[:top_n]
 
     async def rerank_async(

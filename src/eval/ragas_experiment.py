@@ -24,6 +24,7 @@ Usage:
     )
 """
 
+import asyncio
 import json
 import logging
 import math
@@ -133,13 +134,9 @@ def generate_test_cases(
 
 
 def _run_rag_pipeline(question: str) -> dict[str, Any]:
-    """Run the full RAG pipeline for a single question."""
-    import nest_asyncio
-    nest_asyncio.apply()
-
+    """Run the full RAG pipeline for a single question (blocking; needs no running loop)."""
     from src.agent.agent import create_agent, run_agent_loop
     from src.graphrag.retriever import GraphRAGRetriever
-    import asyncio
 
     retriever = GraphRAGRetriever()
     loop = asyncio.new_event_loop()
@@ -208,15 +205,12 @@ def run_ragas_experiment(
     max_concurrency: int = 3,
     test_cases_path: Optional[str] = None,
 ) -> dict[str, Any]:
-    """Run a full RAGAS evaluation experiment with Langfuse v4 SDK.
+    """Run a full RAGAS evaluation experiment on a Langfuse dataset.
 
     Phase 1: Run RAG pipeline for all items (concurrent)
     Phase 2: Run RAGAS evaluation on ALL samples in a SINGLE batch call
     Phase 3: Log scores to Langfuse
     """
-    import nest_asyncio
-    nest_asyncio.apply()
-
     if not LANGFUSE_ENABLED:
         raise RuntimeError("Langfuse not configured. Set LANGFUSE_* env vars.")
 
@@ -288,21 +282,21 @@ def run_ragas_experiment(
 
         lf_dataset = lf_client.get_dataset(dataset_name)
 
-        def task_fn(*, item, **kwargs):
+        async def task_fn(*, item, **kwargs):
             """Run RAG pipeline + single-prompt judge for one dataset item."""
             question = item.input.get("question", "")
             reference = item.expected_output.get("expected_answer", "")
             expected_chunk_ids = item.metadata.get("expected_chunk_ids", []) if item.metadata else []
 
             # Run RAG pipeline
-            pipeline_result = _run_rag_pipeline(question)
+            pipeline_result = await asyncio.to_thread(_run_rag_pipeline, question)
             answer = pipeline_result["answer"]
             contexts = pipeline_result["contexts"]
             retrieved_chunks = pipeline_result.get("retrieved_chunks", [])
 
             # Run single-prompt judge with chunk citation accuracy
-            from src.eval.single_prompt_judge import evaluate_sample_sync
-            scores = evaluate_sample_sync(
+            from src.eval.single_prompt_judge import evaluate_sample
+            scores = await evaluate_sample(
                 question=question,
                 contexts=contexts,
                 answer=answer,
@@ -366,7 +360,7 @@ def run_ragas_experiment(
                 citation_chunk_recall_evaluator,
                 citation_hallucination_evaluator,
             ],
-            max_concurrency=3,
+            max_concurrency=max_concurrency,
             metadata={"model": model, "judge_type": "single_prompt", "citation_method": "chunk_id"},
         )
 

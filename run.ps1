@@ -1,4 +1,4 @@
-# Local demo runner.   ./run.ps1 setup | ingest | api | web | stop | test
+# Local demo runner (production mode).   ./run.ps1 setup | ingest | api | web | stop | test
 param([ValidateSet('setup', 'ingest', 'api', 'web', 'stop', 'test')][string]$Task = 'setup')
 
 $ErrorActionPreference = 'Stop'
@@ -29,9 +29,12 @@ switch ($Task) {
     }
     'api' {
         Invoke-Step { docker compose up -d --wait }
-        Invoke-Step { uv run uvicorn src.main:app --host 127.0.0.1 --port 27480 --reload --reload-dir src }
+        Invoke-Step { uv run uvicorn src.main:app --host 127.0.0.1 --port 27480 }
     }
-    'web' { Invoke-Step { bun run --cwd web dev } }
+    'web' {
+        Invoke-Step { bun run --cwd web build }
+        Invoke-Step { bun run --cwd web start }
+    }
     'stop' { Invoke-Step { docker compose stop } }
     'test' { Invoke-Step { uv run pytest } }
 }
