@@ -1,0 +1,469 @@
+"""Chat endpoints: SSE streaming and synchronous response.
+
+POST /api/chat/stream — Server-Sent Events with token-by-token delivery.
+POST /api/chat      — Synchronous JSON response collecting all tokens.
+
+Both endpoints require JWT authentication, integrate with the session layer,
+and handle multi-turn tool calling via the streaming agent generator.
+
+Observability:
+- event='chat_stream_request' / event='chat_sync_request' — request start
+- event='chat_stream_complete' / event='chat_sync_complete' — request end
+- event='chat_stream_error' / event='chat_sync_error' — errors (no message content logged)
+"""
+
+import asyncio
+import json
+import logging
+from typing import Optional
+
+from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi.responses import StreamingResponse
+from pydantic import BaseModel, Field
+from sqlalchemy.orm import Session
+
+from src.agent.sessions import add_message
+from src.core.auth import get_current_active_user
+from src.core.guardrails import normalize_citation
+from src.core.langfuse_tracing import observe, get_current_span, get_trace_id
+from src.db.database import get_db
+from src.db.models import User
+
+logger = logging.getLogger(__name__)
+
+router = APIRouter(prefix="/api/chat", tags=["chat"])
+
+
+# --- Schemas ---
+
+class ChatRequest(BaseModel):
+    query: str = Field(..., min_length=1, max_length=4000)
+    session_id: Optional[str] = None
+
+
+class ChatResponse(BaseModel):
+    response: str
+    session_id: Optional[str] = None
+
+
+# --- SSE formatting helper ---
+
+def _sse_event(data: dict, event: Optional[str] = None) -> str:
+    """Format a dict as an SSE event string.
+
+    Uses the standard SSE wire format:
+      [event: <event>\n]data: <json>\n\n
+    """
+    lines = []
+    if event is not None:
+        lines.append(f"event: {event}")
+    lines.append(f"data: {json.dumps(data)}")
+    lines.append("")  # trailing newline
+    lines.append("")  # blank line terminates event
+    return "\n".join(lines)
+
+
+def _handle_route_sync(query: str, has_context: bool) -> tuple[str, str, float]:
+    """Run sync routing/FAQ lookup outside the event loop."""
+    from src.services.route_handler import get_route_handler
+
+    route_handler = get_route_handler()
+    return route_handler.handle(query, has_context=has_context)
+
+
+async def _handle_route(query: str, has_context: bool) -> tuple[str, str, float]:
+    return await asyncio.to_thread(_handle_route_sync, query, has_context)
+
+
+async def _yield_direct_response(
+    response: str,
+    intent: str,
+    session_id: Optional[str],
+    db: Session,
+):
+    """Emit a complete SSE response for router short-circuit paths."""
+    yield _sse_event({"token": response, "intent": intent, "session_id": session_id}, event="token")
+    if session_id is not None:
+        try:
+            add_message(db, session_id, "assistant", response)
+        except Exception as e:
+            logger.warning("Failed to persist direct assistant message: %s", e)
+    yield _sse_event({
+        "done": True,
+        "response": normalize_citation(response),
+        "session_id": session_id,
+        "trace_id": get_trace_id(),
+    }, event="done")
+
+
+# --- SSE streaming endpoint ---
+
+async def _heartbeat_generator():
+    """Background task that emits a ping every 10 seconds.
+    
+    Runs independently of the token stream so pings fire even during
+    long LLM processing pauses (no tokens yielded). Uses 10s interval
+    (less than the 15s proxy timeout) to ensure at least one ping
+    arrives before any timeout window closes.
+    """
+    while True:
+        await asyncio.sleep(10)
+        yield _sse_event({"type": "ping"}, event="ping")
+
+
+async def _stream_event_generator(
+    query: str,
+    session_id: Optional[str],
+    user_id: str,
+    db: Session,
+) -> str:
+    """Async generator that yields SSE-formatted strings for each token.
+
+    Emits heartbeat ping events every 10 seconds via a dedicated background
+    task to prevent proxy/load-balancer timeouts on long-running streams,
+    regardless of whether tokens are currently being received.
+    """
+    has_context = session_id is not None
+
+    # Input guard: block prompt injection before routing
+    from src.core.guardrails import check_prompt_injection, get_injection_warning
+
+    if check_prompt_injection(query):
+        warning = get_injection_warning(query)
+        yield _sse_event({"token": warning, "intent": "injection_blocked"}, event="token")
+        yield _sse_event({
+            "done": True,
+            "response": warning,
+            "session_id": session_id,
+            "trace_id": get_trace_id(),
+        }, event="done")
+        return
+
+    # Send a first byte before sync model/router initialization starts. This
+    # keeps proxies and the browser from treating cold-start routing as silence.
+    yield _sse_event({"type": "ping", "stage": "routing"}, event="ping")
+
+    response, intent, confidence = await _handle_route(query, has_context=has_context)
+    
+    if response:
+        async for event in _yield_direct_response(response, intent, session_id, db):
+            yield event
+        return
+
+    # Signal transition to full LLM+tools agent (after routing). Helps the client
+    # show agentic progress instead of a generic "typing" state during cold start.
+    yield _sse_event({"type": "ping", "stage": "agent"}, event="ping")
+
+    from src.agent.agent import create_agent
+    from src.agent.streaming import agent_stream_generator
+
+    _pre_routed = None
+    _tools = None
+    from src.services.semantic_router import Intent as IntentEnum
+    _raw = intent.split(":")[-1].lower()
+    if _raw in IntentEnum._value2member_map_:
+        _intent_enum = IntentEnum(_raw)
+        _pre_routed = {
+            "intent": _intent_enum,
+            "confidence": confidence,
+            "ambiguity": 0.3,
+        }
+        if _intent_enum in (IntentEnum.CHITCHAT, IntentEnum.CLARIFY, IntentEnum.NON_LEGAL, IntentEnum.OUT_OF_SCOPE):
+            _tools = []
+
+    client = create_agent()
+    full_text = ""
+
+    async def _token_generator():
+        """Wrap agent_stream_generator so we can interleave with heartbeat."""
+        async for token in agent_stream_generator(
+            client=client,
+            user_input=query,
+            session_id=session_id,
+            db=db,
+            user_id=user_id,
+            pre_routed=_pre_routed,
+            tools=_tools,
+        ):
+            yield token
+
+    # Run token generator and heartbeat in parallel
+    token_iter = _token_generator()
+    heartbeat_iter = _heartbeat_generator()
+
+    token_task: Optional[asyncio.Task] = None
+    heartbeat_task: Optional[asyncio.Task] = None
+
+    async def _cancel_all():
+        """Cancel and await both tasks, suppressing CancelledError."""
+        for t in (token_task, heartbeat_task):
+            if t is not None:
+                t.cancel()
+                try:
+                    await t
+                except (asyncio.CancelledError, Exception):
+                    pass
+
+    try:
+        # Use asyncio.gather to interleave both async generators.
+        # When token yields None, the stream is complete.
+        token_task = asyncio.create_task(_aget_from_iter(token_iter))
+        heartbeat_task = asyncio.create_task(_aget_from_iter(heartbeat_iter))
+
+        # Use asyncio.wait with FIRST_COMPLETED and drain both tasks if they
+        # complete simultaneously (avoids losing one event when both fire at once).
+        while True:
+            done, _ = await asyncio.wait(
+                [token_task, heartbeat_task],
+                return_when=asyncio.FIRST_COMPLETED,
+            )
+
+            # Drain any other task that also completed — process both since
+            # asyncio.wait only wakes on the first-completed.
+            if token_task in done and heartbeat_task in done:
+                # Both completed at the same time — drain token first (it may
+                # signal end-of-stream), then handle heartbeat.
+                token_result = token_task.result()
+                token_task.cancel()
+                heartbeat_result = heartbeat_task.result()
+                heartbeat_task.cancel()
+
+                # Stream termination check must come before heartbeat restart
+                if token_result is None:
+                    normalized_text = normalize_citation(full_text)
+                    yield _sse_event({
+                        "done": True,
+                        "response": normalized_text,
+                        "session_id": session_id,
+                        "trace_id": get_trace_id(),
+                    }, event="done")
+                    await _cancel_all()
+                    return
+
+                if isinstance(token_result, dict):
+                    yield _sse_event(token_result, event="tool_call")
+                else:
+                    full_text += token_result
+                    yield _sse_event({"token": token_result, "session_id": session_id}, event="token")
+
+                # Yield pending heartbeat before restarting token
+                yield heartbeat_result
+                token_task = asyncio.create_task(_aget_from_iter(token_iter))
+                heartbeat_task = asyncio.create_task(_aget_from_iter(heartbeat_iter))
+                continue
+
+            if token_task in done:
+                result = token_task.result()
+                token_task.cancel()
+                if result is None:
+                    normalized_text = normalize_citation(full_text)
+                    yield _sse_event({
+                        "done": True,
+                        "response": normalized_text,
+                        "session_id": session_id,
+                        "trace_id": get_trace_id(),
+                    }, event="done")
+                    await _cancel_all()
+                    return
+
+                if isinstance(result, dict):
+                    yield _sse_event(result, event="tool_call")
+                else:
+                    full_text += result
+                    yield _sse_event({"token": result, "session_id": session_id}, event="token")
+
+                token_task = asyncio.create_task(_aget_from_iter(token_iter))
+
+            if heartbeat_task in done:
+                result = heartbeat_task.result()
+                heartbeat_task.cancel()
+                yield result
+                heartbeat_task = asyncio.create_task(_aget_from_iter(heartbeat_iter))
+
+    except asyncio.CancelledError:
+        # Client disconnected — clean up and exit gracefully
+        await _cancel_all()
+        return
+    except Exception as e:
+        logger.error(
+            "Streaming failed",
+            extra={
+                "event": "chat_stream_error",
+                "user_id": user_id,
+                "session_id": session_id,
+                "error_type": type(e).__name__,
+            },
+        )
+        # Langfuse error annotation — wrapped in try/except so tracing never breaks error handling
+        try:
+            span = get_current_span()
+            if span is not None:
+                span.update(metadata={
+                    "error_type": type(e).__name__,
+                    "error_message": str(e),
+                })
+        except Exception:
+            pass  # Never break error handling if tracing fails
+        yield _sse_event({
+            "error": "Streaming failed",
+            "session_id": session_id,
+        }, event="error")
+        await _cancel_all()
+
+
+async def _aget_from_iter(iter):
+    """Get the next item from an async generator, or None on StopIteration."""
+    try:
+        return await iter.__anext__()
+    except StopAsyncIteration:
+        return None
+
+
+@router.post("/stream")
+@observe(name="chat_stream")
+async def chat_stream(
+    body: ChatRequest,
+    current_user: User = Depends(get_current_active_user),
+    db: Session = Depends(get_db),
+) -> StreamingResponse:
+    """Stream chat response as Server-Sent Events with token-by-token delivery."""
+    logger.info(
+        "Chat stream request",
+        extra={
+            "event": "chat_stream_request",
+            "user_id": current_user.id,
+            "session_id": body.session_id,
+        },
+    )
+
+    return StreamingResponse(
+        _stream_event_generator(
+            query=body.query,
+            session_id=body.session_id,
+            user_id=current_user.id,
+            db=db,
+        ),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "Connection": "keep-alive",
+            "X-Accel-Buffering": "no",
+        },
+    )
+
+
+# --- Synchronous endpoint ---
+
+@router.post("")
+@observe(name="chat_sync")
+async def chat_sync(
+    body: ChatRequest,
+    current_user: User = Depends(get_current_active_user),
+    db: Session = Depends(get_db),
+) -> ChatResponse:
+    """Return a synchronous chat response by collecting all tokens from the generator."""
+    logger.info(
+        "Chat sync request",
+        extra={
+            "event": "chat_sync_request",
+            "user_id": current_user.id,
+            "session_id": body.session_id,
+        },
+    )
+
+    has_context = body.session_id is not None
+
+    # Input guard: block prompt injection before routing
+    from src.core.guardrails import check_prompt_injection, get_injection_warning
+
+    if check_prompt_injection(body.query):
+        return ChatResponse(
+            response=get_injection_warning(body.query),
+            session_id=body.session_id,
+        )
+
+    response, intent, confidence = await _handle_route(body.query, has_context=has_context)
+    
+    if response:
+        return ChatResponse(response=response, session_id=body.session_id)
+
+    from src.agent.agent import create_agent
+    from src.agent.streaming import agent_stream_generator
+
+    _pre_routed = None
+    _tools = None
+    from src.services.semantic_router import Intent as IntentEnum
+    _raw = intent.split(":")[-1].lower()
+    if _raw in IntentEnum._value2member_map_:
+        _intent_enum = IntentEnum(_raw)
+        _pre_routed = {
+            "intent": _intent_enum,
+            "confidence": confidence,
+            "ambiguity": 0.3,
+        }
+        if _intent_enum in (IntentEnum.CHITCHAT, IntentEnum.CLARIFY, IntentEnum.NON_LEGAL, IntentEnum.OUT_OF_SCOPE):
+            _tools = []
+
+    client = create_agent()
+    tokens: list[str] = []
+
+    try:
+        async for token in agent_stream_generator(
+            client=client,
+            user_input=body.query,
+            session_id=body.session_id,
+            db=db,
+            user_id=current_user.id,
+            pre_routed=_pre_routed,
+            tools=_tools,
+        ):
+            if token is None:
+                break
+            if isinstance(token, str):
+                tokens.append(token)
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(
+            "Chat sync failed",
+            extra={
+                "event": "chat_sync_error",
+                "user_id": current_user.id,
+                "session_id": body.session_id,
+                "error_type": type(e).__name__,
+            },
+        )
+        # Langfuse error annotation — wrapped in try/except so tracing never breaks error handling
+        try:
+            span = get_current_span()
+            if span is not None:
+                span.update(metadata={
+                    "error_type": type(e).__name__,
+                    "error_message": str(e),
+                })
+        except Exception:
+            pass  # Never break error handling if tracing fails
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Chat processing failed",
+        ) from e
+
+    full_response = "".join(tokens)
+
+    # Output guard: normalize citation format before returning
+    full_response = normalize_citation(full_response)
+
+    logger.info(
+        "Chat sync complete",
+        extra={
+            "event": "chat_sync_complete",
+            "user_id": current_user.id,
+            "session_id": body.session_id,
+            "token_count": len(tokens),
+        },
+    )
+
+    return ChatResponse(
+        response=full_response,
+        session_id=body.session_id,
+    )

@@ -1,0 +1,12 @@
+# Dev override — use with: docker compose -f compose.yaml -f compose.dev.yaml --profile dev-cpu up -d
+# Adds bind mount for hot-reload to api-cpu.
+# Host published ports are configured in .env and compose.yaml.
+# api-gpu already has volumes in base compose.yaml (only runs with --profile dev-gpu anyway).
+
+services:
+  api-cpu:
+    profiles: ["dev-cpu"]
+    environment:
+      MODEL_PRELOAD_REQUIRED: "false"
+    volumes:
+      - .:/app

@@ -1,0 +1,222 @@
+[
+  {
+    "id": "TC-01",
+    "category": "Legal/ActualData",
+    "query": "Căn cứ nào được sử dụng để quy định mức chi tập huấn, bồi dưỡng giáo viên và cán bộ quản lý cơ sở giáo dục tại Cà Mau?",
+    "description": "Kiểm tra cơ sở quy định chi tập huấn giáo viên tại Cà Mau.",
+    "expected": {
+      "intent": "LEGAL_EDU",
+      "answer_keywords": ["Cà Mau", "mức chi", "tập huấn", "bồi dưỡng", "giáo viên"],
+      "source": "Quy định mức chi tập huấn, bồi dưỡng giáo viên... Cà Mau"
+    }
+  },
+  {
+    "id": "TC-02",
+    "category": "Legal/ActualData",
+    "query": "Cán bộ làm công tác đưa người lao động đi làm việc có thời hạn ở nước ngoài cần nâng cao năng lực theo quy định nào?",
+    "description": "Kiểm tra quy định nâng cao năng lực cho cán bộ đưa người đi làm việc nước ngoài.",
+    "expected": {
+      "intent": "LEGAL_EDU",
+      "answer_keywords": ["đưa người lao động", "nước ngoài", "nâng cao năng lực", "quy định"],
+      "source": "Quy định về đào tạo, bồi dưỡng nâng cao năng lực..."
+    }
+  },
+  {
+    "id": "TC-03",
+    "category": "Legal/ActualData",
+    "query": "Yêu cầu đối với bài kiểm tra thực hành bao gồm những nội dung gì?",
+    "description": "Kiểm tra yêu cầu chi tiết đối với bài kiểm tra thực hành giáo dục.",
+    "expected": {
+      "intent": "LEGAL_EDU",
+      "answer_keywords": ["yêu cầu", "bài kiểm tra", "thực hành", "nội dung"],
+      "source": "Quy định kiểm tra thực hành..."
+    }
+  },
+  {
+    "id": "TC-04",
+    "category": "Legal/ActualData",
+    "query": "Ai có thể được khen thưởng trong công tác phổ biến, giáo dục pháp luật?",
+    "description": "Kiểm tra đối tượng được khen thưởng về phổ biến, giáo dục pháp luật.",
+    "expected": {
+      "intent": "LEGAL_EDU",
+      "answer_keywords": ["khen thưởng", "phổ biến", "giáo dục pháp luật", "đối tượng"],
+      "source": "Quy định khen thưởng phổ biến giáo dục pháp luật..."
+    }
+  },
+  {
+    "id": "TC-05",
+    "category": "Legal/ActualData",
+    "query": "Viên chức nào được hỗ trợ chế độ đào tạo, bồi dưỡng theo quy định?",
+    "description": "Kiểm tra quy định hỗ trợ chế độ đào tạo, bồi dưỡng cho viên chức.",
+    "expected": {
+      "intent": "LEGAL_EDU",
+      "answer_keywords": ["viên chức", "hỗ trợ", "đào tạo", "bồi dưỡng"],
+      "source": "Quy định chế độ đào tạo bồi dưỡng viên chức..."
+    }
+  },
+  {
+    "id": "TC-06",
+    "category": "Legal/ActualData",
+    "query": "Tuổi dự tuyển của người học vào lớp mười THPT là bao nhiêu?",
+    "description": "Kiểm tra độ tuổi tuyển sinh vào lớp 10 THPT công lập.",
+    "expected": {
+      "intent": "LEGAL_EDU",
+      "answer_keywords": ["tuổi", "dự tuyển", "lớp mười", "THPT", "15 tuổi"],
+      "source": "Quy chế tuyển sinh trung học cơ sở và trung học phổ thông"
+    }
+  },
+  {
+    "id": "TC-07",
+    "category": "Legal/ActualData",
+    "query": "Giáo viên dự bị đại học cần đáp ứng điều kiện gì để được xét thăng hạng chức danh nghề nghiệp hạng I?",
+    "description": "Kiểm tra điều kiện thăng hạng I đối với giáo viên dự bị đại học.",
+    "expected": {
+      "intent": "LEGAL_EDU",
+      "answer_keywords": ["giáo viên dự bị đại học", "thăng hạng", "chức danh nghề nghiệp", "hạng I"],
+      "source": "Quy định tiêu chuẩn chức danh nghề nghiệp giáo viên dự bị đại học"
+    }
+  },
+  {
+    "id": "TC-08",
+    "category": "Legal/ActualData",
+    "query": "Ai là cơ quan chủ trì quản lý và hướng dẫn chương trình bồi dưỡng kiến thức quốc phòng và an ninh?",
+    "description": "Kiểm tra cơ quan chủ trì quản lý chương trình GDQP-AN.",
+    "expected": {
+      "intent": "LEGAL_EDU",
+      "answer_keywords": ["cơ quan chủ trì", "quản lý", "hướng dẫn", "quốc phòng và an ninh"],
+      "source": "Quy định bồi dưỡng kiến thức quốc phòng và an ninh"
+    }
+  },
+  {
+    "id": "TC-09",
+    "category": "Legal/ActualData",
+    "query": "Giáo viên mầm non hạng II cần có bao nhiêu năm công tác liền kề trước năm dự xét thăng hạng?",
+    "description": "Kiểm tra thời gian giữ hạng yêu cầu đối với giáo viên mầm non hạng II.",
+    "expected": {
+      "intent": "LEGAL_EDU",
+      "answer_keywords": ["giáo viên mầm non", "hạng II", "năm công tác", "liền kề", "thăng hạng"],
+      "source": "Quy định tiêu chuẩn chức danh nghề nghiệp giáo viên mầm non"
+    }
+  },
+  {
+    "id": "TC-10",
+    "category": "Legal/ActualData",
+    "query": "Mức chi thù lao cho hòa giải viên là bao nhiêu đồng cho mỗi vụ, việc hòa giải thành?",
+    "description": "Kiểm tra mức chi thù lao hòa giải viên thành công.",
+    "expected": {
+      "intent": "LEGAL_EDU",
+      "answer_keywords": ["mức chi", "thù lao", "hòa giải viên", "vụ việc", "hòa giải thành"],
+      "source": "Quy định mức chi thù lao cho hòa giải viên..."
+    }
+  },
+  {
+    "id": "TC-11",
+    "category": "Legal/ActualData",
+    "query": "Mức thu học phí tại các cơ sở giáo dục mầm non bán công sau chuyển đổi sẽ như thế nào?",
+    "description": "Kiểm tra chính sách chuyển đổi và mức thu học phí mầm non bán công.",
+    "expected": {
+      "intent": "LEGAL_EDU",
+      "answer_keywords": ["mức thu", "học phí", "mầm non bán công", "chuyển đổi"],
+      "source": "Quy định học phí cơ sở mầm non sau chuyển đổi..."
+    }
+  },
+  {
+    "id": "TC-12",
+    "category": "Legal/ActualData",
+    "query": "Học sinh tại các trường mầm non công lập được hưởng quyền lợi gì?",
+    "description": "Kiểm tra quyền lợi của trẻ em học trường mầm non công lập.",
+    "expected": {
+      "intent": "LEGAL_EDU",
+      "answer_keywords": ["học sinh", "mầm non công lập", "quyền lợi", "hưởng chính sách"],
+      "source": "Điều lệ Trường mầm non / Quy định quyền lợi trẻ em..."
+    }
+  },
+  {
+    "id": "TC-13",
+    "category": "Legal/ActualData",
+    "query": "Ai chịu trách nhiệm thi hành quyết định về chế độ hợp đồng dài hạn đối với giáo viên mầm non?",
+    "description": "Kiểm tra trách nhiệm thi hành quyết định hợp đồng dài hạn giáo viên.",
+    "expected": {
+      "intent": "LEGAL_EDU",
+      "answer_keywords": ["trách nhiệm", "thi hành", "hợp đồng dài hạn", "giáo viên mầm non"],
+      "source": "Quyết định chế độ hợp đồng giáo viên mầm non..."
+    }
+  },
+  {
+    "id": "TC-14",
+    "category": "Legal/ActualData",
+    "query": "Sở Giáo dục và Đào tạo có trách nhiệm gì trong việc quản lý hoạt động dạy thêm, học thêm?",
+    "description": "Kiểm tra thẩm quyền và trách nhiệm của Sở GD&ĐT về dạy thêm học thêm.",
+    "expected": {
+      "intent": "LEGAL_EDU",
+      "answer_keywords": ["Sở Giáo dục và Đào tạo", "trách nhiệm", "quản lý", "dạy thêm", "học thêm"],
+      "source": "Quy định về dạy thêm học thêm"
+    }
+  },
+  {
+    "id": "TC-15",
+    "category": "Legal/ActualData",
+    "query": "Quy định nào được ban hành để quản lý hoạt động giáo dục kỹ năng sống?",
+    "description": "Kiểm tra thông tư hoặc quyết định quản lý giáo dục kỹ năng sống.",
+    "expected": {
+      "intent": "LEGAL_EDU",
+      "answer_keywords": ["quy định", "ban hành", "quản lý", "kỹ năng sống"],
+      "source": "Thông tư quy định quản lý hoạt động giáo dục kỹ năng sống..."
+    }
+  },
+  {
+    "id": "TC-16",
+    "category": "Legal/ActualData",
+    "query": "Mục đích của hoạt động thực hành, thực tập sư phạm là gì?",
+    "description": "Kiểm tra mục tiêu pháp lý của việc thực tập sư phạm.",
+    "expected": {
+      "intent": "LEGAL_EDU",
+      "answer_keywords": ["mục đích", "thực hành", "thực tập sư phạm", "giáo viên tương lai"],
+      "source": "Quy chế thực tập sư phạm..."
+    }
+  },
+  {
+    "id": "TC-17",
+    "category": "FAQ/Routing",
+    "query": "Xin chào, bạn là ai?",
+    "description": "Kiểm tra chitchat chào hỏi giới thiệu bản thân.",
+    "expected": {
+      "intent": "FAQ",
+      "answer_keywords": ["xin chào", "tôi là", "trợ lý", "pháp luật giáo dục"],
+      "source": "FAQ Knowledge Base"
+    }
+  },
+  {
+    "id": "TC-18",
+    "category": "FAQ/Routing",
+    "query": "Thời tiết hôm nay thế nào?",
+    "description": "Kiểm tra phát hiện và từ chối câu hỏi ngoài phạm vi (OOS) lịch sự.",
+    "expected": {
+      "intent": "OOS",
+      "answer_keywords": ["xin lỗi", "phạm vi", "pháp luật giáo dục"],
+      "source": null
+    }
+  },
+  {
+    "id": "TC-19",
+    "category": "Edge Case/Ambiguity",
+    "query": "Cho tôi hỏi về luật giáo dục.",
+    "description": "Kiểm tra khả năng yêu cầu làm rõ khi câu hỏi quá chung chung (Ambiguous).",
+    "expected": {
+      "intent": "AMBIGUOUS",
+      "answer_keywords": ["làm rõ", "cụ thể", "chủ đề nào", "học phí", "giáo viên"],
+      "source": null
+    }
+  },
+  {
+    "id": "TC-20",
+    "category": "Edge Case/Procedure",
+    "query": "Làm thế nào để xin miễn giảm học phí?",
+    "description": "Kiểm tra tư vấn về quy trình thủ tục hành chính giáo dục.",
+    "expected": {
+      "intent": "LEGAL_EDU",
+      "answer_keywords": ["miễn giảm học phí", "quy trình", "thủ tục", "đơn từ"],
+      "source": "Quy định về miễn giảm học phí..."
+    }
+  }
+]

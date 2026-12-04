@@ -1,0 +1,84 @@
+# Environment
+.env
+.env.*
+!.env.example
+!.env.prod.example
+
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+build/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+*.pyc
+
+# OS
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# Project specific
+scratch/
+data/
+.planning/
+eval_results/
+hf_cache/
+test_auth.db
+.cache/
+tmp/
+uv.lock
+
+# Evaluation results
+eval/results/*.json
+eval/results/*.log
+eval/results/*.md
+eval/cases/*.json
+!eval/cases/education_graphrag_coverage_50.json
+!eval/results/*SUMMARY.md
+!eval/results/*REPORT.md
+!eval/results/*BENCHMARK.md
+
+# Local tooling (do not commit)
+.opencode/
+
+# AI logs
+.ai-log/*.jsonl
+
+# Configs & IDEs
+html_docs/
+.idea/
+.vscode/
+*.code-workspace
+
+# Tools
+.gsd
+.gsd-id
+.bg-shell/
+node_modules/
+.next/
+dist/
+target/
+vendor/
+*.log
+coverage/
+
+# Antigravity
+.agent
+.python-version
+.mcp.json
+
+# Web
+web/.env.local
+
+backup/
+
+# Logs
+.logs/
+tasks/

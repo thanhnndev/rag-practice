@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+
+<html lang="vi"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>EduLaw Admin - Users Management</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-bright": "#f9f9ff",
+                        "tertiary": "#852b00",
+                        "surface-dim": "#d3daea",
+                        "surface-tint": "#1353d8",
+                        "on-tertiary-fixed": "#380d00",
+                        "primary-fixed": "#dbe1ff",
+                        "on-tertiary-container": "#ffd4c5",
+                        "tertiary-container": "#ad3b00",
+                        "surface": "#f9f9ff",
+                        "on-primary": "#ffffff",
+                        "surface-container-lowest": "#ffffff",
+                        "surface-container-highest": "#dce2f3",
+                        "inverse-primary": "#b5c4ff",
+                        "secondary-fixed": "#85f8c4",
+                        "on-tertiary": "#ffffff",
+                        "on-error": "#ffffff",
+                        "surface-variant": "#dce2f3",
+                        "secondary-fixed-dim": "#68dba9",
+                        "primary-container": "#1a56db",
+                        "outline-variant": "#c3c5d7",
+                        "outline": "#737686",
+                        "secondary": "#006c4a",
+                        "surface-container": "#e7eefe",
+                        "primary": "#003fb1",
+                        "background": "#f9f9ff",
+                        "surface-container-high": "#e2e8f8",
+                        "on-surface": "#151c27",
+                        "on-secondary-fixed-variant": "#005137",
+                        "surface-container-low": "#f0f3ff",
+                        "on-secondary-container": "#00714e",
+                        "on-primary-fixed-variant": "#003dab",
+                        "error": "#ba1a1a",
+                        "secondary-container": "#82f5c1",
+                        "on-background": "#151c27",
+                        "tertiary-fixed-dim": "#ffb59a",
+                        "inverse-on-surface": "#ebf1ff",
+                        "tertiary-fixed": "#ffdbcf",
+                        "on-primary-fixed": "#00174d",
+                        "on-primary-container": "#d4dcff",
+                        "on-secondary-fixed": "#002114",
+                        "on-tertiary-fixed-variant": "#802a00",
+                        "on-surface-variant": "#434654",
+                        "on-secondary": "#ffffff",
+                        "error-container": "#ffdad6",
+                        "on-error-container": "#93000a",
+                        "primary-fixed-dim": "#b5c4ff",
+                        "inverse-surface": "#2a313d"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "stack-sm": "8px",
+                        "stack-md": "16px",
+                        "margin-desktop": "40px",
+                        "gutter": "24px",
+                        "container-max": "1280px",
+                        "margin-mobile": "16px",
+                        "section-gap": "64px",
+                        "stack-lg": "32px"
+                    },
+                    "fontFamily": {
+                        "legal-sm": ["Inter"],
+                        "headline-xl": ["Inter"],
+                        "display-lg": ["Inter"],
+                        "body-lg": ["Inter"],
+                        "headline-xl-mobile": ["Inter"],
+                        "body-md": ["Inter"],
+                        "headline-lg": ["Inter"],
+                        "label-caps": ["Inter"]
+                    },
+                    "fontSize": {
+                        "legal-sm": ["14px", { "lineHeight": "22px", "fontWeight": "400" }],
+                        "headline-xl": ["32px", { "lineHeight": "40px", "fontWeight": "600" }],
+                        "display-lg": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }],
+                        "headline-xl-mobile": ["28px", { "lineHeight": "36px", "fontWeight": "600" }],
+                        "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "headline-lg": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+                        "label-caps": ["12px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .glass-card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 10px 30px -15px rgba(26, 86, 219, 0.05);
+        }
+        .ai-pulse {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: .5; }
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background min-h-screen font-body-md overflow-x-hidden selection:bg-primary-container selection:text-on-primary-container">
+<!-- SideNavBar -->
+<nav class="fixed left-0 top-0 bottom-0 z-40 flex flex-col bg-white/60 dark:bg-inverse-surface/40 backdrop-blur-3xl border-r border-white/20 dark:border-white/10 shadow-[30px_10px_60px_-15px_rgba(0,63,177,0.05)] w-72 h-full hidden md:flex">
+<div class="p-6 border-b border-surface-variant/50">
+<h1 class="font-headline-lg text-headline-lg font-bold text-primary dark:text-primary-fixed">EduLaw AI</h1>
+<p class="font-label-caps text-label-caps text-on-surface-variant mt-1">System Administration</p>
+</div>
+<div class="flex-1 py-6 overflow-y-auto space-y-2">
+<a class="flex items-center gap-3 text-on-surface-variant hover:bg-surface-container-high px-6 py-3 transition-colors" href="#">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+<span class="font-body-md text-body-md">Dashboard</span>
+</a>
+<a class="flex items-center gap-3 bg-primary-container/20 text-primary border-r-4 border-primary px-6 py-3 transition-all duration-300" href="#">
+<span class="material-symbols-outlined" data-icon="group">group</span>
+<span class="font-body-md text-body-md font-semibold">Users</span>
+</a>
+<a class="flex items-center gap-3 text-on-surface-variant hover:bg-surface-container-high px-6 py-3 transition-colors" href="#">
+<span class="material-symbols-outlined" data-icon="vpn_key">vpn_key</span>
+<span class="font-body-md text-body-md">API Keys</span>
+</a>
+<a class="flex items-center gap-3 text-on-surface-variant hover:bg-surface-container-high px-6 py-3 transition-colors" href="#">
+<span class="material-symbols-outlined" data-icon="history_edu">history_edu</span>
+<span class="font-body-md text-body-md">Audit Logs</span>
+</a>
+<a class="flex items-center gap-3 text-on-surface-variant hover:bg-surface-container-high px-6 py-3 transition-colors" href="#">
+<span class="material-symbols-outlined" data-icon="account_tree">account_tree</span>
+<span class="font-body-md text-body-md">Pipeline</span>
+</a>
+</div>
+<div class="p-6 border-t border-surface-variant/50 space-y-2">
+<button class="w-full flex justify-center items-center gap-2 bg-primary-container text-on-primary rounded-xl px-4 py-3 font-body-md text-body-md hover:shadow-[0_0_15px_rgba(26,86,219,0.5)] transition-all">
+<span class="material-symbols-outlined text-sm" data-icon="add">add</span>
+                New Pipeline
+            </button>
+</div>
+<div class="p-4 bg-surface-container-low/50 space-y-1">
+<a class="flex items-center gap-3 text-on-surface-variant hover:bg-surface-container-high px-4 py-2 rounded-lg transition-colors" href="#">
+<span class="material-symbols-outlined text-sm" data-icon="settings">settings</span>
+<span class="font-legal-sm text-legal-sm">Settings</span>
+</a>
+<a class="flex items-center gap-3 text-on-surface-variant hover:bg-surface-container-high px-4 py-2 rounded-lg transition-colors" href="#">
+<span class="material-symbols-outlined text-sm" data-icon="help_outline">help_outline</span>
+<span class="font-legal-sm text-legal-sm">Support</span>
+</a>
+</div>
+</nav>
+<!-- TopNavBar -->
+<header class="flex items-center justify-between px-margin-desktop h-20 w-full ml-0 md:ml-72 max-w-full md:max-w-[calc(100%-18rem)] fixed top-0 z-30 bg-surface/40 dark:bg-background/40 backdrop-blur-2xl border-b border-white/20 dark:border-white/10 shadow-sm">
+<div class="flex items-center gap-4">
+<button class="md:hidden text-on-surface-variant p-2 hover:bg-surface-container-high rounded-full transition-colors">
+<span class="material-symbols-outlined" data-icon="menu">menu</span>
+</button>
+<h2 class="font-headline-lg text-headline-lg font-bold text-on-surface dark:text-surface-bright hidden sm:block">EduLaw Admin</h2>
+</div>
+<div class="flex items-center gap-4">
+<button class="text-on-surface-variant hover:text-primary transition-colors p-2 hover:bg-surface-container-high rounded-full">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+</button>
+<button class="text-on-surface-variant hover:text-primary transition-colors p-2 hover:bg-surface-container-high rounded-full">
+<span class="material-symbols-outlined" data-icon="dns">dns</span>
+</button>
+<div class="h-8 w-8 rounded-full overflow-hidden border-2 border-primary-container/30">
+<img alt="Admin Avatar" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB6ozy8qC5d1cD9D2ehqU-l_wM_lblFtZqEwn8u2Bge9KD5vsSzUj0ee-1r_UfMfbOwt_QY_5EF4g6q6QifzVA6sd7JutotutabuFhhmJ9te_jqGcZHqTgR5RdO2SQ37BNgd7AOF7DO-PinGMhXAC0ynEtCpI9pKdu5t6VgS9GC5mCVoHHcdieYu7AiymrksLxyjL5UE2F7OcDfQgDAiB9RBU2YYj1ILV95j4LxORQqzK5IkxHveU7y_B3ZGl82QpulAHJq5ZhRW5s"/>
+</div>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="pt-28 pb-20 px-margin-mobile md:px-margin-desktop ml-0 md:ml-72 max-w-full md:max-w-[calc(100%-18rem)] min-h-screen flex flex-col">
+<!-- Page Header & Actions -->
+<div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-stack-lg">
+<div>
+<h1 class="font-headline-xl text-headline-xl text-on-surface">Quản lý Người dùng</h1>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1">Quản lý quyền truy cập và phân quyền hệ thống</p>
+</div>
+<button class="flex items-center gap-2 bg-primary-container text-on-primary px-6 py-3 rounded-xl font-body-md text-body-md hover:shadow-[0_0_20px_rgba(26,86,219,0.4)] transition-all hover:-translate-y-0.5">
+<span class="material-symbols-outlined" data-icon="add">add</span>
+                Thêm Người dùng
+            </button>
+</div>
+<!-- Filters & Search Bar -->
+<div class="glass-card rounded-2xl p-4 mb-stack-md flex flex-col md:flex-row gap-4 items-center justify-between">
+<div class="relative w-full md:w-96">
+<span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-outline" data-icon="search">search</span>
+<input class="w-full pl-12 pr-4 py-3 bg-surface-container-low border border-outline-variant rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-container/50 focus:border-primary-container transition-all font-body-md text-body-md text-on-surface" placeholder="Tìm kiếm theo tên hoặc email..." type="text"/>
+</div>
+<div class="flex gap-3 w-full md:w-auto">
+<select class="flex-1 md:flex-none bg-surface-container-low border border-outline-variant rounded-xl px-4 py-3 font-body-md text-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-primary-container/50 appearance-none pr-10 relative">
+<option value="">Tất cả Vai trò</option>
+<option value="admin">Quản trị viên</option>
+<option value="user">Người dùng</option>
+</select>
+<select class="flex-1 md:flex-none bg-surface-container-low border border-outline-variant rounded-xl px-4 py-3 font-body-md text-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-primary-container/50 appearance-none pr-10">
+<option value="">Tất cả Trạng thái</option>
+<option value="active">Hoạt động</option>
+<option value="inactive">Tạm khóa</option>
+</select>
+</div>
+</div>
+<!-- Data Table Card -->
+<div class="glass-card rounded-2xl flex-1 overflow-hidden flex flex-col">
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="border-b border-outline-variant/50 bg-surface-container-lowest/50">
+<th class="px-6 py-4 font-label-caps text-label-caps text-on-surface-variant">Người dùng</th>
+<th class="px-6 py-4 font-label-caps text-label-caps text-on-surface-variant">Vai trò</th>
+<th class="px-6 py-4 font-label-caps text-label-caps text-on-surface-variant">Trạng thái</th>
+<th class="px-6 py-4 font-label-caps text-label-caps text-on-surface-variant">Ngày tham gia</th>
+<th class="px-6 py-4 font-label-caps text-label-caps text-on-surface-variant text-right">Thao tác</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant/30">
+<!-- Row 1 -->
+<tr class="hover:bg-surface-container-low/50 transition-colors group">
+<td class="px-6 py-4">
+<div class="flex items-center gap-3">
+<div class="h-10 w-10 rounded-full bg-primary-fixed flex items-center justify-center text-on-primary-fixed font-bold">
+                                        NV
+                                    </div>
+<div>
+<div class="font-body-md text-body-md text-on-surface font-semibold">Nguyễn Văn A</div>
+<div class="font-legal-sm text-legal-sm text-on-surface-variant">nguyenvana@edulaw.vn</div>
+</div>
+</div>
+</td>
+<td class="px-6 py-4">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-tertiary-container/10 text-tertiary-container border border-tertiary-container/20">
+                                    Quản trị viên
+                                </span>
+</td>
+<td class="px-6 py-4">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-secondary-container/20 text-on-secondary-container border border-secondary-container/50">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+                                    Hoạt động
+                                </span>
+</td>
+<td class="px-6 py-4 font-legal-sm text-legal-sm text-on-surface-variant">12/05/2025</td>
+<td class="px-6 py-4 text-right">
+<div class="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+<button class="p-2 text-on-surface-variant hover:text-primary transition-colors rounded-lg hover:bg-surface-container-high" title="Chỉnh sửa">
+<span class="material-symbols-outlined text-sm" data-icon="edit">edit</span>
+</button>
+<button class="p-2 text-on-surface-variant hover:text-error transition-colors rounded-lg hover:bg-surface-container-high" title="Khóa">
+<span class="material-symbols-outlined text-sm" data-icon="block">block</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 2 -->
+<tr class="hover:bg-surface-container-low/50 transition-colors group">
+<td class="px-6 py-4">
+<div class="flex items-center gap-3">
+<div class="h-10 w-10 rounded-full bg-surface-variant flex items-center justify-center text-on-surface-variant font-bold overflow-hidden">
+<img alt="User Avatar" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBeYADWstS-CC_hmt3JOKBwz3SiutaGAlL-ichSn7iddkZ5L5IjZPmCYkrVoGWSnZosq9VumHyTUyBxAuBl3flwHl4Aq2YrEYiGCrWJ-qJT1HYiW1cmAPsVF7q9HReBX9A0lpNG6eOS9BZOoRW0OSl3qKb8NmE3jG0gdSVVE4uoPrDLfBhC-2aWYpKder_FJcNZ4w5xz-bqCV8_XYRRkP2BSxXkAsIwGnLgQOuZ01mjVQVRn61b-aTzz3lDYNtmlWlPHNoOSkVYt9c"/>
+</div>
+<div>
+<div class="font-body-md text-body-md text-on-surface font-semibold">Trần Thị B</div>
+<div class="font-legal-sm text-legal-sm text-on-surface-variant">tranthib@edulaw.vn</div>
+</div>
+</div>
+</td>
+<td class="px-6 py-4">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-surface-container-highest text-on-surface-variant border border-outline-variant">
+                                    Người dùng
+                                </span>
+</td>
+<td class="px-6 py-4">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-secondary-container/20 text-on-secondary-container border border-secondary-container/50">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+                                    Hoạt động
+                                </span>
+</td>
+<td class="px-6 py-4 font-legal-sm text-legal-sm text-on-surface-variant">20/08/2025</td>
+<td class="px-6 py-4 text-right">
+<div class="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+<button class="p-2 text-on-surface-variant hover:text-primary transition-colors rounded-lg hover:bg-surface-container-high" title="Chỉnh sửa">
+<span class="material-symbols-outlined text-sm" data-icon="edit">edit</span>
+</button>
+<button class="p-2 text-on-surface-variant hover:text-error transition-colors rounded-lg hover:bg-surface-container-high" title="Khóa">
+<span class="material-symbols-outlined text-sm" data-icon="block">block</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 3 (Inactive) -->
+<tr class="hover:bg-surface-container-low/50 transition-colors group opacity-60">
+<td class="px-6 py-4">
+<div class="flex items-center gap-3">
+<div class="h-10 w-10 rounded-full bg-surface-variant flex items-center justify-center text-on-surface-variant font-bold">
+                                        LM
+                                    </div>
+<div>
+<div class="font-body-md text-body-md text-on-surface font-semibold">Lê Văn Minh</div>
+<div class="font-legal-sm text-legal-sm text-on-surface-variant">levanminh@edulaw.vn</div>
+</div>
+</div>
+</td>
+<td class="px-6 py-4">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-surface-container-highest text-on-surface-variant border border-outline-variant">
+                                    Người dùng
+                                </span>
+</td>
+<td class="px-6 py-4">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-error-container/50 text-on-error-container border border-error-container">
+<span class="w-1.5 h-1.5 rounded-full bg-error"></span>
+                                    Tạm khóa
+                                </span>
+</td>
+<td class="px-6 py-4 font-legal-sm text-legal-sm text-on-surface-variant">05/01/2026</td>
+<td class="px-6 py-4 text-right">
+<div class="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+<button class="p-2 text-on-surface-variant hover:text-primary transition-colors rounded-lg hover:bg-surface-container-high" title="Chỉnh sửa">
+<span class="material-symbols-outlined text-sm" data-icon="edit">edit</span>
+</button>
+<button class="p-2 text-on-surface-variant hover:text-secondary transition-colors rounded-lg hover:bg-surface-container-high" title="Kích hoạt">
+<span class="material-symbols-outlined text-sm" data-icon="check_circle">check_circle</span>
+</button>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Pagination -->
+<div class="mt-auto border-t border-outline-variant/30 p-4 flex items-center justify-between bg-surface-container-lowest/30">
+<p class="font-legal-sm text-legal-sm text-on-surface-variant">Hiển thị <span class="font-semibold text-on-surface">1-3</span> trên <span class="font-semibold text-on-surface">45</span> người dùng</p>
+<div class="flex items-center gap-2">
+<button class="p-2 rounded-lg border border-outline-variant text-on-surface-variant hover:bg-surface-container-low transition-colors disabled:opacity-50" disabled="">
+<span class="material-symbols-outlined text-sm" data-icon="chevron_left">chevron_left</span>
+</button>
+<button class="w-8 h-8 rounded-lg bg-primary-container text-on-primary font-body-md text-body-md flex items-center justify-center">1</button>
+<button class="w-8 h-8 rounded-lg text-on-surface-variant hover:bg-surface-container-low font-body-md text-body-md flex items-center justify-center transition-colors">2</button>
+<button class="w-8 h-8 rounded-lg text-on-surface-variant hover:bg-surface-container-low font-body-md text-body-md flex items-center justify-center transition-colors">3</button>
+<span class="text-on-surface-variant">...</span>
+<button class="p-2 rounded-lg border border-outline-variant text-on-surface-variant hover:bg-surface-container-low transition-colors">
+<span class="material-symbols-outlined text-sm" data-icon="chevron_right">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+</main>
+<!-- Footer -->
+<footer class="flex justify-between items-center px-margin-desktop w-full ml-0 md:ml-72 max-w-full md:max-w-[calc(100%-18rem)] mt-auto py-6 bg-transparent">
+<p class="font-legal-sm text-legal-sm text-on-surface-variant dark:text-surface-variant">© 2026 EduLaw AI System Administration. All Rights Reserved.</p>
+<div class="flex gap-6">
+<a class="font-legal-sm text-legal-sm text-on-surface-variant hover:text-secondary dark:hover:text-secondary-fixed transition-all duration-200" href="#">Terms of Service</a>
+<a class="font-legal-sm text-legal-sm text-on-surface-variant hover:text-secondary dark:hover:text-secondary-fixed transition-all duration-200" href="#">Security Protocol</a>
+<a class="font-legal-sm text-legal-sm text-on-surface-variant hover:text-secondary dark:hover:text-secondary-fixed transition-all duration-200" href="#">API Documentation</a>
+</div>
+</footer>
+</body></html>

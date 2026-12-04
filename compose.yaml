@@ -1,0 +1,414 @@
+# Compose file for VBPL AI — Compose Spec (no version field)
+#
+# Profiles:
+#   dev-cpu  : local dev, CPU               → docker compose --profile dev-cpu up -d
+#   dev-gpu  : local dev, GPU                → docker compose --profile dev-gpu up -d
+#   staging  : staging server                 → docker compose --profile staging up -d
+#   (no profile) : production — run directly  → docker compose up -d
+#
+# For dev: docker compose --profile dev-cpu up -d
+# For prod: docker compose up -d  (no --profile flag)
+#
+# Port convention: host ports use the 274xx range and are configured in .env.
+# Container ports stay on each service's standard internal port.
+
+services:
+  # ── Infrastructure (always-on, no profile) ───────────────────────────────
+
+  db:
+    image: postgres:18-alpine
+    container_name: vbpl_postgres
+    restart: always
+    env_file:
+      - .env
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    ports:
+      - "${POSTGRES_HOST_PORT:-27438}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -h 127.0.0.1 -p 5432 -U $${POSTGRES_USER} -d $${POSTGRES_DB}" ]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  qdrant:
+    image: qdrant/qdrant:latest
+    container_name: vbpl_qdrant
+    restart: always
+    ports:
+      - "${QDRANT_HTTP_HOST_PORT:-27453}:6333"
+      - "${QDRANT_GRPC_HOST_PORT:-27454}:6334"
+    volumes:
+      - qdrant_data:/qdrant/storage
+
+  neo4j:
+    image: neo4j:5-community
+    container_name: vbpl_neo4j
+    restart: always
+    ports:
+      - "${NEO4J_HTTP_HOST_PORT:-27474}:7474"
+      - "${NEO4J_BOLT_HOST_PORT:-27487}:7687"
+    environment:
+      - NEO4J_AUTH=neo4j/${NEO4J_PASSWORD}
+      - NEO4J_server_default__listen__address=0.0.0.0
+      - NEO4J_PLUGINS=["apoc"]
+      - NEO4J_dbms_security_auth__minimum__password__length=4
+    volumes:
+      - neo4j_data:/data
+      - neo4j_logs:/logs
+      - neo4j_import:/import
+      - neo4j_plugins:/plugins
+    healthcheck:
+      test: [ "CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:7474" ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+  redis:
+    image: redis:7-alpine
+    container_name: vbpl_redis
+    restart: always
+    ports:
+      - "${REDIS_HOST_PORT:-27479}:6379"
+    volumes:
+      - redis_data:/data
+    command: redis-server --appendonly yes
+    healthcheck:
+      test: [ "CMD", "redis-cli", "ping" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ── Langfuse: self-hosted observability ───────────────────────────
+  # Uses shared Postgres (db) and Redis (redis) — only adds ClickHouse + MinIO.
+
+  langfuse-clickhouse:
+    image: clickhouse/clickhouse-server:latest
+    container_name: vbpl_langfuse_clickhouse
+    restart: always
+    user: "101:101"
+    environment:
+      CLICKHOUSE_DB: default
+      CLICKHOUSE_USER: ${LANGFUSE_CLICKHOUSE_USER:-clickhouse}
+      CLICKHOUSE_PASSWORD: ${LANGFUSE_CLICKHOUSE_PASSWORD:-clickhouse_secret}
+    ports:
+      - "${LANGFUSE_CLICKHOUSE_HTTP_HOST_PORT:-27489}:8123"
+      - "${LANGFUSE_CLICKHOUSE_NATIVE_HOST_PORT:-27490}:9000"
+    volumes:
+      - langfuse_clickhouse_data:/var/lib/clickhouse
+      - langfuse_clickhouse_logs:/var/log/clickhouse-server
+    ulimits:
+      nofile:
+        soft: 262144
+        hard: 262144
+    healthcheck:
+      test: wget --no-verbose --tries=1 --spider http://localhost:8123/ping || exit 1
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 1s
+
+  # MinIO: S3-compatible storage for Langfuse events/media (required by Langfuse v3)
+  langfuse-minio:
+    image: minio/minio:latest
+    container_name: vbpl_langfuse_minio
+    restart: always
+    entrypoint: sh
+    # Create the 'langfuse' bucket before starting the service
+    command: -c 'mkdir -p /data/langfuse && minio server --address ":9000" --console-address ":9001" /data'
+    environment:
+      MINIO_ROOT_USER: ${LANGFUSE_MINIO_USER:-minio}
+      MINIO_ROOT_PASSWORD: ${LANGFUSE_MINIO_PASSWORD:-minio_secret}
+    ports:
+      - "${LANGFUSE_MINIO_HOST_PORT:-27492}:9000"
+      - "${LANGFUSE_MINIO_CONSOLE_HOST_PORT:-27493}:9001"
+    volumes:
+      - langfuse_minio_data:/data
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 1s
+      timeout: 5s
+      retries: 5
+      start_period: 1s
+
+  langfuse:
+    image: langfuse/langfuse:3
+    container_name: vbpl_langfuse
+    restart: always
+    ports:
+      - "${LANGFUSE_HOST_PORT:-27491}:3000"
+    environment:
+      # Force Next.js to listen on all interfaces (not container hostname)
+      HOSTNAME: "0.0.0.0"
+      PORT: "3000"
+      # Shared Postgres — langfuse database (created on shared Postgres instance)
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/langfuse
+      # ClickHouse (new)
+      CLICKHOUSE_URL: http://${LANGFUSE_CLICKHOUSE_USER:-clickhouse}:${LANGFUSE_CLICKHOUSE_PASSWORD:-clickhouse_secret}@langfuse-clickhouse:8123
+      CLICKHOUSE_MIGRATION_URL: clickhouse://${LANGFUSE_CLICKHOUSE_USER:-clickhouse}:${LANGFUSE_CLICKHOUSE_PASSWORD:-clickhouse_secret}@langfuse-clickhouse:9000
+      CLICKHOUSE_USER: ${LANGFUSE_CLICKHOUSE_USER:-clickhouse}
+      CLICKHOUSE_PASSWORD: ${LANGFUSE_CLICKHOUSE_PASSWORD:-clickhouse_secret}
+      CLICKHOUSE_CLUSTER_ENABLED: "false"
+      # Shared Redis (no auth — matches existing redis service)
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      # MinIO for event/media storage
+      LANGFUSE_S3_EVENT_UPLOAD_BUCKET: langfuse
+      LANGFUSE_S3_EVENT_UPLOAD_REGION: auto
+      LANGFUSE_S3_EVENT_UPLOAD_ACCESS_KEY_ID: ${LANGFUSE_MINIO_USER:-minio}
+      LANGFUSE_S3_EVENT_UPLOAD_SECRET_ACCESS_KEY: ${LANGFUSE_MINIO_PASSWORD:-minio_secret}
+      LANGFUSE_S3_EVENT_UPLOAD_ENDPOINT: http://langfuse-minio:9000
+      LANGFUSE_S3_EVENT_UPLOAD_FORCE_PATH_STYLE: "true"
+      LANGFUSE_S3_EVENT_UPLOAD_PREFIX: events/
+      LANGFUSE_S3_MEDIA_UPLOAD_BUCKET: langfuse
+      LANGFUSE_S3_MEDIA_UPLOAD_REGION: auto
+      LANGFUSE_S3_MEDIA_UPLOAD_ACCESS_KEY_ID: ${LANGFUSE_MINIO_USER:-minio}
+      LANGFUSE_S3_MEDIA_UPLOAD_SECRET_ACCESS_KEY: ${LANGFUSE_MINIO_PASSWORD:-minio_secret}
+      LANGFUSE_S3_MEDIA_UPLOAD_ENDPOINT: http://langfuse-minio:9000
+      LANGFUSE_S3_MEDIA_UPLOAD_FORCE_PATH_STYLE: "true"
+      LANGFUSE_S3_MEDIA_UPLOAD_PREFIX: media/
+      # Auth
+      NEXTAUTH_URL: http://localhost:${LANGFUSE_HOST_PORT:-27491}
+      NEXTAUTH_SECRET: ${LANGFUSE_NEXTAUTH_SECRET:-nextauth_secret_change_me}
+      SALT: ${LANGFUSE_SALT:-a1b2c3d4e5f6g7h8}
+      ENCRYPTION_KEY: ${LANGFUSE_ENCRYPTION_KEY:-0000000000000000000000000000000000000000000000000000000000000000}
+      # Auto-create org/project/keys on first startup
+      LANGFUSE_INIT_ORG_ID: "org-vbpl-ai"
+      LANGFUSE_INIT_ORG_NAME: "VBPL AI"
+      LANGFUSE_INIT_PROJECT_ID: "proj-luat-giao-duc"
+      LANGFUSE_INIT_PROJECT_NAME: "Luật Giáo dục Agent"
+      LANGFUSE_INIT_PROJECT_PUBLIC_KEY: "pk-lf-vbpl-dev-public"
+      LANGFUSE_INIT_PROJECT_SECRET_KEY: "sk-lf-vbpl-dev-secret-f06f8591aa40999fe23f1aee5499f490"
+      LANGFUSE_INIT_USER_EMAIL: "admin@legalrag.vn"
+      LANGFUSE_INIT_USER_PASSWORD: "admin123"
+      LANGFUSE_ENABLE_EXPERIMENTAL_FEATURES: "true"
+      TELEMETRY_ENABLED: "false"
+    depends_on:
+      db:
+        condition: service_healthy
+      langfuse-clickhouse:
+        condition: service_healthy
+      langfuse-minio:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    healthcheck:
+      test: wget --no-verbose --tries=1 --spider http://127.0.0.1:3000/api/public/health || exit 1
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  # ── Langfuse Worker (processes ingestion events → ClickHouse) ──────────
+  langfuse-worker:
+    image: langfuse/langfuse-worker:3
+    container_name: vbpl_langfuse_worker
+    restart: always
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/langfuse
+      CLICKHOUSE_URL: http://${LANGFUSE_CLICKHOUSE_USER:-clickhouse}:${LANGFUSE_CLICKHOUSE_PASSWORD:-clickhouse_secret}@langfuse-clickhouse:8123
+      CLICKHOUSE_USER: ${LANGFUSE_CLICKHOUSE_USER:-clickhouse}
+      CLICKHOUSE_PASSWORD: ${LANGFUSE_CLICKHOUSE_PASSWORD:-clickhouse_secret}
+      CLICKHOUSE_CLUSTER_ENABLED: "false"
+      LANGFUSE_S3_EVENT_UPLOAD_BUCKET: langfuse
+      LANGFUSE_S3_EVENT_UPLOAD_REGION: auto
+      LANGFUSE_S3_EVENT_UPLOAD_ACCESS_KEY_ID: ${LANGFUSE_MINIO_USER:-minio}
+      LANGFUSE_S3_EVENT_UPLOAD_SECRET_ACCESS_KEY: ${LANGFUSE_MINIO_PASSWORD:-minio_secret}
+      LANGFUSE_S3_EVENT_UPLOAD_ENDPOINT: http://langfuse-minio:9000
+      LANGFUSE_S3_EVENT_UPLOAD_FORCE_PATH_STYLE: "true"
+      LANGFUSE_S3_EVENT_UPLOAD_PREFIX: events/
+      LANGFUSE_S3_MEDIA_UPLOAD_BUCKET: langfuse
+      LANGFUSE_S3_MEDIA_UPLOAD_REGION: auto
+      LANGFUSE_S3_MEDIA_UPLOAD_ACCESS_KEY_ID: ${LANGFUSE_MINIO_USER:-minio}
+      LANGFUSE_S3_MEDIA_UPLOAD_SECRET_ACCESS_KEY: ${LANGFUSE_MINIO_PASSWORD:-minio_secret}
+      LANGFUSE_S3_MEDIA_UPLOAD_ENDPOINT: http://langfuse-minio:9000
+      LANGFUSE_S3_MEDIA_UPLOAD_FORCE_PATH_STYLE: "true"
+      LANGFUSE_S3_MEDIA_UPLOAD_PREFIX: media/
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      SALT: ${LANGFUSE_SALT:-a1b2c3d4e5f6g7h8}
+      ENCRYPTION_KEY: ${LANGFUSE_ENCRYPTION_KEY:-0000000000000000000000000000000000000000000000000000000000000000}
+      TELEMETRY_ENABLED: "false"
+      LANGFUSE_ENABLE_EXPERIMENTAL_FEATURES: "true"
+    depends_on:
+      db:
+        condition: service_healthy
+      langfuse-clickhouse:
+        condition: service_healthy
+      langfuse-minio:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+  # ── API: CPU (prod default, also dev-cpu with override) ─────────────────
+  api-cpu:
+    # No profile → starts automatically (prod default)
+    # Also gated by --profile dev-cpu (dev override adds this profile)
+    build:
+      context: .
+      args:
+        TORCH_DEVICE: cpu
+    container_name: vbpl_api_cpu
+    ports:
+      - "${API_HOST_PORT:-27480}:8080"
+    env_file:
+      - .env
+    environment:
+      IS_DOCKER: "True"
+      POSTGRES_HOST: db
+      POSTGRES_PORT: "5432"
+      QDRANT_HOST: http://qdrant:6333
+      NEO4J_URI: bolt://neo4j:7687
+      NEO4J_USERNAME: neo4j
+      REDIS_HOST: redis
+      GRAPHRAG_ENABLED: "true"
+      GRAPHRAG_DEFAULT: "true"
+      PRELOAD_MODELS: "true"
+      MODEL_PRELOAD_REQUIRED: "true"
+      EMBEDDING_MODEL: OPENAI
+      RERANKER_TYPE: COHERE
+      HF_HOME: /models/huggingface
+      HF_HUB_DISABLE_TELEMETRY: "1"
+      LANGFUSE_HOST: http://langfuse:3000
+      LANGFUSE_BASE_URL: http://langfuse:3000
+      RAGAS_EVAL_ONLINE: "false"
+    depends_on:
+      db:
+        condition: service_healthy
+      qdrant:
+        condition: service_started
+      neo4j:
+        condition: service_healthy
+      redis:
+        condition: service_started
+      langfuse:
+        condition: service_healthy
+    volumes:
+      - .:/app
+      - hf_cache:/models/huggingface
+    restart: unless-stopped
+
+  # ── API: GPU (dev-gpu profile) ───────────────────────────────────
+  api-gpu:
+    profiles: [ "dev-gpu" ]
+    build:
+      context: .
+      args:
+        TORCH_DEVICE: gpu
+    container_name: vbpl_api_gpu
+    ports:
+      - "${API_HOST_PORT:-27480}:8080"
+    env_file:
+      - .env
+    environment:
+      IS_DOCKER: "True"
+      POSTGRES_HOST: db
+      POSTGRES_PORT: "5432"
+      QDRANT_HOST: http://qdrant:6333
+      NEO4J_URI: bolt://neo4j:7687
+      NEO4J_USERNAME: neo4j
+      REDIS_HOST: redis
+      GRAPHRAG_ENABLED: "true"
+      GRAPHRAG_DEFAULT: "true"
+      PRELOAD_MODELS: "true"
+      MODEL_PRELOAD_REQUIRED: "false"
+      EMBEDDING_MODEL: OPENAI
+      RERANKER_TYPE: COHERE
+      HF_HOME: /models/huggingface
+      HF_HUB_DISABLE_TELEMETRY: "1"
+      LANGFUSE_HOST: http://langfuse:3000
+      LANGFUSE_BASE_URL: http://langfuse:3000
+      RAGAS_EVAL_ONLINE: "false"
+    depends_on:
+      db:
+        condition: service_healthy
+      qdrant:
+        condition: service_started
+      neo4j:
+        condition: service_healthy
+      redis:
+        condition: service_started
+      langfuse:
+        condition: service_healthy
+    volumes:
+      - .:/app
+      - hf_cache:/models/huggingface
+    restart: unless-stopped
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [ gpu ]
+
+  # ── API: Staging ──────────────────────────────────────────────────
+  api-staging:
+    profiles: [ "staging" ]
+    build:
+      context: .
+      args:
+        TORCH_DEVICE: cpu
+    container_name: vbpl_api_staging
+    ports:
+      - "${API_HOST_PORT:-27480}:8080"
+    env_file:
+      - .env
+    environment:
+      IS_DOCKER: "True"
+      APP_ENV: staging
+      POSTGRES_HOST: db
+      POSTGRES_PORT: "5432"
+      QDRANT_HOST: http://qdrant:6333
+      NEO4J_URI: bolt://neo4j:7687
+      NEO4J_USERNAME: neo4j
+      REDIS_HOST: redis
+      GRAPHRAG_ENABLED: "true"
+      GRAPHRAG_DEFAULT: "true"
+      PRELOAD_MODELS: "true"
+      MODEL_PRELOAD_REQUIRED: "true"
+      EMBEDDING_MODEL: OPENAI
+      RERANKER_TYPE: COHERE
+      HF_HOME: /models/huggingface
+      HF_HUB_DISABLE_TELEMETRY: "1"
+      LANGFUSE_HOST: http://langfuse:3000
+      LANGFUSE_BASE_URL: http://langfuse:3000
+      RAGAS_EVAL_ONLINE: "false"
+    depends_on:
+      db:
+        condition: service_healthy
+      qdrant:
+        condition: service_started
+      neo4j:
+        condition: service_healthy
+      redis:
+        condition: service_started
+      langfuse:
+        condition: service_healthy
+    volumes:
+      - hf_cache:/models/huggingface
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 2G
+
+volumes:
+  postgres_data:
+  qdrant_data:
+  neo4j_data:
+  neo4j_logs:
+  neo4j_import:
+  neo4j_plugins:
+  redis_data:
+  hf_cache:
+  langfuse_clickhouse_data:
+  langfuse_clickhouse_logs:
+  langfuse_minio_data:

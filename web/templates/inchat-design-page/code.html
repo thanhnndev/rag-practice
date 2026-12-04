@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+
+<html lang="vi"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>EduLaw AI - Active Chat</title>
+<!-- Fonts & Icons -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Theme Configuration -->
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "on-primary-fixed": "#00174d",
+              "on-secondary": "#ffffff",
+              "on-primary": "#ffffff",
+              "surface-container": "#e7eefe",
+              "tertiary-fixed": "#ffdbcf",
+              "surface-variant": "#dce2f3",
+              "on-secondary-container": "#00714e",
+              "on-tertiary-fixed-variant": "#802a00",
+              "surface-container-low": "#f0f3ff",
+              "primary-fixed-dim": "#b5c4ff",
+              "tertiary": "#852b00",
+              "on-tertiary-container": "#ffd4c5",
+              "error": "#ba1a1a",
+              "surface-tint": "#1353d8",
+              "on-surface": "#151c27",
+              "primary-fixed": "#dbe1ff",
+              "secondary": "#006c4a",
+              "surface-container-highest": "#dce2f3",
+              "on-secondary-fixed-variant": "#005137",
+              "secondary-container": "#82f5c1",
+              "on-background": "#151c27",
+              "on-primary-fixed-variant": "#003dab",
+              "on-tertiary": "#ffffff",
+              "surface-bright": "#f9f9ff",
+              "error-container": "#ffdad6",
+              "secondary-fixed-dim": "#68dba9",
+              "background": "#f9f9ff",
+              "surface-container-high": "#e2e8f8",
+              "on-error": "#ffffff",
+              "outline-variant": "#c3c5d7",
+              "inverse-surface": "#2a313d",
+              "surface": "#f9f9ff",
+              "primary-container": "#1a56db",
+              "secondary-fixed": "#85f8c4",
+              "primary": "#003fb1",
+              "inverse-on-surface": "#ebf1ff",
+              "on-surface-variant": "#434654",
+              "on-tertiary-fixed": "#380d00",
+              "tertiary-fixed-dim": "#ffb59a",
+              "tertiary-container": "#ad3b00",
+              "inverse-primary": "#b5c4ff",
+              "surface-dim": "#d3daea",
+              "surface-container-lowest": "#ffffff",
+              "outline": "#737686",
+              "on-primary-container": "#d4dcff",
+              "on-error-container": "#93000a",
+              "on-secondary-fixed": "#002114"
+            },
+            borderRadius: {
+              "DEFAULT": "0.5rem",
+              "sm": "0.25rem",
+              "md": "0.75rem",
+              "lg": "1rem",
+              "xl": "1.5rem",
+              "full": "9999px"
+            },
+            spacing: {
+              "container-max": "1280px",
+              "gutter": "24px",
+              "margin-mobile": "16px",
+              "margin-desktop": "40px",
+              "stack-sm": "8px",
+              "stack-md": "16px",
+              "stack-lg": "32px",
+              "section-gap": "64px"
+            },
+            fontFamily: {
+              "sans": ["Inter", "sans-serif"]
+            }
+          }
+        }
+      }
+    </script>
+<style type="text/tailwindcss">
+        @layer utilities {
+            .font-headline-xl { font-family: 'Inter', sans-serif; font-size: 32px; line-height: 40px; font-weight: 600; }
+            .font-headline-lg { font-family: 'Inter', sans-serif; font-size: 24px; line-height: 32px; font-weight: 600; }
+            .font-body-lg { font-family: 'Inter', sans-serif; font-size: 18px; line-height: 28px; font-weight: 400; }
+            .font-body-md { font-family: 'Inter', sans-serif; font-size: 16px; line-height: 24px; font-weight: 400; }
+            .font-legal-sm { font-family: 'Inter', sans-serif; font-size: 14px; line-height: 22px; font-weight: 400; }
+            .font-label-caps { font-family: 'Inter', sans-serif; font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; }
+            
+            /* Custom Scrollbar for a cleaner look */
+            ::-webkit-scrollbar { width: 6px; height: 6px; }
+            ::-webkit-scrollbar-track { background: transparent; }
+            ::-webkit-scrollbar-thumb { background: theme('colors.outline-variant'); border-radius: 10px; }
+            ::-webkit-scrollbar-thumb:hover { background: theme('colors.outline'); }
+
+            /* Details marker hiding */
+            details > summary { list-style: none; }
+            details > summary::-webkit-details-marker { display: none; }
+        }
+    </style>
+</head>
+<body class="bg-background text-on-surface font-sans antialiased h-screen w-full flex overflow-hidden">
+<!-- Left Sidebar (History & Navigation) -->
+<aside class="w-[280px] bg-surface-container-low border-r border-outline-variant flex flex-col h-full shrink-0 relative z-20">
+<!-- Brand / Header -->
+<div class="h-16 px-gutter flex items-center gap-3 border-b border-outline-variant/50">
+<div class="w-8 h-8 bg-primary rounded-lg flex items-center justify-center text-on-primary shadow-sm">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">account_balance</span>
+</div>
+<span class="font-headline-lg text-on-surface text-xl">EduLaw AI</span>
+</div>
+<!-- New Chat Action -->
+<div class="p-gutter pb-stack-md">
+<button class="w-full flex items-center justify-center gap-2 bg-primary text-on-primary rounded-lg py-2.5 px-4 hover:bg-on-primary-fixed-variant transition-colors shadow-sm">
+<span class="material-symbols-outlined text-[20px]">add</span>
+<span class="font-body-md font-medium">Đoạn chat mới</span>
+</button>
+</div>
+<!-- Chat History -->
+<div class="flex-1 overflow-y-auto px-4 flex flex-col gap-1 pb-gutter">
+<div class="px-2 py-2 text-label-caps text-on-surface-variant mt-2">Hôm nay</div>
+<!-- Active Chat Item -->
+<div class="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-surface-container-high cursor-pointer border border-outline-variant/30 relative">
+<div class="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-primary rounded-r-full"></div>
+<span class="material-symbols-outlined text-primary text-[20px]">chat_bubble</span>
+<span class="font-legal-sm text-on-surface font-medium truncate flex-1">Quy định nghỉ phép 2026</span>
+</div>
+<!-- Historical Items -->
+<div class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-surface-container cursor-pointer text-on-surface-variant transition-colors group">
+<span class="material-symbols-outlined text-[20px] group-hover:text-on-surface">history</span>
+<span class="font-legal-sm truncate flex-1 group-hover:text-on-surface">Lương giảng viên ĐH</span>
+</div>
+<div class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-surface-container cursor-pointer text-on-surface-variant transition-colors group">
+<span class="material-symbols-outlined text-[20px] group-hover:text-on-surface">history</span>
+<span class="font-legal-sm truncate flex-1 group-hover:text-on-surface">Thủ tục mở ngành thạc sĩ</span>
+</div>
+</div>
+<!-- User / Settings Bottom -->
+<div class="p-4 border-t border-outline-variant/50 flex flex-col gap-1">
+<div class="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-surface-container cursor-pointer text-on-surface-variant transition-colors">
+<span class="material-symbols-outlined text-[20px]">settings</span>
+<span class="font-legal-sm font-medium">Cài đặt hệ thống</span>
+</div>
+<div class="flex items-center gap-3 px-3 py-2 mt-2">
+<div class="w-8 h-8 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center font-bold text-sm">
+                    AD
+                </div>
+<div class="flex flex-col">
+<span class="font-legal-sm font-medium text-on-surface">Admin_ĐH_QuốcGia</span>
+<span class="text-[11px] text-on-surface-variant">Gói Doanh nghiệp</span>
+</div>
+</div>
+</div>
+</aside>
+<!-- Main Chat Area -->
+<main class="flex-1 flex flex-col bg-surface relative h-full">
+<!-- Top Context Header -->
+<header class="h-16 px-gutter flex items-center justify-between border-b border-outline-variant/30 bg-surface/80 backdrop-blur-xl sticky top-0 z-10">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-on-surface-variant">gavel</span>
+<span class="font-body-md font-medium text-on-surface">Trợ lý Pháp chế Giáo dục Đại học</span>
+</div>
+<button class="flex items-center gap-2 px-3 py-1.5 rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors">
+<span class="material-symbols-outlined text-[18px]">share</span>
+<span class="font-legal-sm font-medium">Chia sẻ</span>
+</button>
+</header>
+<!-- Chat Stream Scrollable Area -->
+<div class="flex-1 overflow-y-auto px-gutter py-section-gap flex flex-col gap-section-gap w-full">
+<div class="max-w-[840px] mx-auto w-full flex flex-col gap-stack-lg">
+<!-- User Message -->
+<div class="flex items-start gap-4 justify-end w-full">
+<div class="bg-primary-container text-on-primary-container rounded-xl rounded-tr-sm px-5 py-3.5 max-w-[75%] shadow-[0_4px_12px_rgba(26,86,219,0.08)]">
+<p class="font-body-md leading-relaxed">EduLaw, hãy tóm tắt quy định mới nhất về thời giờ làm việc của giảng viên đại học theo dự thảo áp dụng cho năm 2026. Có thay đổi gì về định mức giờ chuẩn và việc quy đổi giờ NCKH không?</p>
+</div>
+<div class="w-10 h-10 rounded-full bg-surface-container-high border border-outline-variant flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-on-surface-variant" style="font-variation-settings: 'FILL' 1;">person</span>
+</div>
+</div>
+<!-- AI Message (Active Streaming State) -->
+<div class="flex items-start gap-4 w-full">
+<!-- AI Avatar with glowing effect -->
+<div class="w-10 h-10 rounded-full bg-primary text-on-primary flex items-center justify-center shrink-0 shadow-[0_0_15px_rgba(0,63,177,0.4)] relative">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">smart_toy</span>
+<div class="absolute -bottom-1 -right-1 w-3.5 h-3.5 bg-secondary border-2 border-surface rounded-full"></div>
+</div>
+<div class="flex flex-col gap-4 w-full max-w-[85%]">
+<!-- Thinking Steps (Collapsible) -->
+<details class="group bg-surface-container-lowest border border-outline-variant/60 rounded-lg overflow-hidden shadow-sm w-fit" open="">
+<summary class="flex items-center gap-3 px-4 py-2.5 cursor-pointer bg-surface-container-low hover:bg-surface-container transition-colors">
+<span class="material-symbols-outlined text-primary text-[20px]">psychology</span>
+<span class="font-legal-sm font-medium text-on-surface">Đang phân tích khung pháp lý 2026...</span>
+<span class="material-symbols-outlined text-on-surface-variant transition-transform group-open:rotate-180 ml-4">expand_more</span>
+</summary>
+<div class="p-4 border-t border-outline-variant/40 font-legal-sm flex flex-col gap-2.5 bg-surface-container-lowest text-on-surface-variant">
+<div class="flex items-start gap-2">
+<span class="material-symbols-outlined text-[16px] text-secondary mt-0.5">check_circle</span>
+<span>Đã truy xuất <strong class="font-medium text-on-surface">Luật Giáo dục đại học 2018 (sửa đổi 2024)</strong></span>
+</div>
+<div class="flex items-start gap-2">
+<span class="material-symbols-outlined text-[16px] text-secondary mt-0.5">check_circle</span>
+<span>Đã phân tích <strong class="font-medium text-on-surface">Dự thảo Nghị định thay thế NĐ 111/2022/NĐ-CP</strong> về hợp đồng đối với viên chức</span>
+</div>
+<div class="flex items-start gap-2">
+<span class="material-symbols-outlined text-[16px] text-primary mt-0.5">manage_search</span>
+<span class="text-on-surface font-medium">Đang đối chiếu quy định định mức giờ chuẩn giảng dạy và tỷ lệ quy đổi NCKH mới nhất...</span>
+</div>
+</div>
+</details>
+<!-- Streaming Content Container -->
+<div class="font-body-md text-on-surface flex flex-col gap-4 leading-relaxed bg-surface-container-lowest border border-outline-variant/20 p-5 rounded-xl shadow-[0_8px_30px_rgba(0,0,0,0.03)] backdrop-blur-md">
+<p>Chào bạn, dựa trên các dự thảo văn bản quy phạm pháp luật dự kiến có hiệu lực từ năm 2026, quy định về thời giờ làm việc của giảng viên đại học có một số điều chỉnh mang tính chiến lược nhằm thúc đẩy năng lực nghiên cứu khoa học (NCKH) của cơ sở giáo dục đại học.</p>
+<p>Cụ thể, đối với <strong>định mức giờ chuẩn giảng dạy và NCKH</strong>, có những thay đổi đáng chú ý sau:</p>
+<ul class="list-disc pl-6 space-y-2 text-on-surface-variant">
+<li><strong class="text-on-surface">Tổng quỹ thời gian làm việc:</strong> Vẫn giữ nguyên tiêu chuẩn là <strong>1.760 giờ/năm học</strong> (tương đương 44 tuần làm việc).</li>
+<li><strong class="text-on-surface">Khung định mức giờ chuẩn giảng dạy:</strong> Được đề xuất điều chỉnh linh hoạt hơn, dao động từ <strong>200 đến 280 giờ chuẩn/năm</strong> tùy thuộc vào hạng chức danh nghề nghiệp (Giảng viên, Giảng viên chính, Giảng viên cao cấp) và định hướng của trường (đại học nghiên cứu hay ứng dụng).</li>
+<li><strong class="text-on-surface">Điểm mới về quy đổi NCKH:</strong> Tỷ lệ quy đổi thời gian thực hiện các đề tài nghiên cứu khoa học, đặc biệt là các công bố quốc tế (ISI/Scopus), ra giờ chuẩn giảng dạy được tính hệ số ưu đãi cao hơn 1.5 lần so với thông tư hiện h<span class="inline-block w-2 h-4 bg-primary align-middle ml-1 rounded-sm shadow-[0_0_8px_rgba(0,63,177,0.8)]"></span></li>
+</ul>
+</div>
+<!-- Source Citations (Appearing sequentially) -->
+<div class="flex flex-col gap-2 mt-1">
+<span class="text-label-caps text-on-surface-variant">Căn cứ pháp lý:</span>
+<div class="flex flex-wrap gap-2">
+<a class="flex items-center gap-1.5 bg-secondary-container/20 text-on-secondary-container border border-secondary-container/50 rounded-full px-3 py-1.5 text-[13px] font-medium cursor-pointer hover:bg-secondary-container/40 transition-colors" href="#">
+<span class="material-symbols-outlined text-[16px]">menu_book</span>
+                                    Dự thảo Thông tư hướng dẫn ĐMGC 2025
+                                </a>
+<a class="flex items-center gap-1.5 bg-surface-container text-on-surface-variant border border-outline-variant/60 rounded-full px-3 py-1.5 text-[13px] font-medium cursor-pointer hover:bg-surface-container-high hover:text-on-surface transition-colors" href="#">
+<span class="material-symbols-outlined text-[16px]">gavel</span>
+                                    Luật Giáo dục đại học số 34/2018/QH14
+                                </a>
+</div>
+</div>
+<!-- Floating Action Row (Hidden while strictly streaming, but showing for demo of UI) -->
+<div class="flex gap-2 mt-2">
+<button class="p-1.5 text-on-surface-variant hover:text-primary hover:bg-surface-container rounded-md transition-all" title="Sao chép">
+<span class="material-symbols-outlined text-[20px]">content_copy</span>
+</button>
+<div class="w-[1px] h-6 bg-outline-variant/50 self-center mx-1"></div>
+<button class="p-1.5 text-on-surface-variant hover:text-secondary hover:bg-surface-container rounded-md transition-all" title="Phản hồi tốt">
+<span class="material-symbols-outlined text-[20px]">thumb_up</span>
+</button>
+<button class="p-1.5 text-on-surface-variant hover:text-error hover:bg-surface-container rounded-md transition-all" title="Phản hồi chưa tốt">
+<span class="material-symbols-outlined text-[20px]">thumb_down</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Spacer for bottom input -->
+<div class="h-8"></div>
+</div>
+</div>
+<!-- Sticky Bottom Input Area -->
+<div class="p-gutter pt-0 w-full bg-gradient-to-t from-surface via-surface to-transparent">
+<div class="max-w-[840px] mx-auto w-full relative">
+<!-- Suggestion Chips -->
+<div class="flex gap-2 mb-3 overflow-x-auto hide-scrollbar">
+<button class="whitespace-nowrap px-3 py-1.5 rounded-full border border-outline-variant/60 bg-surface-container-lowest text-legal-sm text-on-surface-variant hover:border-primary hover:text-primary transition-colors">Quy định về nghỉ phép hè</button>
+<button class="whitespace-nowrap px-3 py-1.5 rounded-full border border-outline-variant/60 bg-surface-container-lowest text-legal-sm text-on-surface-variant hover:border-primary hover:text-primary transition-colors">Thủ tục giảm trừ giờ chuẩn</button>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant/80 rounded-xl shadow-[0_8px_30px_rgba(0,0,0,0.06)] focus-within:border-primary focus-within:shadow-[0_8px_30px_rgba(26,86,219,0.12)] transition-all flex flex-col relative z-20">
+<textarea class="w-full bg-transparent border-none focus:ring-0 resize-none h-[72px] p-4 pb-2 font-body-md text-on-surface placeholder:text-on-surface-variant/50 block" placeholder="Hỏi EduLaw AI về luật giáo dục, thủ tục hành chính..."></textarea>
+<div class="flex justify-between items-center px-3 py-2 border-t border-transparent">
+<div class="flex gap-1">
+<button class="p-2 text-on-surface-variant hover:text-primary hover:bg-surface-container-low rounded-lg transition-colors flex items-center justify-center" title="Đính kèm tài liệu">
+<span class="material-symbols-outlined text-[22px]">attach_file</span>
+</button>
+<button class="p-2 text-on-surface-variant hover:text-primary hover:bg-surface-container-low rounded-lg transition-colors flex items-center justify-center" title="Nhập bằng giọng nói">
+<span class="material-symbols-outlined text-[22px]">mic</span>
+</button>
+</div>
+<button class="bg-primary/10 text-primary rounded-lg px-4 py-2 flex items-center gap-2 hover:bg-primary hover:text-on-primary transition-colors font-medium text-sm">
+                            Gửi yêu cầu <span class="material-symbols-outlined text-[18px]">send</span>
+</button>
+</div>
+</div>
+<div class="text-center mt-3 text-[11px] text-on-surface-variant/60">
+                    EduLaw AI phiên bản 2026. Thông tin mang tính chất tham khảo, vui lòng đối chiếu văn bản gốc.
+                </div>
+</div>
+</div>
+</main>
+</body></html>

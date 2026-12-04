@@ -1,0 +1,126 @@
+[
+  {
+    "id": "val_legal_01",
+    "query": "Điều kiện xét thăng hạng chức danh nghề nghiệp giáo viên trung học cơ sở hạng III là gì?",
+    "intent_type": "lookup",
+    "gold_passages": [
+      {
+        "chunk_id": "000fc8b4-8696-522e-01d8-ae1373947e94",
+        "relevance": 3
+      }
+    ],
+    "evaluation": {
+      "must_have_in_top_k": true,
+      "target_rank": 1
+    },
+    "metadata": { "category": "thang_hang", "difficulty": "medium" }
+  },
+  {
+    "id": "val_legal_02",
+    "query": "Quy định về trách nhiệm sau khi hoàn thành các lớp đào tạo bồi dưỡng tại Đà Nẵng?",
+    "intent_type": "lookup",
+    "gold_passages": [
+      {
+        "chunk_id": "0000c24b-42a9-7850-1a2e-ba5826d1326f",
+        "relevance": 3
+      }
+    ],
+    "evaluation": {
+      "must_have_in_top_k": true,
+      "target_rank": 1
+    },
+    "metadata": { "category": "dao_tao", "difficulty": "medium" }
+  },
+  {
+    "id": "val_legal_03",
+    "query": "Vùng tạo nguồn đào tạo nhân lực cho các dân tộc tại Đắk Lắk được quy định theo văn bản nào?",
+    "intent_type": "lookup",
+    "gold_passages": [
+      {
+        "chunk_id": "00135717-a85b-bcd7-99fe-12c9d1c87bf8",
+        "relevance": 3
+      }
+    ],
+    "evaluation": {
+      "must_have_in_top_k": true,
+      "target_rank": 1
+    },
+    "metadata": { "category": "dan_toc", "difficulty": "medium" }
+  },
+  {
+    "id": "val_ambiguous_01",
+    "query": "Quy định về đào tạo bồi dưỡng.",
+    "intent_type": "lookup",
+    "gold_passages": [],
+    "evaluation": {
+      "expect_empty": true
+    },
+    "metadata": { "category": "ambiguous" }
+  },
+  {
+    "id": "val_ambiguous_02",
+    "query": "Các loại phụ cấp cho giáo viên.",
+    "intent_type": "lookup",
+    "gold_passages": [],
+    "evaluation": {
+      "expect_empty": true
+    },
+    "metadata": { "category": "ambiguous" }
+  },
+  {
+    "id": "val_oos_01",
+    "query": "Cách làm món phở bò truyền thống.",
+    "intent_type": "oos",
+    "gold_passages": [],
+    "evaluation": {
+      "expect_empty": true
+    },
+    "metadata": { "category": "oos" }
+  },
+  {
+    "id": "val_oos_02",
+    "query": "Thời tiết Hà Nội hôm nay thế nào?",
+    "intent_type": "oos",
+    "gold_passages": [],
+    "evaluation": {
+      "expect_empty": true
+    },
+    "metadata": { "category": "oos" }
+  },
+  {
+    "id": "val_howto_01",
+    "query": "Bạn có thể giúp tôi tra cứu luật không?",
+    "intent_type": "clarify",
+    "gold_passages": [],
+    "evaluation": {
+      "expect_empty": true
+    },
+    "metadata": { "category": "howto" }
+  },
+  {
+    "id": "val_legal_01_para",
+    "query": "Giáo viên THCS hạng III muốn thăng hạng cần những tiêu chuẩn gì?",
+    "intent_type": "lookup",
+    "gold_passages": [
+      {
+        "chunk_id": "000fc8b4-8696-522e-01d8-ae1373947e94",
+        "relevance": 3
+      }
+    ],
+    "evaluation": {
+      "must_have_in_top_k": true,
+      "target_rank": 1
+    },
+    "metadata": { "category": "thang_hang", "paraphrase": true }
+  },
+  {
+    "id": "val_ambiguous_03",
+    "query": "Văn bản về thăng hạng chức danh nghề nghiệp.",
+    "intent_type": "lookup",
+    "gold_passages": [],
+    "evaluation": {
+      "expect_empty": true
+    },
+    "metadata": { "category": "ambiguous" }
+  }
+]

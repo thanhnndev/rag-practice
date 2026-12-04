@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+
+<html class="light" lang="vi"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Đăng nhập - EduLaw AI</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "tertiary-fixed": "#ffdbcf",
+                        "error": "#ba1a1a",
+                        "tertiary-container": "#ad3b00",
+                        "surface-container-high": "#e2e8f8",
+                        "background": "#f9f9ff",
+                        "outline": "#737686",
+                        "surface-container-lowest": "#ffffff",
+                        "secondary": "#006c4a",
+                        "secondary-container": "#82f5c1",
+                        "surface-container": "#e7eefe",
+                        "on-surface-variant": "#434654",
+                        "on-secondary": "#ffffff",
+                        "on-error": "#ffffff",
+                        "surface-bright": "#f9f9ff",
+                        "on-secondary-fixed-variant": "#005137",
+                        "tertiary": "#852b00",
+                        "primary": "#003fb1",
+                        "surface-dim": "#d3daea",
+                        "inverse-surface": "#2a313d",
+                        "on-tertiary": "#ffffff",
+                        "primary-fixed-dim": "#b5c4ff",
+                        "on-primary-container": "#d4dcff",
+                        "inverse-primary": "#b5c4ff",
+                        "on-primary": "#ffffff",
+                        "secondary-fixed": "#85f8c4",
+                        "surface-container-highest": "#dce2f3",
+                        "surface-variant": "#dce2f3",
+                        "on-tertiary-container": "#ffd4c5",
+                        "surface-tint": "#1353d8",
+                        "surface": "#f9f9ff",
+                        "error-container": "#ffdad6",
+                        "outline-variant": "#c3c5d7",
+                        "on-tertiary-fixed": "#380d00",
+                        "on-primary-fixed-variant": "#003dab",
+                        "tertiary-fixed-dim": "#ffb59a",
+                        "inverse-on-surface": "#ebf1ff",
+                        "on-background": "#151c27",
+                        "on-error-container": "#93000a",
+                        "surface-container-low": "#f0f3ff",
+                        "on-primary-fixed": "#00174d",
+                        "primary-container": "#1a56db",
+                        "on-tertiary-fixed-variant": "#802a00",
+                        "on-surface": "#151c27",
+                        "on-secondary-fixed": "#002114",
+                        "secondary-fixed-dim": "#68dba9",
+                        "on-secondary-container": "#00714e",
+                        "primary-fixed": "#dbe1ff"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "margin-desktop": "40px",
+                        "container-max": "1280px",
+                        "gutter": "24px",
+                        "margin-mobile": "16px",
+                        "stack-sm": "8px",
+                        "stack-lg": "32px",
+                        "section-gap": "64px",
+                        "stack-md": "16px"
+                    },
+                    "fontFamily": {
+                        "headline-xl": ["Inter"],
+                        "legal-sm": ["Inter"],
+                        "display-lg": ["Inter"],
+                        "headline-xl-mobile": ["Inter"],
+                        "body-lg": ["Inter"],
+                        "headline-lg": ["Inter"],
+                        "label-caps": ["Inter"],
+                        "body-md": ["Inter"]
+                    },
+                    "fontSize": {
+                        "headline-xl": ["32px", { "lineHeight": "40px", "fontWeight": "600" }],
+                        "legal-sm": ["14px", { "lineHeight": "22px", "fontWeight": "400" }],
+                        "display-lg": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "headline-xl-mobile": ["28px", { "lineHeight": "36px", "fontWeight": "600" }],
+                        "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }],
+                        "headline-lg": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+                        "label-caps": ["12px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600" }],
+                        "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .glass-card {
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 10px 30px rgba(0, 63, 177, 0.05);
+        }
+        .ai-glow {
+            box-shadow: 0 0 20px rgba(26, 86, 219, 0.4);
+        }
+    </style>
+</head>
+<body class="bg-surface font-body-md text-on-surface h-screen w-full overflow-hidden flex">
+<!-- Suppressed TopAppBar and SideNavBar as per "Automatic Suppression" rule for Linear/Transactional intent (Login screen) -->
+<main class="flex-1 flex flex-col md:flex-row h-full w-full">
+<!-- Left Column: Brand Identity Area -->
+<div class="hidden md:flex md:w-5/12 lg:w-1/2 bg-surface-container-low relative items-center justify-center p-12 overflow-hidden">
+<!-- Decorative Background Elements -->
+<div class="absolute top-0 left-0 w-full h-full opacity-20 pointer-events-none" style="background: radial-gradient(circle at 20% 30%, var(--tw-colors-primary-fixed-dim) 0%, transparent 50%);"></div>
+<div class="absolute bottom-0 right-0 w-full h-full opacity-20 pointer-events-none" style="background: radial-gradient(circle at 80% 80%, var(--tw-colors-secondary-fixed-dim) 0%, transparent 50%);"></div>
+<div class="glass-card rounded-[2rem] p-10 max-w-md w-full relative z-10 flex flex-col items-center text-center">
+<div class="mb-8 w-32 h-32 rounded-full bg-surface-container-lowest shadow-sm flex items-center justify-center p-4">
+<img alt="EduLaw AI Logo" class="w-full h-full object-contain" src="https://lh3.googleusercontent.com/aida/ADBb0uhn0ITxJfLJX_26Ez8O8UD9fFsSjjIlfP9326xlS-KccxFKlMTMpgjo0c5wLVIK20YZGNOBuxs6P_Fu3opz2yIPS4hMzp80RuRd97MLxOgv5dTAWJT3FBBi4Cmsdfs0LijB7cxr1kWlCGFITSclG_yhZFLrw05QwszUYMH2JotvrheURfWEqeUfsyRwSjvJmV242x3di0d3J2pSv7N3yg8BHmRt-m8gpyjDBwwU-t6erxybJycDXtfZY_8"/>
+</div>
+<h1 class="font-headline-xl text-headline-xl text-primary mb-4 tracking-tight">EduLaw AI</h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant mb-8">
+                    Trợ lý Trí tuệ Nhân tạo chuyên biệt về Luật Giáo dục Việt Nam.
+                </p>
+<div class="bg-primary/5 rounded-xl p-6 border border-primary/10">
+<p class="font-body-md text-body-md text-on-surface-variant italic">
+                        "Xây dựng một tương lai giáo dục bền vững thông qua trí tuệ pháp lý."
+                    </p>
+</div>
+</div>
+</div>
+<!-- Right Column: Login Form -->
+<div class="w-full md:w-7/12 lg:w-1/2 flex items-center justify-center p-6 md:p-12 lg:p-24 bg-surface-container-lowest shadow-[-20px_0_40px_rgba(0,0,0,0.02)] z-10">
+<div class="w-full max-w-md">
+<div class="mb-10">
+<h2 class="font-display-lg text-display-lg text-on-surface mb-2">Đăng nhập</h2>
+<p class="font-body-md text-body-md text-on-surface-variant">Chào mừng bạn quay trở lại nền tảng.</p>
+</div>
+<form action="#" class="space-y-6" method="POST">
+<!-- Email Input -->
+<div>
+<label class="block font-label-caps text-label-caps text-on-surface-variant mb-2 uppercase" for="email">Email</label>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-outline">mail</span>
+<input class="w-full bg-surface-container-lowest border border-outline-variant rounded-xl py-3 pl-12 pr-4 font-body-md text-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-all shadow-sm placeholder:text-outline-variant" id="email" name="email" placeholder="name@school.edu.vn" required="" type="email"/>
+</div>
+</div>
+<!-- Password Input -->
+<div>
+<div class="flex justify-between items-center mb-2">
+<label class="block font-label-caps text-label-caps text-on-surface-variant uppercase" for="password">Mật khẩu</label>
+<a class="font-legal-sm text-legal-sm text-primary hover:text-primary-container transition-colors" href="#">Quên mật khẩu?</a>
+</div>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-outline">lock</span>
+<input class="w-full bg-surface-container-lowest border border-outline-variant rounded-xl py-3 pl-12 pr-4 font-body-md text-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-all shadow-sm" id="password" name="password" placeholder="••••••••" required="" type="password"/>
+<button class="absolute right-4 top-1/2 -translate-y-1/2 text-outline hover:text-on-surface transition-colors" type="button">
+<span class="material-symbols-outlined">visibility_off</span>
+</button>
+</div>
+</div>
+<!-- Remember Me -->
+<div class="flex items-center">
+<input class="h-4 w-4 rounded border-outline-variant text-primary focus:ring-primary bg-surface-container-lowest" id="remember-me" name="remember-me" type="checkbox"/>
+<label class="ml-2 block font-legal-sm text-legal-sm text-on-surface-variant" for="remember-me">
+                            Ghi nhớ đăng nhập
+                        </label>
+</div>
+<!-- Submit Button -->
+<div>
+<button class="w-full flex justify-center py-3 px-4 border border-transparent rounded-[1rem] shadow-sm font-headline-lg text-headline-lg text-on-primary bg-primary-container hover:bg-primary focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary transition-all duration-300 hover:shadow-[0_0_20px_rgba(26,86,219,0.4)]" type="submit">
+                            Đăng nhập
+                        </button>
+</div>
+</form>
+<div class="mt-8">
+<div class="relative">
+<div class="absolute inset-0 flex items-center">
+<div class="w-full border-t border-outline-variant/50"></div>
+</div>
+<div class="relative flex justify-center text-sm">
+<span class="px-2 bg-surface-container-lowest font-legal-sm text-legal-sm text-on-surface-variant">Hoặc tiếp tục với</span>
+</div>
+</div>
+<div class="mt-6 grid grid-cols-2 gap-4">
+<a class="w-full inline-flex justify-center items-center py-2 px-4 border border-outline-variant rounded-xl shadow-sm bg-surface-container-lowest font-body-md text-body-md text-on-surface hover:bg-surface-container-low transition-colors" href="#">
+<span class="material-symbols-outlined mr-2" style="font-variation-settings: 'FILL' 1;">dataset</span>
+                            Microsoft
+                        </a>
+<a class="w-full inline-flex justify-center items-center py-2 px-4 border border-outline-variant rounded-xl shadow-sm bg-surface-container-lowest font-body-md text-body-md text-on-surface hover:bg-surface-container-low transition-colors" href="#">
+<span class="material-symbols-outlined mr-2" style="font-variation-settings: 'FILL' 1;">account_circle</span>
+                            Google
+                        </a>
+</div>
+</div>
+<p class="mt-10 text-center font-legal-sm text-legal-sm text-on-surface-variant">
+                    Chưa có tài khoản? <a class="font-bold text-primary hover:text-primary-container transition-colors" href="#">Đăng ký ngay</a>
+</p>
+</div>
+</div>
+</main>
+</body></html>

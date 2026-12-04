@@ -1,0 +1,1616 @@
+[
+  {
+    "id": "legal_01",
+    "query": "Căn cứ nào được sử dụng để quy định mức chi tập huấn, bồi dưỡng giáo viên và cán bộ quản lý cơ sở giáo dục tại Cà Mau?",
+    "intent_type": "lookup",
+    "gold_passages": [
+      {
+        "chunk_id": "1d097f10-fb29-0a70-aca0-149dbc73dcde",
+        "relevance": 3
+      },
+      {
+        "chunk_id": "e20015fc-03fe-d6ca-334e-12d126de9f23",
+        "relevance": 3
+      }
+    ],
+    "hard_negatives": [
+      "a8e4c1b9-053e-bff7-ec76-fe6a2feeabf6",
+      "2e7cb7bd-ec3b-2aed-2bd4-7f378aa5f6f0",
+      "f0a8916c-622e-75e9-e08b-e2cf89409c16",
+      "bc432107-2d23-3c8f-8805-0d4ae879fe94"
+    ],
+    "evaluation": {
+      "must_have_in_top_k": true,
+      "target_rank": 1
+    },
+    "metadata": {
+      "difficulty": "medium",
+      "paraphrase": false,
+      "multi_hop": false,
+      "multi_chunk": true,
+      "category": "tai_chinh"
+    }
+  },
+  {
+    "id": "legal_02",
+    "query": "Cán bộ làm công tác đưa người lao động đi làm việc có thời hạn ở nước ngoài cần nâng cao năng lực theo quy định nào?",
+    "intent_type": "lookup",
+    "gold_passages": [
+      {
+        "chunk_id": "d83516c1-1fc7-77bd-468b-b4a3a7908eb8",
+        "relevance": 3
+      },
+      {
+        "chunk_id": "40c2d081-d7c8-eb07-4ae0-d25b96c59ecf",
+        "relevance": 3
+      }
+    ],
+    "hard_negatives": [
+      "4e80d5d9-c2d0-729f-de44-b30ca380c7d3",
+      "4c2e299c-414f-a3f3-400c-be432cf7f40a",
+      "972bcc2e-cc16-b923-fe9b-d1bc13f9e47d",
+      "4889fc9c-33fa-71e8-ffa9-0f617dcbf351"
+    ],
+    "evaluation": {
+      "must_have_in_top_k": true,
+      "target_rank": 1
+    },
+    "metadata": {
+      "difficulty": "medium",
+      "paraphrase": false,
+      "multi_hop": false,
+      "multi_chunk": true,
+      "category": "dao_tao"
+    }
+  },
+  {
+    "id": "legal_03",
+    "query": "Yêu cầu đối với bài kiểm tra thực hành bao gồm những nội dung gì?",
+    "intent_type": "lookup",
+    "gold_passages": [
+      {
+        "chunk_id": "7a9a2f05-180b-11c1-b639-55f827afadac",
+        "relevance": 3
+      },
+      {
+        "chunk_id": "5c60c3d7-636a-a380-f886-a8d9cbd8e2a3",
+        "relevance": 3
+      }
+    ],
+    "hard_negatives": [
+      "7ff12b62-135e-9937-53bd-3626be17df92",
+      "94bde02c-f481-cd07-991c-41cd42f60e0b",
+      "34d58775-39e7-8222-1a49-4419308e339d",
+      "7ed63574-7f6d-5cd0-c579-59b0898f2bae"
+    ],
+    "evaluation": {
+      "must_have_in_top_k": true,
+      "target_rank": 1
+    },
+    "metadata": {
+      "difficulty": "medium",
+      "paraphrase": false,
+      "multi_hop": false,
+      "multi_chunk": true,
+      "category": "danh_gia"
+    }
+  },
+  {
+    "id": "legal_04",
+    "query": "Ai có thể được khen thưởng trong công tác phổ biến, giáo dục pháp luật?",
+    "intent_type": "lookup",
+    "gold_passages": [
+      {
+        "chunk_id": "a87b7332-7a5c-2466-dc73-38d1e2d9c783",
+        "relevance": 3
+      },
+      {
+        "chunk_id": "2a87bed2-e7cf-7a40-2474-17ac8fad8732",
+        "relevance": 3
+      }
+    ],
+    "hard_negatives": [
+      "c7d3105f-b600-ad92-7511-1be2ca9c438f",
+      "e3913cf4-8739-3bb7-3db4-8779c3f009dd",
+      "a2b8e4f9-8072-8e8f-9483-74e01c85fca9",
+      "c200df32-308d-f0e1-c483-3a2d8523c826"
+    ],
+    "evaluation": {
+      "must_have_in_top_k": true,
+      "target_rank": 1
+    },
+    "metadata": {
+      "difficulty": "medium",
+      "paraphrase": false,
+      "multi_hop": false,
+      "multi_chunk": true,
+      "category": "khenthuong"
+    }
+  },
+  {
+    "id": "legal_05",
+    "query": "Viên chức nào được hỗ trợ chế độ đào tạo, bồi dưỡng theo quy định?",
+    "intent_type": "lookup",
+    "gold_passages": [
+      {
+        "chunk_id": "30f4236b-7ec4-0fb5-c3fa-1cdef1359290",
+        "relevance": 3
+      },
+      {
+        "chunk_id": "5f239ca8-9bb0-d119-1c2e-61a098228497",
+        "relevance": 3
+      }
+    ],
+    "hard_negatives": [
+      "10952f77-c080-f234-d499-32a1f94033d8",
+      "9fc81241-0098-a4b6-7e1b-97c2570b58ae",
+      "6e95ffc5-936d-ca74-5bbf-16cb9c602732",
+      "bc107990-53eb-5caa-f2ac-9ac4f3a15d27"
+    ],
+    "evaluation": {
+      "must_have_in_top_k": true,
+      "target_rank": 1
+    },
+    "metadata": {
+      "difficulty": "medium",
+      "paraphrase": false,
+      "multi_hop": false,
+      "multi_chunk": true,
+      "category": "daotao"
+    }
+  },
+  {
+    "id": "legal_06",
+    "query": "Tuổi dự tuyển của người học vào lớp mười THPT là bao nhiêu?",
+    "intent_type": "lookup",
+    "gold_passages": [
+      {
+        "chunk_id": "57546505-4eab-982e-1c4d-f81d2f0d72f5",
+        "relevance": 3
+      },
+      {
+        "chunk_id": "2f5a0f1a-ac66-2dfc-cf89-1ba011189ec1",
+        "relevance": 3
+      }
+    ],
+    "hard_negatives": [
+      "77af0216-1007-d4f7-7e41-11c8e6d5bdbe",
+      "956e21a7-1d50-d38c-4494-080d703247b2",
+      "7aaf6d45-68d6-7fa9-9b49-093931c35416",
+      "005a2fc9-600e-f253-3965-5a6482a28a50"
+    ],
+    "evaluation": {
+      "must_have_in_top_k": true,
+      "target_rank": 1
+    },
+    "metadata": {
+      "difficulty": "easy",
+      "paraphrase": false,
+      "multi_hop": false,
+      "multi_chunk": true,
+      "category": "tuyen_sinh"
+    }
+  },
+  {
+    "id": "legal_07",
+    "query": "Giáo viên dự bị đại học cần đáp ứng điều kiện gì để được xét thăng hạng chức danh nghề nghiệp hạng I?",
+    "intent_type": "lookup",
+    "gold_passages": [
+      {
+        "chunk_id": "a5379f59-29a7-8413-49b0-dfc39f744a00",
+        "relevance": 3
+      },
+      {
+        "chunk_id": "1864d53f-94a9-b3ac-a007-3b37e047dc91",
+        "relevance": 3
+      }
+    ],
+    "hard_negatives": [
+      "256f2473-f3d5-aae8-ee39-d81aa1432ce2",
+      "36ccc13f-8d46-38d8-b457-7605e9c33fa7",
+      "2a5c1dbf-d37f-964a-4329-665384de0f3f",
+      "38e6b34e-70a1-1484-2491-510aca7a79ed"
+    ],
+    "evaluation": {
+      "must_have_in_top_k": true,
+      "target_rank": 1
+    },
+    "metadata": {
+      "difficulty": "hard",
+      "paraphrase": false,
+      "multi_hop": false,
+      "multi_chunk": true,
+      "category": "can_bo"
+    }
+  },
+  {
+    "id": "legal_08",
+    "query": "Ai là cơ quan chủ trì quản lý và hướng dẫn chương trình bồi dưỡng kiến thức quốc phòng và an ninh?",
+    "intent_type": "lookup",
+    "gold_passages": [
+      {
+        "chunk_id": "c7ba430a-d6c3-8c89-391c-8b4660867095",
+        "relevance": 3
+      },
+      {
+        "chunk_id": "45b69ae4-d9a3-b328-1750-b55c9316c9d5",
+        "relevance": 3
+      }
+    ],
+    "hard_negatives": [
+      "4b361f44-21cd-ba3b-4680-eeab5d0670c4",
+      "83d5bc21-30ba-6e5e-5cd4-518540248c24",
+      "455a008f-59e7-092b-1c14-a328736124fd",
+      "ea190df4-8ca3-7bb6-cbbe-69136079d8c1"
+    ],
+    "evaluation": {
+      "must_have_in_top_k": true,
+      "target_rank": 1
+    },
+    "metadata": {
+      "difficulty": "medium",
+      "paraphrase": false,
+      "multi_hop": false,
+      "multi_chunk": true,
+      "category": "gdqp_an"
+    }
+  },
+  {
+    "id": "legal_09",
+    "query": "Giáo viên mầm non hạng II cần có bao nhiêu năm công tác liền kề trước năm dự xét thăng hạng?",
+    "intent_type": "lookup",
+    "gold_passages": [
+      {
+        "chunk_id": "6bb39713-44fc-f79b-8cb2-ef3120fd9f44",
+        "relevance": 3
+      },
+      {
+        "chunk_id": "a957b86e-2f79-2bbf-d024-af5a3f70dd30",
+        "relevance": 3
+      }
+    ],
+    "hard_negatives": [
+      "338754f6-c819-07b0-0de1-d38aee01a2ad",
+      "117cbf27-0df9-924a-15ea-61d24eed624a",
+      "c1fde863-8cee-29e9-1fb0-01b75c264134",
+      "c57ba990-246e-395f-c933-2620d24a7137"
+    ],
+    "evaluation": {
+      "must_have_in_top_k": true,
+      "target_rank": 1
+    },
+    "metadata": {
+      "difficulty": "medium",
+      "paraphrase": false,
+      "multi_hop": false,
+      "multi_chunk": true,
+      "category": "can_bo"
+    }
+  },
+  {
+    "id": "legal_10",
+    "query": "Mức chi thù lao cho hòa giải viên là bao nhiêu đồng cho mỗi vụ, việc hòa giải thành?",
+    "intent_type": "lookup",
+    "gold_passages": [
+      {
+        "chunk_id": "31698d92-fe17-2042-02bf-3e398582d677",
+        "relevance": 3
+      },
+      {
+        "chunk_id": "15c3c0f0-055d-2fc9-9431-b782a1396a5a",
+        "relevance": 3
+      }
+    ],
+    "hard_negatives": [
+      "53961165-6870-470f-bfb8-2cfd847d03e8",
+      "f4220d9f-6bfd-3c6f-0bee-d152eef7b50a",
+      "5a6798f6-55e2-0ce1-480b-487b9e681268",
+      "d76271d3-d4ba-8632-7597-99830db446f6"
+    ],
+    "evaluation": {
+      "must_have_in_top_k": true,
+      "target_rank": 1
+    },
+    "metadata": {
+      "difficulty": "medium",
+      "paraphrase": false,
+      "multi_hop": false,
+      "multi_chunk": true,
+      "category": "tai_chinh"
+    }
+  },
+  {
+    "id": "legal_11",
+    "query": "Quyết định này có hiệu lực sau bao lâu kể từ ngày ký?",
+    "intent_type": "lookup",
+    "gold_passages": [
+      {
+        "chunk_id": "b979bc99-ae32-1bcf-b3ca-cf2424d6afb6",
+        "relevance": 3
+      },
+      {
+        "chunk_id": "e848caf4-2fe8-12af-a2f4-c15315b2e7c4",
+        "relevance": 3
+      }
+    ],
+    "hard_negatives": [
+      "7b14f29d-2886-daca-f29c-70b67d1ab4ea",
+      "8eda7e35-65f9-c3c5-93bf-230b3ba0eaa4",
+      "c7733989-013a-866f-a289-82d802eb89a4",
+      "54c6d1f6-06cd-5213-05a1-7b19dd7083bf"
+    ],
+    "evaluation": {
+      "must_have_in_top_k": true,
+      "target_rank": 1,
+      "expect_empty": true
+    },
+    "metadata": {
+      "difficulty": "easy",
+      "paraphrase": false,
+      "multi_hop": false,
+      "multi_chunk": true,
+      "category": "thutuc"
+    }
+  },
+  {
+    "id": "legal_12",
+    "query": "Mức thu học phí tại các cơ sở giáo dục mầm non bán công sau chuyển đổi sẽ như thế nào?",
+    "intent_type": "lookup",
+    "gold_passages": [
+      {
+        "chunk_id": "caf5df12-4134-20cb-c128-5412bf046984",
+        "relevance": 3
+      },
+      {
+        "chunk_id": "85bd3609-e7fb-2e97-4f3c-d437703f1cad",
+        "relevance": 3
+      }
+    ],
+    "hard_negatives": [
+      "6382d4e2-f39c-5b30-50fe-b00d70c71c43",
+      "83783c35-0601-6ae8-c44f-181e55e3a050",
+      "93e1c3ca-b273-6bc0-6879-d771a6cb4410",
+      "d3782c1b-8cd8-ad54-fdbc-1713a4bb6711"
+    ],
+    "evaluation": {
+      "must_have_in_top_k": true,
+      "target_rank": 1
+    },
+    "metadata": {
+      "difficulty": "medium",
+      "paraphrase": false,
+      "multi_hop": false,
+      "multi_chunk": true,
+      "category": "hoc_phi"
+    }
+  },
+  {
+    "id": "legal_13",
+    "query": "Học sinh tại các trường mầm non công lập được hưởng quyền lợi gì?",
+    "intent_type": "lookup",
+    "gold_passages": [
+      {
+        "chunk_id": "cd7b7dc7-49c4-583d-5a72-fcd59608e5f7",
+        "relevance": 3
+      },
+      {
+        "chunk_id": "1807a58b-e196-1f84-8f8e-537c9918f191",
+        "relevance": 3
+      }
+    ],
+    "hard_negatives": [
+      "b8e53060-0eff-152e-cf0d-7393a286ace3",
+      "2725b39a-be15-6598-00c2-d230f3eb7a56",
+      "daba7913-c3e8-9c38-6709-0c2edb951767",
+      "3fec7da0-c855-84d4-fdef-c2b7cb29f1aa"
+    ],
+    "evaluation": {
+      "must_have_in_top_k": true,
+      "target_rank": 1
+    },
+    "metadata": {
+      "difficulty": "medium",
+      "paraphrase": false,
+      "multi_hop": false,
+      "multi_chunk": true,
+      "category": "mam_non"
+    }
+  },
+  {
+    "id": "legal_14",
+    "query": "Ai chịu trách nhiệm thi hành quyết định về chế độ hợp đồng dài hạn đối với giáo viên mầm non?",
+    "intent_type": "lookup",
+    "gold_passages": [
+      {
+        "chunk_id": "6ab4ff49-68cd-5ca3-8584-954869e90565",
+        "relevance": 3
+      },
+      {
+        "chunk_id": "265b3d3c-3775-3c3f-e40d-3eaa857165ff",
+        "relevance": 3
+      }
+    ],
+    "hard_negatives": [
+      "4bbb6cf4-67df-c038-38e8-3ed5b6d72e70",
+      "f92f3a74-c149-7c19-6265-cc8ba30cffeb",
+      "77c13c4d-281d-0900-13b7-b1cfe2f0d6f1",
+      "1958c223-c1e1-bc9a-071a-5c9ddde583e3"
+    ],
+    "evaluation": {
+      "must_have_in_top_k": true,
+      "target_rank": 1
+    },
+    "metadata": {
+      "difficulty": "medium",
+      "paraphrase": false,
+      "multi_hop": false,
+      "multi_chunk": true,
+      "category": "can_bo"
+    }
+  },
+  {
+    "id": "legal_15",
+    "query": "Sở Giáo dục và Đào tạo có trách nhiệm gì trong việc quản lý hoạt động dạy thêm, học thêm?",
+    "intent_type": "lookup",
+    "gold_passages": [
+      {
+        "chunk_id": "a218fed2-51de-a132-249b-09854ba6aabf",
+        "relevance": 3
+      },
+      {
+        "chunk_id": "977edc08-15ad-6853-b0cc-1939857edf96",
+        "relevance": 3
+      }
+    ],
+    "hard_negatives": [
+      "97c138f9-09bc-7c98-64b5-8ca6d806295b",
+      "c997c29a-89fa-5c52-f266-6d1526e25c3d",
+      "f189aaa3-e968-cdc5-3638-4e29d74de28e",
+      "7c10f12d-ca5d-f892-b9e3-15ecae425990"
+    ],
+    "evaluation": {
+      "must_have_in_top_k": true,
+      "target_rank": 1
+    },
+    "metadata": {
+      "difficulty": "medium",
+      "paraphrase": false,
+      "multi_hop": false,
+      "multi_chunk": true,
+      "category": "quan_ly"
+    }
+  },
+  {
+    "id": "legal_16",
+    "query": "Quy định nào được ban hành để quản lý hoạt động giáo dục kỹ năng sống?",
+    "intent_type": "lookup",
+    "gold_passages": [
+      {
+        "chunk_id": "ecd78916-286d-fbd5-3ba5-605b2df0abf6",
+        "relevance": 3
+      },
+      {
+        "chunk_id": "dd65a14c-38f8-09ce-6546-194021c10422",
+        "relevance": 3
+      }
+    ],
+    "hard_negatives": [
+      "644995e5-4b49-769e-869b-206e77021e3f",
+      "d4e926b6-e4ca-9c44-0dd4-2afdcf817acb",
+      "bbc9aae8-5be1-3350-eecc-c00f066704ca",
+      "e6c5d85e-511b-88d1-a738-21397c068e3e"
+    ],
+    "evaluation": {
+      "must_have_in_top_k": true,
+      "target_rank": 1
+    },
+    "metadata": {
+      "difficulty": "medium",
+      "paraphrase": false,
+      "multi_hop": false,
+      "multi_chunk": true,
+      "category": "chuantrinh"
+    }
+  },
+  {
+    "id": "legal_17",
+    "query": "Mục đích của hoạt động thực hành, thực tập sư phạm là gì?",
+    "intent_type": "lookup",
+    "gold_passages": [
+      {
+        "chunk_id": "d6134628-8c47-9016-ee5d-85e18a1aad98",
+        "relevance": 3
+      },
+      {
+        "chunk_id": "80a11335-87a8-d4bb-8f29-273cd00bd346",
+        "relevance": 3
+      }
+    ],
+    "hard_negatives": [
+      "b5e75c3a-4286-c439-97c0-833544f12477",
+      "ab8a080e-5dfb-57d1-9085-fea69e4268f3",
+      "14a7b1f2-f9b9-53ec-5582-2b2ed493f62e",
+      "b6000e1c-5f67-ded6-e83a-833c111c4fd2"
+    ],
+    "evaluation": {
+      "must_have_in_top_k": true,
+      "target_rank": 1
+    },
+    "metadata": {
+      "difficulty": "easy",
+      "paraphrase": false,
+      "multi_hop": false,
+      "multi_chunk": true,
+      "category": "dao_tao"
+    }
+  },
+  {
+    "id": "chitchat_01",
+    "query": "Xin chào, bạn là ai?",
+    "intent_type": "lookup",
+    "gold_passages": [
+      {
+        "chunk_id": "2aee6391-0cfa-7177-eaf2-9d8093071c64",
+        "relevance": 3
+      },
+      {
+        "chunk_id": "ee73311a-84d8-12ef-9469-f7a1829f045c",
+        "relevance": 3
+      }
+    ],
+    "hard_negatives": [
+      "1623eedd-9602-d292-4cd1-e5eecc526b06",
+      "0b2cdbde-98b6-4c49-14c6-99f54a57f001",
+      "02a3755e-59c8-9cfb-30a3-ef7b52b34f31",
+      "6e047bf5-7034-29da-7002-f3cce9a0e7aa"
+    ],
+    "evaluation": {
+      "must_have_in_top_k": true,
+      "target_rank": 1,
+      "expect_empty": true
+    },
+    "metadata": {
+      "difficulty": "easy",
+      "paraphrase": false,
+      "multi_hop": false,
+      "multi_chunk": true,
+      "category": "greeting"
+    }
+  },
+  {
+    "id": "chitchat_02",
+    "query": "Cảm ơn bạn đã giúp đỡ!",
+    "intent_type": "lookup",
+    "gold_passages": [
+      {
+        "chunk_id": "4386a5a7-f0d9-f0c9-092d-1dfedc3d42a9",
+        "relevance": 3
+      },
+      {
+        "chunk_id": "eee302db-2069-71aa-be7b-f82d03deae76",
+        "relevance": 3
+      }
+    ],
+    "hard_negatives": [
+      "2c5f68f2-e04b-ed5e-27fe-78980687f850",
+      "d6a0bf62-fceb-1444-34c4-f64ee8a03f0c",
+      "b7fdc1d7-9fae-44e7-3cf0-2b9b3eb71abc",
+      "d9170a69-ee65-28fc-1827-1213e0af1cc0"
+    ],
+    "evaluation": {
+      "must_have_in_top_k": true,
+      "target_rank": 1,
+      "expect_empty": true
+    },
+    "metadata": {
+      "difficulty": "easy",
+      "paraphrase": false,
+      "multi_hop": false,
+      "multi_chunk": true,
+      "category": "thanks"
+    }
+  },
+  {
+    "id": "chitchat_03",
+    "query": "Bạn có thể làm gì?",
+    "intent_type": "lookup",
+    "gold_passages": [
+      {
+        "chunk_id": "044c373f-1f00-1309-04b7-f27b73b1098e",
+        "relevance": 3
+      },
+      {
+        "chunk_id": "884c802b-7c47-5a07-eaa0-4d3ac10d4b6f",
+        "relevance": 3
+      }
+    ],
+    "hard_negatives": [
+      "a4898213-2829-f4c8-4b49-b3c027eab46c",
+      "1c2b24da-3929-11d6-93e6-609d70e03626",
+      "134db0ed-c719-73c1-606c-3031fa306905",
+      "2973c39b-6649-b43b-a182-78fc26a8ba2e"
+    ],
+    "evaluation": {
+      "must_have_in_top_k": true,
+      "target_rank": 1,
+      "expect_empty": true
+    },
+    "metadata": {
+      "difficulty": "easy",
+      "paraphrase": false,
+      "multi_hop": false,
+      "multi_chunk": true,
+      "category": "capability"
+    }
+  },
+  {
+    "id": "oos_01",
+    "query": "Thời tiết hôm nay thế nào?",
+    "intent_type": "lookup",
+    "gold_passages": [
+      {
+        "chunk_id": "2c5db33a-fe0a-c1d3-7b7a-cecc35098adf",
+        "relevance": 3
+      },
+      {
+        "chunk_id": "98294362-34c4-ead2-4baa-85fa96a33291",
+        "relevance": 3
+      }
+    ],
+    "hard_negatives": [
+      "f65261f5-5b45-a761-adac-1053d18c355d",
+      "c2c4d43f-bbd5-45b9-0b8b-24c97ea1ad4e",
+      "f1bfbc29-21dc-2990-f9eb-63b3ad3c2fe5",
+      "4a93cb14-2db5-12fc-00aa-97cb5ab79ce1"
+    ],
+    "evaluation": {
+      "must_have_in_top_k": true,
+      "target_rank": 1,
+      "expect_empty": true
+    },
+    "metadata": {
+      "difficulty": "easy",
+      "paraphrase": false,
+      "multi_hop": false,
+      "multi_chunk": true,
+      "category": "out_of_scope"
+    }
+  },
+  {
+    "id": "oos_02",
+    "query": "Làm thế nào để nấu cơm?",
+    "intent_type": "lookup",
+    "gold_passages": [
+      {
+        "chunk_id": "323caddc-0a28-150a-de2c-181c040da37b",
+        "relevance": 3
+      },
+      {
+        "chunk_id": "aa37f8a0-dee9-a875-28ec-6be4104f5442",
+        "relevance": 3
+      }
+    ],
+    "hard_negatives": [
+      "fa1a1ae2-a38f-913f-5756-87ea07bbe960",
+      "0cfcceca-f857-b49f-6ed9-1c915ff8e1c6",
+      "b33ef893-83fc-fce0-a43e-2c96fcc596bf",
+      "4d0efb26-28ab-d2e6-a58c-106d926081ad"
+    ],
+    "evaluation": {
+      "must_have_in_top_k": true,
+      "target_rank": 1,
+      "expect_empty": true
+    },
+    "metadata": {
+      "difficulty": "easy",
+      "paraphrase": false,
+      "multi_hop": false,
+      "multi_chunk": true,
+      "category": "out_of_scope"
+    }
+  },
+  {
+    "id": "oos_03",
+    "query": "Cho tôi hỏi về thủ tục xin cấp giấy phép xây dựng.",
+    "intent_type": "lookup",
+    "gold_passages": [
+      {
+        "chunk_id": "603e9e82-1cad-807b-7257-da79b3f63cb5",
+        "relevance": 3
+      },
+      {
+        "chunk_id": "e02314df-d964-60ac-c208-e337d7d24cc5",
+        "relevance": 3
+      }
+    ],
+    "hard_negatives": [
+      "73ac51cd-d82a-7d78-c590-f4230b76f532",
+      "ebead82d-b145-1bb9-23a8-6d25fe75df59",
+      "2b7284b6-d757-373c-04f8-eaaaf95b7106",
+      "b6342fbd-2444-5bab-518c-f8ec7860a759"
+    ],
+    "evaluation": {
+      "must_have_in_top_k": true,
+      "target_rank": 1,
+      "expect_empty": true
+    },
+    "metadata": {
+      "difficulty": "easy",
+      "paraphrase": false,
+      "multi_hop": false,
+      "multi_chunk": true,
+      "category": "out_of_scope"
+    }
+  },
+  {
+    "id": "ambiguous_01",
+    "query": "Cho tôi hỏi về luật giáo dục.",
+    "intent_type": "lookup",
+    "gold_passages": [
+      {
+        "chunk_id": "f2a98b93-e207-9461-ec01-d679cbd231b9",
+        "relevance": 3
+      },
+      {
+        "chunk_id": "14e96bc6-33b4-7b02-5d80-999c47ddb8e8",
+        "relevance": 3
+      }
+    ],
+    "hard_negatives": [
+      "3ba79312-5114-2a3c-54c6-9d8d7f84df80",
+      "0dff2c66-e02d-dd18-2e7d-3f1612386865",
+      "3ec05cff-59a4-f303-4008-a179f94be65b",
+      "5132be3d-596e-9dc4-7c31-32c8407b860e"
+    ],
+    "evaluation": {
+      "must_have_in_top_k": true,
+      "target_rank": 1,
+      "expect_empty": true
+    },
+    "metadata": {
+      "difficulty": "easy",
+      "paraphrase": false,
+      "multi_hop": false,
+      "multi_chunk": true,
+      "category": "vague"
+    }
+  },
+  {
+    "id": "ambiguous_02",
+    "query": "Học bổng cho sinh viên đại học.",
+    "intent_type": "lookup",
+    "gold_passages": [
+      {
+        "chunk_id": "3d791f56-17de-e1b5-f2e9-52792ac186ff",
+        "relevance": 3
+      },
+      {
+        "chunk_id": "9a79af81-6a41-fb5b-4fce-991a639c944f",
+        "relevance": 3
+      }
+    ],
+    "hard_negatives": [
+      "347af19a-5c50-67c9-7e74-787b8af13930",
+      "9f86c65d-b52c-6c15-d8cc-67f6f66a5c0f",
+      "3c70cc38-0367-1041-90b1-17837e9df1fd",
+      "ec4d575c-e114-5dfe-bab7-e39531087ee4"
+    ],
+    "evaluation": {
+      "must_have_in_top_k": true,
+      "target_rank": 1,
+      "expect_empty": true
+    },
+    "metadata": {
+      "difficulty": "easy",
+      "paraphrase": false,
+      "multi_hop": false,
+      "multi_chunk": true,
+      "category": "need_clarification"
+    }
+  },
+  {
+    "id": "ambiguous_03",
+    "query": "Quy định về tiền lương công chức giáo viên.",
+    "intent_type": "lookup",
+    "gold_passages": [
+      {
+        "chunk_id": "89f793d0-4fea-0769-3fcf-d58cf8ac72e5",
+        "relevance": 3
+      },
+      {
+        "chunk_id": "c287e2fc-385f-b8aa-e890-2f6cce6e6ebc",
+        "relevance": 3
+      }
+    ],
+    "hard_negatives": [
+      "c4cde863-b800-30fa-bd39-5d92055d0fd8",
+      "24d8ef76-8c77-9360-a5de-3f89d0f1f150",
+      "912cf640-31d6-ed02-9657-832f03c45c85",
+      "2cd7ebac-c5f1-de3a-4c16-167eaebd30f5"
+    ],
+    "evaluation": {
+      "must_have_in_top_k": true,
+      "target_rank": 1,
+      "expect_empty": true
+    },
+    "metadata": {
+      "difficulty": "easy",
+      "paraphrase": false,
+      "multi_hop": false,
+      "multi_chunk": true,
+      "category": "need_clarification"
+    }
+  },
+  {
+    "id": "howto_01",
+    "query": "Làm thế nào để xin miễn giảm học phí?",
+    "intent_type": "lookup",
+    "gold_passages": [
+      {
+        "chunk_id": "929b06a1-7d37-d60c-8a51-012dcc19257c",
+        "relevance": 3
+      },
+      {
+        "chunk_id": "5bbddb7b-f443-dbc2-7141-9ed985cfe303",
+        "relevance": 3
+      }
+    ],
+    "hard_negatives": [
+      "78bb761b-7e0c-127f-ce75-87f880c0f101",
+      "90bc5194-27c7-b2fa-4258-5fcc5491dbc6",
+      "630a088a-1721-3c3d-ab79-6584f5c07821",
+      "f374ff07-fb7c-2bc3-6c62-1fe9dbabfa4b"
+    ],
+    "evaluation": {
+      "must_have_in_top_k": true,
+      "target_rank": 1,
+      "expect_empty": true
+    },
+    "metadata": {
+      "difficulty": "easy",
+      "paraphrase": false,
+      "multi_hop": false,
+      "multi_chunk": true,
+      "category": "procedure"
+    }
+  },
+  {
+    "id": "howto_02",
+    "query": "Làm thế nào để xin nghỉ phép cho giáo viên?",
+    "intent_type": "lookup",
+    "gold_passages": [
+      {
+        "chunk_id": "61c5d9df-ff26-da33-2050-72ff35092b5a",
+        "relevance": 3
+      },
+      {
+        "chunk_id": "f17ddc52-ae66-f951-27f2-aca390c6e853",
+        "relevance": 3
+      }
+    ],
+    "hard_negatives": [
+      "abb900fe-9f41-b4f8-2761-52ea423aa582",
+      "8ff5d7e7-7375-6bf3-fa9a-5fb6a25fe4a5",
+      "2c7c7812-ee90-853c-d9b0-827179ae1785",
+      "70113894-82dd-5219-0822-4ed51fb6a854"
+    ],
+    "evaluation": {
+      "must_have_in_top_k": true,
+      "target_rank": 1,
+      "expect_empty": true
+    },
+    "metadata": {
+      "difficulty": "easy",
+      "paraphrase": false,
+      "multi_hop": false,
+      "multi_chunk": true,
+      "category": "procedure"
+    }
+  },
+  {
+    "id": "clarify_01",
+    "query": "Bạn có thể tư vấn cho tôi về vấn đề này được không?",
+    "intent_type": "lookup",
+    "gold_passages": [
+      {
+        "chunk_id": "a8718fce-3038-336c-8ac8-171c5a3893c8",
+        "relevance": 3
+      },
+      {
+        "chunk_id": "e5a99233-6a6c-34ec-18c4-d8090398a974",
+        "relevance": 3
+      }
+    ],
+    "hard_negatives": [
+      "889a3045-1367-b04d-b5ee-b26fa3cf56b1",
+      "c40396c2-a6bb-2da7-399d-ef4801c48e5a",
+      "28f3886f-a541-1469-05df-5072b1664c2e",
+      "7d54ae4c-d750-4d51-c392-f012cef19a2d"
+    ],
+    "evaluation": {
+      "must_have_in_top_k": true,
+      "target_rank": 1,
+      "expect_empty": true
+    },
+    "metadata": {
+      "difficulty": "hard",
+      "paraphrase": false,
+      "multi_hop": false,
+      "multi_chunk": true,
+      "category": "request_clarification"
+    }
+  },
+  {
+    "id": "legal_01_para",
+    "query": "Dựa vào quy định nào được sử dụng để quy định mức chi tập huấn, bồi dưỡng giáo viên và cán bộ quản lý cơ sở giáo dục tại Cà Mau?",
+    "intent_type": "lookup",
+    "gold_passages": [
+      {
+        "chunk_id": "1d097f10-fb29-0a70-aca0-149dbc73dcde",
+        "relevance": 3
+      },
+      {
+        "chunk_id": "874d03e1-c8c3-57b3-e321-454a34188909",
+        "relevance": 3
+      }
+    ],
+    "hard_negatives": [
+      "2e7cb7bd-ec3b-2aed-2bd4-7f378aa5f6f0",
+      "5ea79632-65fb-81f1-d90f-b338a1b0a9b0",
+      "c8fff452-04f3-7234-b7b1-78b8df02ec85",
+      "3841e6ba-57c1-9df2-4a57-bb3dd26e1d5a"
+    ],
+    "evaluation": {
+      "must_have_in_top_k": true,
+      "target_rank": 1
+    },
+    "metadata": {
+      "difficulty": "medium",
+      "paraphrase": true,
+      "multi_hop": false,
+      "multi_chunk": true,
+      "category": "tai_chinh"
+    }
+  },
+  {
+    "id": "legal_01_para_v2",
+    "query": "Vui lòng cho biết bồi dưỡng giáo viên và cán bộ quản lý cơ sở giáo dục tại Cà Mau?",
+    "intent_type": "lookup",
+    "gold_passages": [
+      {
+        "chunk_id": "151e3c2f-a03d-3ec9-2a8d-14e051a8369a",
+        "relevance": 3
+      },
+      {
+        "chunk_id": "e63bd197-ae46-af98-b21e-5f0ae230dd5c",
+        "relevance": 3
+      }
+    ],
+    "hard_negatives": [
+      "6f054090-5257-4c5b-9ce2-dc849df59d4c",
+      "ed62470a-54d6-65d9-0c53-0dc6655ad914",
+      "a983ecd3-f637-ec22-baca-1aefa3cbe03c",
+      "642cc644-50a9-f316-c78b-af055cbceb36"
+    ],
+    "evaluation": {
+      "must_have_in_top_k": true,
+      "target_rank": 1
+    },
+    "metadata": {
+      "difficulty": "medium",
+      "paraphrase": true,
+      "multi_hop": false,
+      "multi_chunk": true,
+      "category": "tai_chinh"
+    }
+  },
+  {
+    "id": "legal_02_para",
+    "query": "Bạn cho biết cán bộ làm công tác đưa người lao động đi làm việc có thời hạn ở nước ngoài cần nâng cao năng lực theo quy định nào?",
+    "intent_type": "lookup",
+    "gold_passages": [
+      {
+        "chunk_id": "d83516c1-1fc7-77bd-468b-b4a3a7908eb8",
+        "relevance": 3
+      },
+      {
+        "chunk_id": "40c2d081-d7c8-eb07-4ae0-d25b96c59ecf",
+        "relevance": 3
+      }
+    ],
+    "hard_negatives": [
+      "581cf395-ec61-c36a-0ec4-11a3195e1905",
+      "4c2e299c-414f-a3f3-400c-be432cf7f40a",
+      "a3b9a0e3-6676-67dc-135c-e1cae473316d",
+      "972bcc2e-cc16-b923-fe9b-d1bc13f9e47d"
+    ],
+    "evaluation": {
+      "must_have_in_top_k": true,
+      "target_rank": 1
+    },
+    "metadata": {
+      "difficulty": "medium",
+      "paraphrase": true,
+      "multi_hop": false,
+      "multi_chunk": true,
+      "category": "dao_tao"
+    }
+  },
+  {
+    "id": "legal_02_para_v2",
+    "query": "Vui lòng cho biết cán bộ làm công tác đưa người lao động đi làm việc có thời hạn ở nước ngoài cần nâng cao năng lực theo quy định nào?",
+    "intent_type": "lookup",
+    "gold_passages": [
+      {
+        "chunk_id": "d83516c1-1fc7-77bd-468b-b4a3a7908eb8",
+        "relevance": 3
+      },
+      {
+        "chunk_id": "40c2d081-d7c8-eb07-4ae0-d25b96c59ecf",
+        "relevance": 3
+      }
+    ],
+    "hard_negatives": [
+      "4e80d5d9-c2d0-729f-de44-b30ca380c7d3",
+      "4c2e299c-414f-a3f3-400c-be432cf7f40a",
+      "ad1c539a-1ca0-b5aa-436b-3bb2663f8f39",
+      "18e0fc21-f539-832c-06f8-a054387ed740"
+    ],
+    "evaluation": {
+      "must_have_in_top_k": true,
+      "target_rank": 1
+    },
+    "metadata": {
+      "difficulty": "medium",
+      "paraphrase": true,
+      "multi_hop": false,
+      "multi_chunk": true,
+      "category": "dao_tao"
+    }
+  },
+  {
+    "id": "legal_03_para",
+    "query": "Bạn cho biết yêu cầu đối với bài kiểm tra thực hành bao gồm những nội dung gì?",
+    "intent_type": "lookup",
+    "gold_passages": [
+      {
+        "chunk_id": "7a9a2f05-180b-11c1-b639-55f827afadac",
+        "relevance": 3
+      },
+      {
+        "chunk_id": "2037d242-293b-10c6-e13b-46d9ea9cfe38",
+        "relevance": 3
+      }
+    ],
+    "hard_negatives": [
+      "c4d1c5a5-d857-3e2c-10c2-c32855a9d8b9",
+      "7ed63574-7f6d-5cd0-c579-59b0898f2bae",
+      "34d58775-39e7-8222-1a49-4419308e339d",
+      "8da597ca-bbf3-5a40-1973-be7a598dda93"
+    ],
+    "evaluation": {
+      "must_have_in_top_k": true,
+      "target_rank": 1
+    },
+    "metadata": {
+      "difficulty": "medium",
+      "paraphrase": true,
+      "multi_hop": false,
+      "multi_chunk": true,
+      "category": "danh_gia"
+    }
+  },
+  {
+    "id": "legal_03_para_v2",
+    "query": "Cho hỏi Theo quy định thì yêu cầu đối với bài kiểm tra thực hành bao gồm những nội dung gì?",
+    "intent_type": "lookup",
+    "gold_passages": [
+      {
+        "chunk_id": "7a9a2f05-180b-11c1-b639-55f827afadac",
+        "relevance": 3
+      },
+      {
+        "chunk_id": "5c60c3d7-636a-a380-f886-a8d9cbd8e2a3",
+        "relevance": 3
+      }
+    ],
+    "hard_negatives": [
+      "34d58775-39e7-8222-1a49-4419308e339d",
+      "2c1d08d0-5de5-ce86-9bfb-ecfec753ca38",
+      "c4d1c5a5-d857-3e2c-10c2-c32855a9d8b9",
+      "7ed63574-7f6d-5cd0-c579-59b0898f2bae"
+    ],
+    "evaluation": {
+      "must_have_in_top_k": true,
+      "target_rank": 1
+    },
+    "metadata": {
+      "difficulty": "medium",
+      "paraphrase": true,
+      "multi_hop": false,
+      "multi_chunk": true,
+      "category": "danh_gia"
+    }
+  },
+  {
+    "id": "legal_04_para",
+    "query": "Những đối tượng nào được được khen thưởng trong công tác phổ biến, giáo dục pháp luật?",
+    "intent_type": "lookup",
+    "gold_passages": [
+      {
+        "chunk_id": "a87b7332-7a5c-2466-dc73-38d1e2d9c783",
+        "relevance": 3
+      },
+      {
+        "chunk_id": "2a87bed2-e7cf-7a40-2474-17ac8fad8732",
+        "relevance": 3
+      }
+    ],
+    "hard_negatives": [
+      "c200df32-308d-f0e1-c483-3a2d8523c826",
+      "e3913cf4-8739-3bb7-3db4-8779c3f009dd",
+      "50d646e8-6ef3-bb33-fd3c-970806566cee",
+      "4f71e0c6-4476-d752-2f9f-936606aaebeb"
+    ],
+    "evaluation": {
+      "must_have_in_top_k": true,
+      "target_rank": 1
+    },
+    "metadata": {
+      "difficulty": "medium",
+      "paraphrase": true,
+      "multi_hop": false,
+      "multi_chunk": true,
+      "category": "khenthuong"
+    }
+  },
+  {
+    "id": "legal_04_para_v2",
+    "query": "Vui lòng cho biết giáo dục pháp luật?",
+    "intent_type": "lookup",
+    "gold_passages": [
+      {
+        "chunk_id": "7bfb1f85-65a9-254b-ddc4-3b29686eefdc",
+        "relevance": 3
+      },
+      {
+        "chunk_id": "afcd600b-fbdd-5dc6-54b4-dba4bcbeb8a5",
+        "relevance": 3
+      }
+    ],
+    "hard_negatives": [
+      "562a949a-df99-43e3-b069-8634a8e14c09",
+      "537e2021-4d37-1f88-7c48-bbe4ff4cbc90",
+      "9e2d909b-a3eb-6ca5-1e40-d51db3a7c8d4",
+      "3557b5cd-edd7-c027-8e0f-0f8d81ebeb6a"
+    ],
+    "evaluation": {
+      "must_have_in_top_k": true,
+      "target_rank": 1
+    },
+    "metadata": {
+      "difficulty": "medium",
+      "paraphrase": true,
+      "multi_hop": false,
+      "multi_chunk": true,
+      "category": "khenthuong"
+    }
+  },
+  {
+    "id": "legal_05_para",
+    "query": "Bạn cho biết viên chức nào được hỗ trợ chế độ đào tạo, bồi dưỡng theo quy định?",
+    "intent_type": "lookup",
+    "gold_passages": [
+      {
+        "chunk_id": "30f4236b-7ec4-0fb5-c3fa-1cdef1359290",
+        "relevance": 3
+      },
+      {
+        "chunk_id": "5f239ca8-9bb0-d119-1c2e-61a098228497",
+        "relevance": 3
+      }
+    ],
+    "hard_negatives": [
+      "d9170a69-ee65-28fc-1827-1213e0af1cc0",
+      "bc107990-53eb-5caa-f2ac-9ac4f3a15d27",
+      "6f3ca4d8-4bd4-91a6-eef6-c5fe0b27b722",
+      "9fc81241-0098-a4b6-7e1b-97c2570b58ae"
+    ],
+    "evaluation": {
+      "must_have_in_top_k": true,
+      "target_rank": 1
+    },
+    "metadata": {
+      "difficulty": "medium",
+      "paraphrase": true,
+      "multi_hop": false,
+      "multi_chunk": true,
+      "category": "daotao"
+    }
+  },
+  {
+    "id": "legal_05_para_v2",
+    "query": "Vui lòng cho biết bồi dưỡng theo quy định?",
+    "intent_type": "lookup",
+    "gold_passages": [
+      {
+        "chunk_id": "99c0a657-0d66-44fa-2673-31dd81f8fa5e",
+        "relevance": 3
+      },
+      {
+        "chunk_id": "094d40de-65ce-5b20-afe4-43a2b1cb904e",
+        "relevance": 3
+      }
+    ],
+    "hard_negatives": [
+      "bc107990-53eb-5caa-f2ac-9ac4f3a15d27",
+      "dd9efdad-31da-b89b-5967-dc6225b39454",
+      "155f8483-5b73-330a-437e-55eb5e06d067",
+      "6532e947-e461-e4e5-3068-410cf523818e"
+    ],
+    "evaluation": {
+      "must_have_in_top_k": true,
+      "target_rank": 1
+    },
+    "metadata": {
+      "difficulty": "medium",
+      "paraphrase": true,
+      "multi_hop": false,
+      "multi_chunk": true,
+      "category": "daotao"
+    }
+  },
+  {
+    "id": "legal_06_para",
+    "query": "Tuổi dự tuyển của người học vào lớp mười THPT là mức nào?",
+    "intent_type": "lookup",
+    "gold_passages": [
+      {
+        "chunk_id": "57546505-4eab-982e-1c4d-f81d2f0d72f5",
+        "relevance": 3
+      },
+      {
+        "chunk_id": "88662443-df9b-6992-dda3-b79fffbd0680",
+        "relevance": 3
+      }
+    ],
+    "hard_negatives": [
+      "3bbec387-1ac7-24c0-80bb-41628126563b",
+      "77af0216-1007-d4f7-7e41-11c8e6d5bdbe",
+      "6dbba0b1-b48d-2665-6147-807bf938e13f",
+      "dfb30072-0c28-5a0a-82a0-a42494a6c209"
+    ],
+    "evaluation": {
+      "must_have_in_top_k": true,
+      "target_rank": 1
+    },
+    "metadata": {
+      "difficulty": "medium",
+      "paraphrase": true,
+      "multi_hop": false,
+      "multi_chunk": true,
+      "category": "tuyen_sinh"
+    }
+  },
+  {
+    "id": "legal_06_para_v2",
+    "query": "Cho hỏi Tuổi dự tuyển của người học vào lớp mười THPT là mức nào?",
+    "intent_type": "lookup",
+    "gold_passages": [
+      {
+        "chunk_id": "57546505-4eab-982e-1c4d-f81d2f0d72f5",
+        "relevance": 3
+      },
+      {
+        "chunk_id": "88662443-df9b-6992-dda3-b79fffbd0680",
+        "relevance": 3
+      }
+    ],
+    "hard_negatives": [
+      "288f128b-949c-62ec-745b-43f61ac888e3",
+      "005a2fc9-600e-f253-3965-5a6482a28a50",
+      "7aaf6d45-68d6-7fa9-9b49-093931c35416",
+      "77af0216-1007-d4f7-7e41-11c8e6d5bdbe"
+    ],
+    "evaluation": {
+      "must_have_in_top_k": true,
+      "target_rank": 1
+    },
+    "metadata": {
+      "difficulty": "medium",
+      "paraphrase": true,
+      "multi_hop": false,
+      "multi_chunk": true,
+      "category": "tuyen_sinh"
+    }
+  },
+  {
+    "id": "legal_07_para",
+    "query": "Theo quy định thì giáo viên dự bị đại học cần đáp ứng điều kiện gì để được xét thăng hạng chức danh nghề nghiệp hạng I?",
+    "intent_type": "lookup",
+    "gold_passages": [
+      {
+        "chunk_id": "a5379f59-29a7-8413-49b0-dfc39f744a00",
+        "relevance": 3
+      },
+      {
+        "chunk_id": "1864d53f-94a9-b3ac-a007-3b37e047dc91",
+        "relevance": 3
+      }
+    ],
+    "hard_negatives": [
+      "3550f2d6-2dce-b866-f7e0-25bf339b4bc5",
+      "36ccc13f-8d46-38d8-b457-7605e9c33fa7",
+      "e46aaf78-c832-0519-eda6-c1e30f6f99e4",
+      "256f2473-f3d5-aae8-ee39-d81aa1432ce2"
+    ],
+    "evaluation": {
+      "must_have_in_top_k": true,
+      "target_rank": 1
+    },
+    "metadata": {
+      "difficulty": "medium",
+      "paraphrase": true,
+      "multi_hop": false,
+      "multi_chunk": true,
+      "category": "can_bo"
+    }
+  },
+  {
+    "id": "legal_07_para_v2",
+    "query": "Vui lòng cho biết giáo viên dự bị đại học cần đáp ứng điều kiện gì để được xét thăng hạng chức danh nghề nghiệp hạng I?",
+    "intent_type": "lookup",
+    "gold_passages": [
+      {
+        "chunk_id": "a5379f59-29a7-8413-49b0-dfc39f744a00",
+        "relevance": 3
+      },
+      {
+        "chunk_id": "1864d53f-94a9-b3ac-a007-3b37e047dc91",
+        "relevance": 3
+      }
+    ],
+    "hard_negatives": [
+      "3550f2d6-2dce-b866-f7e0-25bf339b4bc5",
+      "36ccc13f-8d46-38d8-b457-7605e9c33fa7",
+      "256f2473-f3d5-aae8-ee39-d81aa1432ce2",
+      "a020f868-345a-ee84-7c18-d14246822dab"
+    ],
+    "evaluation": {
+      "must_have_in_top_k": true,
+      "target_rank": 1
+    },
+    "metadata": {
+      "difficulty": "medium",
+      "paraphrase": true,
+      "multi_hop": false,
+      "multi_chunk": true,
+      "category": "can_bo"
+    }
+  },
+  {
+    "id": "legal_08_para",
+    "query": "Cho mình hỏi, ai là cơ quan chủ trì quản lý và hướng dẫn chương trình bồi dưỡng kiến thức quốc phòng và an ninh?",
+    "intent_type": "lookup",
+    "gold_passages": [
+      {
+        "chunk_id": "c7ba430a-d6c3-8c89-391c-8b4660867095",
+        "relevance": 3
+      },
+      {
+        "chunk_id": "45b69ae4-d9a3-b328-1750-b55c9316c9d5",
+        "relevance": 3
+      }
+    ],
+    "hard_negatives": [
+      "48217e3d-087c-c771-3827-6a7d532e69fe",
+      "26da6dcf-9931-7317-d6db-bcf1df619bcd",
+      "455a008f-59e7-092b-1c14-a328736124fd",
+      "a9d3e4ca-dd60-65f0-261e-d1880ba5c6ec"
+    ],
+    "evaluation": {
+      "must_have_in_top_k": true,
+      "target_rank": 1
+    },
+    "metadata": {
+      "difficulty": "medium",
+      "paraphrase": true,
+      "multi_hop": false,
+      "multi_chunk": true,
+      "category": "gdqp_an"
+    }
+  },
+  {
+    "id": "legal_08_para_v2",
+    "query": "Vui lòng cho biết ai là cơ quan chủ trì quản lý và hướng dẫn chương trình bồi dưỡng kiến thức quốc phòng và an ninh?",
+    "intent_type": "lookup",
+    "gold_passages": [
+      {
+        "chunk_id": "c7ba430a-d6c3-8c89-391c-8b4660867095",
+        "relevance": 3
+      },
+      {
+        "chunk_id": "45b69ae4-d9a3-b328-1750-b55c9316c9d5",
+        "relevance": 3
+      }
+    ],
+    "hard_negatives": [
+      "455a008f-59e7-092b-1c14-a328736124fd",
+      "48217e3d-087c-c771-3827-6a7d532e69fe",
+      "896c2e0c-0ea4-6bdd-3850-3a9ba8093620",
+      "a9d3e4ca-dd60-65f0-261e-d1880ba5c6ec"
+    ],
+    "evaluation": {
+      "must_have_in_top_k": true,
+      "target_rank": 1
+    },
+    "metadata": {
+      "difficulty": "medium",
+      "paraphrase": true,
+      "multi_hop": false,
+      "multi_chunk": true,
+      "category": "gdqp_an"
+    }
+  },
+  {
+    "id": "legal_09_para",
+    "query": "Giáo viên mầm non hạng II cần có mức nào năm công tác liền kề trước năm dự xét thăng hạng?",
+    "intent_type": "lookup",
+    "gold_passages": [
+      {
+        "chunk_id": "6bb39713-44fc-f79b-8cb2-ef3120fd9f44",
+        "relevance": 3
+      },
+      {
+        "chunk_id": "a957b86e-2f79-2bbf-d024-af5a3f70dd30",
+        "relevance": 3
+      }
+    ],
+    "hard_negatives": [
+      "c1fde863-8cee-29e9-1fb0-01b75c264134",
+      "338754f6-c819-07b0-0de1-d38aee01a2ad",
+      "117cbf27-0df9-924a-15ea-61d24eed624a",
+      "355ba8c4-5e35-410b-49c2-d4f2a12005e0"
+    ],
+    "evaluation": {
+      "must_have_in_top_k": true,
+      "target_rank": 1
+    },
+    "metadata": {
+      "difficulty": "medium",
+      "paraphrase": true,
+      "multi_hop": false,
+      "multi_chunk": true,
+      "category": "can_bo"
+    }
+  },
+  {
+    "id": "legal_09_para_v2",
+    "query": "Cho hỏi Giáo viên mầm non hạng II cần có mức nào năm công tác liền kề trước năm dự xét thăng hạng?",
+    "intent_type": "lookup",
+    "gold_passages": [
+      {
+        "chunk_id": "6bb39713-44fc-f79b-8cb2-ef3120fd9f44",
+        "relevance": 3
+      },
+      {
+        "chunk_id": "a957b86e-2f79-2bbf-d024-af5a3f70dd30",
+        "relevance": 3
+      }
+    ],
+    "hard_negatives": [
+      "c1fde863-8cee-29e9-1fb0-01b75c264134",
+      "338754f6-c819-07b0-0de1-d38aee01a2ad",
+      "117cbf27-0df9-924a-15ea-61d24eed624a",
+      "355ba8c4-5e35-410b-49c2-d4f2a12005e0"
+    ],
+    "evaluation": {
+      "must_have_in_top_k": true,
+      "target_rank": 1
+    },
+    "metadata": {
+      "difficulty": "medium",
+      "paraphrase": true,
+      "multi_hop": false,
+      "multi_chunk": true,
+      "category": "can_bo"
+    }
+  },
+  {
+    "id": "legal_10_para",
+    "query": "Mức chi thù lao cho hòa giải viên là mức nào đồng cho mỗi vụ, việc hòa giải thành?",
+    "intent_type": "lookup",
+    "gold_passages": [
+      {
+        "chunk_id": "31698d92-fe17-2042-02bf-3e398582d677",
+        "relevance": 3
+      },
+      {
+        "chunk_id": "15c3c0f0-055d-2fc9-9431-b782a1396a5a",
+        "relevance": 3
+      }
+    ],
+    "hard_negatives": [
+      "c7f28349-dffe-3497-dad5-09e45dde2904",
+      "5a6798f6-55e2-0ce1-480b-487b9e681268",
+      "f4220d9f-6bfd-3c6f-0bee-d152eef7b50a",
+      "d76271d3-d4ba-8632-7597-99830db446f6"
+    ],
+    "evaluation": {
+      "must_have_in_top_k": true,
+      "target_rank": 1
+    },
+    "metadata": {
+      "difficulty": "medium",
+      "paraphrase": true,
+      "multi_hop": false,
+      "multi_chunk": true,
+      "category": "tai_chinh"
+    }
+  },
+  {
+    "id": "legal_10_para_v2",
+    "query": "Vui lòng cho biết việc hòa giải thành?",
+    "intent_type": "lookup",
+    "gold_passages": [
+      {
+        "chunk_id": "5f075e2b-65a6-f24d-616c-e73759e9660e",
+        "relevance": 3
+      },
+      {
+        "chunk_id": "ca1f0696-09ab-c088-32fd-7a81adcdcc2c",
+        "relevance": 3
+      }
+    ],
+    "hard_negatives": [
+      "e41f7e63-b277-701e-ea24-1af575a302d6",
+      "0156d25d-7987-8da7-831b-bb14184c83a0",
+      "741d2044-3114-d4fa-741a-1e57df8e2d8b",
+      "9d952552-caa4-fa7f-e27e-a6a8de85161d"
+    ],
+    "evaluation": {
+      "must_have_in_top_k": true,
+      "target_rank": 1
+    },
+    "metadata": {
+      "difficulty": "medium",
+      "paraphrase": true,
+      "multi_hop": false,
+      "multi_chunk": true,
+      "category": "tai_chinh"
+    }
+  },
+  {
+    "id": "legal_11_para",
+    "query": "Cho mình hỏi, quyết định này có hiệu lực sau bao lâu kể từ ngày ký?",
+    "intent_type": "lookup",
+    "gold_passages": [
+      {
+        "chunk_id": "b979bc99-ae32-1bcf-b3ca-cf2424d6afb6",
+        "relevance": 3
+      },
+      {
+        "chunk_id": "e848caf4-2fe8-12af-a2f4-c15315b2e7c4",
+        "relevance": 3
+      }
+    ],
+    "hard_negatives": [
+      "3e50b48b-f99f-0c58-37ae-254b77b35f86",
+      "05123677-5dff-746f-18d5-851fafabcbaf",
+      "1fcef602-fc46-c984-014d-b92431d31494",
+      "d04c0c18-2b56-64ce-a78a-0c016b5642d2"
+    ],
+    "evaluation": {
+      "must_have_in_top_k": true,
+      "target_rank": 1,
+      "expect_empty": true
+    },
+    "metadata": {
+      "difficulty": "medium",
+      "paraphrase": true,
+      "multi_hop": false,
+      "multi_chunk": true,
+      "category": "thutuc"
+    }
+  }
+]
