@@ -103,6 +103,12 @@ Trung bình khoảng 5 giây/câu. Chi tiết: [evals/answer_report.md](../evals
 - `semantic-10` đúng nội dung nhưng trích Luật sửa đổi thay vì điều được kỳ vọng.
 - Lần chạy này thực hiện trước khi sửa lỗi parser mất tiêu đề điều và nạp lại dữ liệu.
 
+### 5.2. Tự kiểm tra khi chat
+
+Mỗi câu trả lời có truy xuất được một lượt gọi LLM chạy nền chấm faithfulness (0 / 0,5 / 1) và ghi vào trace
+Langfuse. Bước này chỉ để theo dõi: không sửa hay chặn câu trả lời, dùng cùng mô hình, chưa được đối chiếu với
+người chấm.
+
 ## 6. Hạn chế
 
 - Corpus nhỏ (17 văn bản); văn bản quá dài hoặc vượt ngân sách chunk không được nạp.

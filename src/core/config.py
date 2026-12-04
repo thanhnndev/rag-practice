@@ -14,6 +14,8 @@ def _env_bool(name: str, default: bool = False) -> bool:
 
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "")
 DEFAULT_MODEL = os.getenv("DEFAULT_MODEL", "deepseek-flash")
+# After each retrieved answer, an LLM scores its faithfulness onto the Langfuse trace (one extra call).
+SELF_CHECK_ENABLED = _env_bool("SELF_CHECK_ENABLED", default=True)
 DEEPSEEK_API_KEY = os.getenv("DEEPSEEK_API_KEY", "")
 DEEPSEEK_ENDPOINT = os.getenv("DEEPSEEK_ENDPOINT", "https://api.deepseek.com")
 # Silence the Pydantic AI console banner; tracing goes to Langfuse.

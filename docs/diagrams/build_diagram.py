@@ -98,7 +98,7 @@ text(800, 940, "Truy vấn dữ liệu: bước 2 đọc Qdrant · bước 4 đ�
 
 # 5. observability & evaluation
 band(20, 980, 1560, 180, "⑤ Quan sát và đánh giá", "#f8fafc", "#0f766e")
-box(90, 1030, 420, 105, "Langfuse self-hosted :27491", ["trace agent, LLM, retrieval", "token · độ trễ · phản hồi người dùng"], "#0f766e")
+box(90, 1030, 420, 105, "Langfuse self-hosted :27491", ["một trace cho mỗi câu hỏi · token · độ trễ", "tự kiểm tra faithfulness · phản hồi"], "#0f766e")
 box(590, 1030, 420, 105, "Golden set", ["50 câu: ngữ nghĩa · trích dẫn ·", "sửa đổi · ngoài phạm vi"], "#0f766e")
 box(1090, 1030, 440, 105, "Retrieval eval (45 câu, cấp Điều)", ["hit@1: dense 0,47 → hybrid 0,60", "→ pháp lý 0,89 → rerank 0,96"], "#0f766e")
 arrow([(1012, 1082), (1087, 1082)])

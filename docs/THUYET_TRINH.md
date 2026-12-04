@@ -16,7 +16,7 @@
 | 0–1 | Bài toán | Tra cứu luật khó vì phân cấp, chồng chéo, sửa đổi liên tục | Tiêu đề |
 | 1–3 | Kiến trúc | Năm tầng: nạp dữ liệu, lưu trữ, hỏi đáp, truy xuất, quan sát | Sơ đồ |
 | 3–5 | Dữ liệu | Crawl theo quan hệ; Chương › Mục › Điều › Khoản › Điểm; chunk cha–con | Sơ đồ ① ② |
-| 5–6 | Đồ thị | Văn bản nào hướng dẫn, sửa đổi, thay thế; sửa đổi tới từng Điều | Neo4j |
+| 5–6 | Đồ thị | "Graph-augmented retrieval: đồ thị dựng từ metadata và luật trích xuất theo cấu trúc pháp lý, kiểm chứng được, không tốn token" | Neo4j |
 | 6–9 | Demo | Bốn câu hỏi bên dưới | Web |
 | 9–11 | Đánh giá | Bảng hit@1: 0,47 → 0,60 → 0,89 → 0,96; nói rõ cách đọc | Báo cáo mục 5 |
 | 11–12 | Hạn chế, hướng đi | Corpus nhỏ, điểm câu trả lời do LLM tự chấm | Báo cáo mục 6–7 |
@@ -30,7 +30,8 @@
 | 3 | Điều 42 văn bản 124/2025/QH15 quy định nội dung gì? | Trích dẫn chính xác theo số hiệu |
 | 4 | Mức phạt vượt đèn đỏ khi đi xe máy là bao nhiêu? | Từ chối vì ngoài phạm vi |
 
-Sau câu 1, mở Langfuse và xem trace: lời gọi mô hình, công cụ tìm kiếm, các điều được lấy, độ trễ, token.
+Sau câu 1, mở Langfuse và xem trace `chat`: định tuyến, công cụ tìm kiếm, lời gọi mô hình, độ trễ, token, và
+bước `faithfulness_check` cùng điểm tự kiểm tra (xuất hiện sau câu trả lời vài giây).
 
 Truy vấn Neo4j để trình chiếu đồ thị sửa đổi:
 

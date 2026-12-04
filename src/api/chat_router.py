@@ -28,6 +28,7 @@ from src.core.guardrails import normalize_citation
 from src.core.langfuse_tracing import RequestTrace, span_context, trace_attributes
 from src.db.database import get_db
 from src.db.models import User
+from src.services.self_check import schedule_faithfulness_check
 
 logger = logging.getLogger(__name__)
 
@@ -215,6 +216,7 @@ async def _chat_events(
         yield _sse_event({"error": "Streaming failed", "session_id": session_id}, event="error")
         return
     full_text = ""
+    contexts: list[str] = []
 
     async def _token_generator():
         """Wrap agent_stream_generator so we can interleave with heartbeat."""
@@ -275,6 +277,7 @@ async def _chat_events(
                 if token_result is None:
                     normalized_text = normalize_citation(full_text)
                     trace.output = normalized_text
+                    schedule_faithfulness_check(query, contexts, normalized_text, trace, user_id, session_id)
                     yield _sse_event({
                         "done": True,
                         "response": normalized_text,
@@ -284,6 +287,7 @@ async def _chat_events(
                     await _cancel_all()
                     return
 
+                _collect_context(token_result, contexts)
                 if isinstance(token_result, dict):
                     yield _sse_event(token_result, event="tool_call")
                 else:
@@ -302,6 +306,7 @@ async def _chat_events(
                 if result is None:
                     normalized_text = normalize_citation(full_text)
                     trace.output = normalized_text
+                    schedule_faithfulness_check(query, contexts, normalized_text, trace, user_id, session_id)
                     yield _sse_event({
                         "done": True,
                         "response": normalized_text,
@@ -311,6 +316,7 @@ async def _chat_events(
                     await _cancel_all()
                     return
 
+                _collect_context(result, contexts)
                 if isinstance(result, dict):
                     yield _sse_event(result, event="tool_call")
                 else:
@@ -344,6 +350,12 @@ async def _chat_events(
             "session_id": session_id,
         }, event="error")
         await _cancel_all()
+
+
+def _collect_context(item, contexts: list[str]) -> None:
+    """Keep the text of each tool result: it is what the answer must be grounded in."""
+    if isinstance(item, dict) and item.get("type") == "tool_call_result":
+        contexts.append(str(item["result"]))
 
 
 async def _aget_from_iter(iter):
@@ -436,6 +448,7 @@ async def _answer_sync(
     from src.agent.streaming import agent_stream_generator
 
     tokens: list[str] = []
+    contexts: list[str] = []
 
     try:
         async for token in agent_stream_generator(
@@ -449,6 +462,7 @@ async def _answer_sync(
         ):
             if token is None:
                 break
+            _collect_context(token, contexts)
             if isinstance(token, str):
                 tokens.append(token)
     except HTTPException:
@@ -483,4 +497,6 @@ async def _answer_sync(
         },
     )
 
+    schedule_faithfulness_check(
+        body.query, contexts, full_response, trace, current_user.id, body.session_id)
     return full_response

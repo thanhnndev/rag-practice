@@ -42,4 +42,6 @@ Redis 27479, Langfuse 27491.
   Graph edges between documents point from the newer (acting) document to the older one.
 - After changing the parser or chunking, re-ingest, then re-check the golden set and evals.
 - Use `127.0.0.1` for local services: `localhost` stalls Postgres connections on Windows.
+- Each chat request is one trace rooted at `chat` (`RequestTrace`); the background faithfulness check
+  (`src/services/self_check.py`, `SELF_CHECK_ENABLED`) adds one LLM call per retrieved answer.
 - Tracing goes to Langfuse; new pipeline steps should be wrapped with `observe` from `src/core/langfuse_tracing.py`.

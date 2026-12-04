@@ -115,7 +115,13 @@ Precision@1 bằng hit@1 (0,96 khi có rerank).
 không gán nhãn, nên ở đây hit@k và MRR phản ánh tốt hơn.
 
 **Faithfulness, answer relevancy, context precision?**
-Là chỉ số chất lượng câu trả lời và ngữ cảnh (kiểu RAGAS). **Chưa đo** trên hệ thống mới.
+Là chỉ số chất lượng câu trả lời và ngữ cảnh (kiểu RAGAS). Faithfulness đã đo: 0,98 trên 50 câu golden set, và
+được chấm tự động cho từng câu trả lời khi chat. Answer relevancy và context precision **chưa đo**.
+
+**Hệ thống có tự kiểm tra câu trả lời không?**
+Có. Sau khi trả lời xong, một lượt gọi LLM chạy nền đối chiếu câu trả lời với ngữ cảnh đã truy xuất, chấm
+faithfulness (0 / 0,5 / 1) kèm lý do và ghi vào Langfuse. Người dùng không phải chờ. Giới hạn: chỉ ghi nhận,
+không sửa hay chặn câu trả lời; cùng một mô hình vừa trả lời vừa chấm; câu chào hỏi, từ chối không được chấm.
 
 **Golden set tạo thế nào?**
 50 câu: câu ngữ nghĩa do DeepSeek viết từ một Điều cụ thể; câu trích dẫn và sửa đổi tạo theo mẫu từ dữ liệu và
@@ -126,6 +132,12 @@ Là chỉ số chất lượng câu trả lời và ngữ cảnh (kiểu RAGAS).
 **Neo4j dùng làm gì khi đã có vector?**
 Vector không biết "A sửa đổi B". Đồ thị lưu quan hệ giữa văn bản và giữa các Điều, nên khi lấy một Điều đã bị
 sửa, hệ thống kèm luôn nội dung sửa đổi.
+
+**Quan hệ được trích xuất bằng kỹ thuật gì?**
+Graph-augmented retrieval: đồ thị được dựng từ metadata và luật trích xuất theo cấu trúc pháp lý, nên kiểm chứng
+được và không tốn token. Quan hệ giữa văn bản lấy từ metadata của bộ dữ liệu (thu thập từ vbpl.vn); quan hệ giữa
+các Điều do regex đọc câu lệnh "Sửa đổi, bổ sung / Thay thế / Bãi bỏ … điểm, khoản, Điều" ngoài phần trích trong
+ngoặc kép, rồi xác định văn bản bị sửa từ số hiệu, tiêu đề điều hoặc tên văn bản. Không dùng LLM.
 
 **Xử lý văn bản hết hiệu lực?**
 Tình trạng và ngày hiệu lực đi kèm mỗi kết quả; prompt yêu cầu ghi chú khi hết hiệu lực. Câu hỏi "tại thời điểm
@@ -148,7 +160,8 @@ Mã có sẵn đường tắt FAQ, nhưng hiện **chưa nạp dữ liệu FAQ**
 truy xuất.
 
 **Theo dõi hệ thống bằng gì?**
-Langfuse: trace từng lượt gọi mô hình và công cụ, độ trễ, token, phản hồi người dùng.
+Langfuse: mỗi câu hỏi là một trace gốc `chat` gồm định tuyến, truy xuất, gọi mô hình và tự kiểm tra; kèm độ trễ,
+token, điểm faithfulness và phản hồi người dùng.
 
 **Vì sao không fine-tune?**
 Luật thay đổi liên tục: RAG chỉ cần nạp lại dữ liệu và trích dẫn được nguồn.

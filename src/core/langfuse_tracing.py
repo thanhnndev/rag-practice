@@ -37,6 +37,7 @@ __all__ = [
     "observe",
     "score_current_span",
     "score_trace",
+    "score_trace_by_id",
     "shutdown_tracing",
     "span_context",
     "trace_attributes",
@@ -175,6 +176,19 @@ def _score(method: str, name: str, value: float, data_type: str, comment: Option
 def score_trace(name: str, value: float, data_type: str = "NUMERIC", comment: str = None) -> bool:
     """Log an evaluation score to the current trace. Returns True if it was logged."""
     return _score("score_current_trace", name, value, data_type, comment)
+
+
+def score_trace_by_id(trace_id: str, name: str, value: float, comment: Optional[str] = None) -> bool:
+    """Score a trace from outside its context, e.g. from a background check."""
+    if not is_tracing_enabled() or not trace_id:
+        return False
+    try:
+        get_client().create_score(trace_id=trace_id, name=name, value=value, data_type="NUMERIC",
+                                  comment=comment or None)
+        return True
+    except Exception as e:
+        logger.debug("Failed to score %s: %s", name, e)
+        return False
 
 
 def score_current_span(name: str, value: float, data_type: str = "NUMERIC", comment: str = None) -> bool:
