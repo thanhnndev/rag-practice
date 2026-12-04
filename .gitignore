@@ -25,3 +25,6 @@ Thumbs.db
 
 # Local agent settings
 .claude/settings.local.json
+
+# local test databases
+*.db
