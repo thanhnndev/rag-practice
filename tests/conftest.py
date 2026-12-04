@@ -71,11 +71,11 @@ Path.mkdir = _safe_mkdir
 
 import pytest
 from fastapi.testclient import TestClient
-from passlib.context import CryptContext
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
+from src.core.auth import hash_password
 from src.db.database import Base, get_db
 from src.main import app
 from src.db.models import User
@@ -108,10 +108,6 @@ def mock_agent():
 # ---------------------------------------------------------------------------
 
 TEST_DB_PATH = Path(__file__).parent / "test_auth.db"
-
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
-
-
 @pytest.fixture(scope="function")
 def db_engine():
     """Create a fresh engine bound to an in-memory-equivalent SQLite DB per test."""
@@ -176,7 +172,7 @@ def test_user(client, db_session):
     """
     user = User(
         email="testuser@example.com",
-        hashed_password=pwd_context.hash("testpassword123"),
+        hashed_password=hash_password("testpassword123"),
         role="user",
         is_active=True,
     )
@@ -196,7 +192,7 @@ def admin_user(db_session):
     """Create an admin-role user directly in the DB."""
     user = User(
         email="admin@example.com",
-        hashed_password=pwd_context.hash("adminpassword123"),
+        hashed_password=hash_password("adminpassword123"),
         role="admin",
         is_active=True,
     )

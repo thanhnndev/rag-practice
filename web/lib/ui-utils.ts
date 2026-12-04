@@ -1,5 +1,5 @@
 /**
- * Shared UI utility functions for A20-App-036.
+ * Shared UI utility functions for rag-practice.
  * Self-contained — no imports from other app files to avoid circular deps.
  */
 

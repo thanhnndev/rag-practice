@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { verifySessionToken } from "@/lib/auth";
-
-const BACKEND_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:27480";
+import { BACKEND_URL } from "@/lib/backend-url";
 
 export async function GET(request: NextRequest) {
   const token = request.cookies.get("session")?.value;

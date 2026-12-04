@@ -2,14 +2,9 @@
 import secrets
 
 import bcrypt
-from passlib.context import CryptContext
-
+from src.core.auth import hash_password
 from src.core.auth import create_access_token, hash_password
 from src.db.models import ApiKey, ChatMessage, ChatSession, User
-
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
-
-
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
@@ -117,7 +112,7 @@ def test_admin_list_users(client, admin_user, db_session):
     for i in range(3):
         u = User(
             email=f"user{i}@example.com",
-            hashed_password=pwd_context.hash("password123"),
+            hashed_password=hash_password("password123"),
             role="user",
             is_active=True,
         )
@@ -155,7 +150,7 @@ def test_admin_list_users_pagination(client, admin_user, db_session):
     for i in range(5):
         u = User(
             email=f"paginated{i}@example.com",
-            hashed_password=pwd_context.hash("password123"),
+            hashed_password=hash_password("password123"),
             role="user",
             is_active=True,
         )
@@ -280,7 +275,7 @@ def test_admin_update_user_toggle_active(client, admin_user, db_session):
     # Create a user to update
     user = User(
         email="toggle-user@example.com",
-        hashed_password=pwd_context.hash("password123"),
+        hashed_password=hash_password("password123"),
         role="user",
         is_active=True,
     )
@@ -302,7 +297,7 @@ def test_admin_update_user_change_role(client, admin_user, db_session):
 
     user = User(
         email="rolechange@example.com",
-        hashed_password=pwd_context.hash("password123"),
+        hashed_password=hash_password("password123"),
         role="user",
         is_active=True,
     )
@@ -335,7 +330,7 @@ def test_admin_update_user_invalid_role(client, admin_user, db_session):
 
     user = User(
         email="bad-role-user@example.com",
-        hashed_password=pwd_context.hash("password123"),
+        hashed_password=hash_password("password123"),
         role="user",
         is_active=True,
     )
@@ -453,7 +448,7 @@ def test_admin_metrics_reflects_data(client, admin_user, db_session):
     # Add a session and message
     user = User(
         email="metrics-test@example.com",
-        hashed_password=pwd_context.hash("password123"),
+        hashed_password=hash_password("password123"),
         role="user",
         is_active=True,
     )
@@ -711,7 +706,7 @@ def test_admin_can_manage_other_users(client, admin_user, db_session):
     # Create a user via direct DB insertion (simulating another admin or seed)
     other_user = User(
         email="other-user@example.com",
-        hashed_password=pwd_context.hash("password123"),
+        hashed_password=hash_password("password123"),
         role="user",
         is_active=True,
     )

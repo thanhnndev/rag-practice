@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-export const BACKEND_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:27480";
+export { BACKEND_URL } from "@/lib/backend-url";
 
 export async function readBackendError(
   response: Response,

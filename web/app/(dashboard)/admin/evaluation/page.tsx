@@ -17,6 +17,7 @@ import {
 import type {
   EvalExperimentItem,
   EvalRunRequest,
+  EvalDatasetResponse,
 } from "@/lib/admin-api";
 import {
   getEvaluations,
@@ -239,7 +240,7 @@ function ExperimentCard({
       {isRunning && (
         <div className="mt-4 flex items-center gap-2 text-sm text-blue-600 dark:text-blue-400">
           <Loader2 className="h-4 w-4 animate-spin" />
-          <span>Đang xử lý... Nhấn "Làm mới" để cập nhật tiến độ.</span>
+          <span>Đang xử lý... Nhấn &quot;Làm mới&quot; để cập nhật tiến độ.</span>
         </div>
       )}
 
@@ -505,7 +506,7 @@ export default function EvaluationPage() {
 
   const [viewCasesOpen, setViewCasesOpen] = useState(false);
   const [viewCasesDataset, setViewCasesDataset] = useState<string | null>(null);
-  const [viewCasesItems, setViewCasesItems] = useState<any[]>([]);
+  const [viewCasesItems, setViewCasesItems] = useState<EvalDatasetResponse["items"]>([]);
   const [viewCasesLoading, setViewCasesLoading] = useState(false);
 
   const handleViewCases = async (datasetName: string) => {
@@ -650,7 +651,7 @@ export default function EvaluationPage() {
                           #{idx + 1}
                         </span>
                         <span className="text-sm text-on-surface-variant">
-                          {item.expected_output?.reference_doc?.slice(0, 60)}
+                          {String(item.expected_output?.reference_doc ?? "").slice(0, 60)}
                         </span>
                       </div>
                       <div>

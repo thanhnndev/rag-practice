@@ -24,7 +24,6 @@ import {
   Trash2,
 } from "lucide-react";
 import { getMe } from "@/lib/admin-api";
-import { apiLogout } from "@/lib/api/client";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
   Sheet,
@@ -427,7 +426,7 @@ export default function AdminShell({
 
   async function handleLogout() {
     try {
-      await apiLogout();
+      await fetch("/api/auth/logout", { method: "POST" });
     } catch {
       // ignore — redirect anyway
     }

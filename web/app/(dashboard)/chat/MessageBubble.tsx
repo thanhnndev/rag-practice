@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useRef, useState, type ComponentProps } from "react";
 import ReactMarkdown from "react-markdown";
 import { Pencil, User, Bot, BookOpen, Gavel, ExternalLink, FileText } from "lucide-react";
 
@@ -195,7 +195,7 @@ export function MessageBubble({
                 ) : (
                   <ReactMarkdown
                     components={{
-                      code: ({ inline, children, ...props }: any) =>
+                      code: ({ inline, children, ...props }: ComponentProps<"code"> & { inline?: boolean }) =>
                         inline ? (
                           <code
                             className="rounded bg-surface-container-high px-1 py-0.5 text-sm font-mono text-on-surface"

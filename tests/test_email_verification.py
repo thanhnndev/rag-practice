@@ -5,13 +5,8 @@ from datetime import timedelta, datetime, timezone
 from unittest.mock import MagicMock, patch
 
 import pytest
-from passlib.context import CryptContext
-
+from src.core.auth import hash_password
 from src.db.models import User
-
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
-
-
 # ---------------------------------------------------------------------------
 # Fixtures
 # ---------------------------------------------------------------------------
@@ -29,7 +24,7 @@ def seeded_inactive_user(db_session):
     # Use naive datetime for created_at — matches SQLite storage behaviour
     user = User(
         email="inactive@example.com",
-        hashed_password=pwd_context.hash("password123"),
+        hashed_password=hash_password("password123"),
         role="user",
         is_active=False,
         email_verification_token=str(uuid.uuid4()),
@@ -54,7 +49,7 @@ def seeded_active_user(db_session):
     # (it checks token existence before email_verified_at)
     user = User(
         email="active@example.com",
-        hashed_password=pwd_context.hash("password123"),
+        hashed_password=hash_password("password123"),
         role="user",
         is_active=True,
         email_verification_token=str(uuid.uuid4()),  # real token so endpoint finds this user

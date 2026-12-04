@@ -40,10 +40,3 @@ export interface SSEEvent {
   event: string;
   data: Record<string, unknown>;
 }
-
-/** Structured API error envelope */
-export interface ApiError {
-  code?: string;
-  message: string;
-  status?: number;
-}

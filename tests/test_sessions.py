@@ -7,11 +7,11 @@ from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
-from passlib.context import CryptContext
 from sqlalchemy import create_engine, text
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
+from src.core.auth import hash_password
 from src.core.auth import create_access_token
 from src.db.database import Base, get_db
 from src.main import app
@@ -22,9 +22,6 @@ from src.db.models import User, ChatMessage
 # ---------------------------------------------------------------------------
 
 TEST_DB_PATH = Path(__file__).parent / "test_sessions.db"
-
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
-
 # ---------------------------------------------------------------------------
 # Database fixtures (local to this file — fresh DB per test)
 # ---------------------------------------------------------------------------
@@ -85,7 +82,7 @@ def _create_user(db_session, email, password, role="user", is_active=True):
     """Create a User directly in the test DB and return the ORM object."""
     user = User(
         email=email,
-        hashed_password=pwd_context.hash(password),
+        hashed_password=hash_password(password),
         role=role,
         is_active=is_active,
     )

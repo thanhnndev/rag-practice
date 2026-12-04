@@ -645,7 +645,7 @@ export default function TracingPage() {
             </div>
             <div className="flex items-center gap-2">
               <Link
-                href={`${process.env.NEXT_PUBLIC_LANGFUSE_HOST ?? "http://localhost:27491"}/trproject/proj-luat-giao-duc/tracesaces`}
+                href={`${process.env.NEXT_PUBLIC_LANGFUSE_HOST ?? "http://localhost:27491"}/project/proj-luat-giao-duc/traces`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="admin-btn-secondary inline-flex items-center gap-1.5 text-sm"

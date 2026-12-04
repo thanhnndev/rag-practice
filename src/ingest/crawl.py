@@ -1,7 +1,7 @@
 """Collect a small corpus of Vietnamese education law for the local demo.
 
 Source: Hugging Face dataset `th1nhng0/vietnamese-legal-documents` (crawled from vbpl.vn).
-Only the content row groups that are needed get downloaded.
+Downloads are cached by huggingface_hub, so re-runs are fast.
 
     uv run python -m src.ingest.crawl --max-docs 150
 
@@ -16,7 +16,7 @@ import pandas as pd
 import pyarrow.compute as pc
 import pyarrow.parquet as pq
 from bs4 import BeautifulSoup
-from huggingface_hub import HfFileSystem, hf_hub_download
+from huggingface_hub import hf_hub_download
 from markdownify import markdownify
 
 REPO = "th1nhng0/vietnamese-legal-documents"
@@ -56,21 +56,18 @@ def select_candidates(metadata: pd.DataFrame, max_docs: int) -> pd.DataFrame:
 
 
 def fetch_contents(ids: set[str]) -> dict[str, str]:
-    """Return {id: html}, reading only the row groups that contain a requested id."""
-    source = HfFileSystem().open(f"datasets/{REPO}/data/content.parquet")
-    parquet = pq.ParquetFile(source)
+    """Return {id: html}. content.parquet (~785 MB) is downloaded once into the HF cache."""
+    path = hf_hub_download(REPO, "data/content.parquet", repo_type="dataset")
+    parquet = pq.ParquetFile(path)
     wanted = pc.field("id").isin(list(ids))
     contents: dict[str, str] = {}
     for group in range(parquet.num_row_groups):
-        group_ids = parquet.read_row_group(group, columns=["id"]).column("id").to_pylist()
-        if not ids.intersection(map(str, group_ids)):
-            continue
         table = parquet.read_row_group(group, columns=["id", "content_html"]).filter(wanted)
         for row in table.to_pylist():
             contents[str(row["id"])] = row["content_html"] or ""
-        print(f"  row group {group + 1}/{parquet.num_row_groups}: {len(contents)}/{len(ids)} documents")
         if len(contents) == len(ids):
             break
+    print(f"  found content for {len(contents)}/{len(ids)} documents", flush=True)
     return contents
 
 

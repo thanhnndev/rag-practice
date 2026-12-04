@@ -1,14 +1,10 @@
 """Comprehensive auth API tests: register, login, JWT auth, API keys, RBAC."""
-from passlib.context import CryptContext
 from sqlalchemy import text
 
+from src.core.auth import hash_password
 from src.core.auth import create_access_token
 from src.core.config import ACCESS_TOKEN_EXPIRE_MINUTES
 from src.db.models import User
-
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
-
-
 # --- Registration tests ---
 
 def test_register_user(client):
@@ -83,7 +79,7 @@ def test_login_inactive_unverified_user_blocked(client, db_session):
     """Users created by registration cannot log in until email verification activates them."""
     user = User(
         email="pending@example.com",
-        hashed_password=pwd_context.hash("testpassword123"),
+        hashed_password=hash_password("testpassword123"),
         role="user",
         is_active=False,
         email_verification_token="00000000-0000-4000-8000-000000000000",
@@ -211,7 +207,7 @@ def test_admin_endpoint_rejects_user(client, db_session):
     # Create a regular user (not admin)
     user = User(
         email="nonadmin@example.com",
-        hashed_password=pwd_context.hash("regularpass123"),
+        hashed_password=hash_password("regularpass123"),
         role="user",
         is_active=True,
     )

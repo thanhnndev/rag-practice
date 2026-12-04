@@ -16,11 +16,11 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 from fastapi.testclient import TestClient
-from passlib.context import CryptContext
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
+from src.core.auth import hash_password
 from src.core.auth import create_access_token
 from src.db.database import Base, get_db
 from src.main import app
@@ -33,9 +33,6 @@ _ORIGINAL_LIMITER = app.state.limiter
 # ---------------------------------------------------------------------------
 
 TEST_DB_PATH = Path(__file__).parent / "test_chat.db"
-
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
-
 # ---------------------------------------------------------------------------
 # Database fixtures (local to this file — fresh DB per test)
 # ---------------------------------------------------------------------------
@@ -98,7 +95,7 @@ def _create_user(db_session, email, password, role="user", is_active=True):
     from src.db.models import User
     user = User(
         email=email,
-        hashed_password=pwd_context.hash(password),
+        hashed_password=hash_password(password),
         role=role,
         is_active=is_active,
     )

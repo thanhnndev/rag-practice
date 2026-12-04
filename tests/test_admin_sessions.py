@@ -2,13 +2,9 @@
 from datetime import datetime, timezone
 
 import bcrypt
-from passlib.context import CryptContext
-
+from src.core.auth import hash_password
 from src.core.auth import create_access_token
 from src.db.models import ChatMessage, ChatSession, MessageRole, User
-
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
-
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
@@ -34,7 +30,7 @@ def test_admin_list_sessions_200(client, db_session, admin_user):
     # Create a target user and their sessions
     target_user = User(
         email="target@example.com",
-        hashed_password=pwd_context.hash("password123"),
+        hashed_password=hash_password("password123"),
         role="user",
         is_active=True,
     )
@@ -91,13 +87,13 @@ def test_admin_list_all_sessions_200(client, db_session, admin_user):
     """Admin can list all users' sessions (global) with correct totals per row."""
     u1 = User(
         email="all-a@example.com",
-        hashed_password=pwd_context.hash("password123"),
+        hashed_password=hash_password("password123"),
         role="user",
         is_active=True,
     )
     u2 = User(
         email="all-b@example.com",
-        hashed_password=pwd_context.hash("password123"),
+        hashed_password=hash_password("password123"),
         role="user",
         is_active=True,
     )
@@ -145,7 +141,7 @@ def test_admin_list_all_sessions_search_by_email(client, db_session, admin_user)
     """Global list search filters by owner email."""
     u = User(
         email="searchme_unique@example.com",
-        hashed_password=pwd_context.hash("password123"),
+        hashed_password=hash_password("password123"),
         role="user",
         is_active=True,
     )
@@ -181,7 +177,7 @@ def test_admin_list_sessions_pagination(client, db_session, admin_user):
     """List endpoint respects skip/limit and returns correct total."""
     user = User(
         email="paginated@example.com",
-        hashed_password=pwd_context.hash("password123"),
+        hashed_password=hash_password("password123"),
         role="user",
         is_active=True,
     )
@@ -212,7 +208,7 @@ def test_admin_list_sessions_empty_user(client, db_session, admin_user):
     """List returns empty list for user with no sessions."""
     user = User(
         email="empty@example.com",
-        hashed_password=pwd_context.hash("password123"),
+        hashed_password=hash_password("password123"),
         role="user",
         is_active=True,
     )
@@ -235,7 +231,7 @@ def test_admin_get_session_detail_200(client, db_session, admin_user):
     """Admin can get session detail with token counts."""
     user = User(
         email="detail@example.com",
-        hashed_password=pwd_context.hash("password123"),
+        hashed_password=hash_password("password123"),
         role="user",
         is_active=True,
     )
@@ -290,7 +286,7 @@ def test_admin_get_messages_200(client, db_session, admin_user):
     """Admin can get full message thread with token fields."""
     user = User(
         email="msgs@example.com",
-        hashed_password=pwd_context.hash("password123"),
+        hashed_password=hash_password("password123"),
         role="user",
         is_active=True,
     )

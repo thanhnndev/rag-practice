@@ -1,10 +1,6 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { jwtVerify } from "jose";
-
-const JWT_SECRET = new TextEncoder().encode(
-  process.env.JWT_SECRET_KEY || "dev-secret-change-in-production"
-);
+import { verifySessionToken } from "@/lib/auth";
 
 const PUBLIC_PATHS = [
   "/",
@@ -35,17 +31,6 @@ export async function proxy(request: NextRequest) {
     return redirectToLogin(request, pathname);
   }
 
-  // Verify JWT using jose with HS256 algorithm constraint
-  try {
-    await jwtVerify(sessionCookie.value, JWT_SECRET, {
-      algorithms: ["HS256"],
-    });
-  } catch {
-    return redirectToLogin(request, pathname);
-  }
-
-  // Verify session token (reused from lib/auth for payload extraction)
-  const { verifySessionToken } = await import("@/lib/auth");
   const payload = await verifySessionToken(sessionCookie.value);
 
   if (!payload) {

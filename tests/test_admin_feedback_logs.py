@@ -4,13 +4,9 @@ import os
 import tempfile
 
 import bcrypt
-from passlib.context import CryptContext
-
+from src.core.auth import hash_password
 from src.core.auth import create_access_token
 from src.db.models import ChatMessage, ChatSession, MessageRole, User
-
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
-
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
@@ -36,7 +32,7 @@ def test_admin_list_feedback_200(client, db_session, admin_user):
     # Create a user with feedback messages
     user = User(
         email="feedback_user@example.com",
-        hashed_password=pwd_context.hash("password123"),
+        hashed_password=hash_password("password123"),
         role="user",
         is_active=True,
     )
@@ -80,7 +76,7 @@ def test_admin_list_feedback_search_matches_feedback_text(client, db_session, ad
     """Search also matches feedback_text (user comment)."""
     user = User(
         email="ft_search_user@example.com",
-        hashed_password=pwd_context.hash("password123"),
+        hashed_password=hash_password("password123"),
         role="user",
         is_active=True,
     )
@@ -117,7 +113,7 @@ def test_admin_list_feedback_filter_by_value(client, db_session, admin_user):
     """Feedback filter returns only matching thumbs-up or thumbs-down messages."""
     user = User(
         email="filter_user@example.com",
-        hashed_password=pwd_context.hash("password123"),
+        hashed_password=hash_password("password123"),
         role="user",
         is_active=True,
     )
@@ -159,7 +155,7 @@ def test_admin_list_feedback_search(client, db_session, admin_user):
     """Search filter returns only messages with matching content substring."""
     user = User(
         email="search_user@example.com",
-        hashed_password=pwd_context.hash("password123"),
+        hashed_password=hash_password("password123"),
         role="user",
         is_active=True,
     )
@@ -191,7 +187,7 @@ def test_admin_list_feedback_pagination(client, db_session, admin_user):
     """Pagination with skip/limit works correctly with accurate total."""
     user = User(
         email="paged_user@example.com",
-        hashed_password=pwd_context.hash("password123"),
+        hashed_password=hash_password("password123"),
         role="user",
         is_active=True,
     )
@@ -226,7 +222,7 @@ def test_admin_list_feedback_empty(client, db_session, admin_user):
     """Returns empty list with total=0 when no feedback exists."""
     user = User(
         email="nofeedback@example.com",
-        hashed_password=pwd_context.hash("password123"),
+        hashed_password=hash_password("password123"),
         role="user",
         is_active=True,
     )
