@@ -23,7 +23,7 @@ from src.agent.agent import create_agent
 from src.agent.streaming import agent_stream_generator
 from src.api.chat_router import _agent_routing, _traced_route
 from src.core import config
-from src.core.langfuse_tracing import new_trace_id, score_trace, shutdown_tracing, span_context
+from src.core.langfuse_tracing import RequestTrace, score_trace, shutdown_tracing
 from src.core.llm import completion_options, provider_settings
 from src.eval.golden_set import GOLDEN_PATH
 
@@ -47,20 +47,25 @@ Câu trả lời cần chấm:
 
 async def ask(question: str) -> tuple[str, str, str | None]:
     """Answer one question exactly like the chat endpoint: (answer, retrieved context, trace id)."""
-    trace_id = new_trace_id()
-    response, intent, confidence = await _traced_route(question, False, "eval", None, trace_id)
-    if response:
-        return response, "", trace_id
-    tokens, context = [], []
-    async for item in agent_stream_generator(
-        agent=create_agent(), user_input=question, session_id=None, db=None, user_id="eval",
-        trace_id=trace_id, **_agent_routing(intent, confidence),
-    ):
-        if isinstance(item, str):
-            tokens.append(item)
-        elif isinstance(item, dict) and item.get("type") == "tool_call_result":
-            context.append(str(item["result"]))
-    return "".join(tokens), "\n".join(context), trace_id
+    trace = RequestTrace("chat", input=question, user_id="eval")
+    try:
+        response, intent, confidence = await _traced_route(question, False, "eval", None, trace)
+        if response:
+            trace.output = response
+            return response, "", trace.trace_id
+        tokens, context = [], []
+        async for item in agent_stream_generator(
+            agent=create_agent(), user_input=question, session_id=None, db=None, user_id="eval",
+            trace_context=trace.context, **_agent_routing(intent, confidence),
+        ):
+            if isinstance(item, str):
+                tokens.append(item)
+            elif isinstance(item, dict) and item.get("type") == "tool_call_result":
+                context.append(str(item["result"]))
+        trace.output = "".join(tokens)
+        return trace.output, "\n".join(context), trace.trace_id
+    finally:
+        trace.end()
 
 
 def judge(client: OpenAI, case: dict, answer: str, context: str) -> dict:
@@ -126,8 +131,7 @@ async def run(limit: int | None, delay: float) -> None:
         started = time.perf_counter()
         row = {"id": case["id"], "type": case["type"], "question": case["question"]}
         try:
-            async with span_context("eval_case", input=case["question"], metadata={"case": case["id"]}):
-                answer, context, trace_id = await asyncio.wait_for(ask(case["question"]), 150)
+            answer, context, trace_id = await asyncio.wait_for(ask(case["question"]), 150)
             row["seconds"] = round(time.perf_counter() - started, 1)
             row.update(checks(case, answer, context))
             row.update(await asyncio.to_thread(judge, client, case, answer, context))

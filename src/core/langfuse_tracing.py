@@ -19,6 +19,7 @@ from contextlib import asynccontextmanager, nullcontext
 from typing import Any, AsyncGenerator, Optional
 
 from langfuse import get_client, observe, propagate_attributes
+from opentelemetry import context as otel_context
 
 from src.core.config import LANGFUSE_ENABLED
 
@@ -30,8 +31,8 @@ __all__ = [
     "get_trace_id",
     "init_tracing",
     "inject_retrieval_metadata",
+    "RequestTrace",
     "is_tracing_enabled",
-    "new_trace_id",
     "record_generation",
     "observe",
     "score_current_span",
@@ -91,14 +92,45 @@ def get_trace_id() -> Optional[str]:
         return None
 
 
-def new_trace_id() -> Optional[str]:
-    """Id shared by the spans of one request that are opened separately (routing, agent)."""
-    if not is_tracing_enabled():
-        return None
-    try:
-        return get_client().create_trace_id()
-    except Exception:
-        return None
+class RequestTrace:
+    """Root observation of one request; every step of the request nests under it.
+
+    The root is not made "current": a streaming response is pulled from several tasks, so
+    child spans are attached explicitly through ``context``. Call ``end()`` exactly once.
+    """
+
+    def __init__(self, name: str, input: Any = None, user_id: Optional[str] = None,
+                 session_id: Optional[str] = None):
+        self.output: Any = None
+        self.trace_id: Optional[str] = None
+        self.context: Optional[dict] = None
+        self._span: Any = None
+        if not is_tracing_enabled():
+            return
+        try:
+            # Start from an empty context: the web server may have its own span open that is
+            # never exported to Langfuse, which would leave the root pointing at a missing parent.
+            token = otel_context.attach(otel_context.Context())
+            try:
+                with trace_attributes(user_id=user_id, session_id=session_id, trace_name=name):
+                    self._span = get_client().start_observation(name=name, as_type="chain", input=input)
+            finally:
+                otel_context.detach(token)
+            self.trace_id = self._span.trace_id
+            self.context = {"trace_id": self._span.trace_id, "parent_span_id": self._span.id}
+        except Exception as exc:
+            logger.debug("Failed to start request trace: %s", exc)
+            self._span = None
+
+    def end(self) -> None:
+        if self._span is None:
+            return
+        try:
+            self._span.update(output=self.output)
+            self._span.end()
+        except Exception as exc:
+            logger.debug("Failed to end request trace: %s", exc)
+        self._span = None
 
 
 def record_generation(**kwargs) -> None:
@@ -156,7 +188,7 @@ async def span_context(
     input: Any = None,
     as_type: str = "span",
     metadata: dict = None,
-    trace_id: Optional[str] = None,
+    trace_context: Optional[dict] = None,
 ) -> AsyncGenerator:
     """Async context manager for creating nested Langfuse spans.
 
@@ -173,7 +205,7 @@ async def span_context(
         try:
             manager = get_client().start_as_current_observation(
                 name=name, as_type=as_type, input=input, metadata=metadata,
-                **({"trace_context": {"trace_id": trace_id}} if trace_id else {}),
+                **({"trace_context": trace_context} if trace_context else {}),
             )
             span = manager.__enter__()
         except Exception as e:

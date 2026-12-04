@@ -471,7 +471,7 @@ async def agent_stream_generator(
     pre_routed: Optional[dict] = None,
     use_tools: bool = True,
     run_info: Optional[dict] = None,
-    trace_id: Optional[str] = None,
+    trace_context: Optional[dict] = None,
 ) -> AsyncGenerator[Optional[StreamItem], None]:
     """Run one chat turn and yield its tokens and tool events, then ``None``.
 
@@ -485,7 +485,7 @@ async def agent_stream_generator(
         try:
             with trace_attributes(user_id=user_id, session_id=session_id, trace_name="chat"):
                 async with span_context("agent_stream", input=user_input, as_type="chain",
-                                        trace_id=trace_id) as span:
+                                        trace_context=trace_context) as span:
                     if run_info is not None:
                         run_info["trace_id"] = get_trace_id()
                     await _run_turn(

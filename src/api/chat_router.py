@@ -25,7 +25,7 @@ from sqlalchemy.orm import Session
 from src.agent.sessions import add_message
 from src.core.auth import get_current_active_user
 from src.core.guardrails import normalize_citation
-from src.core.langfuse_tracing import get_trace_id, new_trace_id, span_context, trace_attributes
+from src.core.langfuse_tracing import RequestTrace, span_context, trace_attributes
 from src.db.database import get_db
 from src.db.models import User
 
@@ -76,11 +76,11 @@ async def _handle_route(query: str, has_context: bool) -> tuple[str, str, float]
 
 
 async def _traced_route(
-    query: str, has_context: bool, user_id: str, session_id: Optional[str], trace_id: Optional[str],
+    query: str, has_context: bool, user_id: str, session_id: Optional[str], trace: RequestTrace,
 ) -> tuple[str, str, float]:
-    """Input guard result and routing, recorded as the first step of the request's trace."""
+    """Routing, recorded as the first step of the request's trace."""
     with trace_attributes(user_id=user_id, session_id=session_id, trace_name="chat"):
-        async with span_context("guardrail_and_routing", input=query, trace_id=trace_id) as span:
+        async with span_context("guardrail_and_routing", input=query, trace_context=trace.context) as span:
             response, intent, confidence = await _handle_route(query, has_context=has_context)
             span.update(output={"intent": intent, "confidence": confidence,
                                 "answered_by_router": bool(response)})
@@ -120,7 +120,7 @@ async def _yield_direct_response(
         "done": True,
         "response": normalize_citation(response),
         "session_id": session_id,
-        "trace_id": trace_id or get_trace_id(),
+        "trace_id": trace_id,
     }, event="done")
 
 
@@ -145,6 +145,22 @@ async def _stream_event_generator(
     user_id: str,
     db: Session,
 ) -> str:
+    """Stream one chat request as SSE events, traced as a single Langfuse trace."""
+    trace = RequestTrace("chat", input=query, user_id=user_id, session_id=session_id)
+    try:
+        async for event in _chat_events(query, session_id, user_id, db, trace):
+            yield event
+    finally:
+        trace.end()
+
+
+async def _chat_events(
+    query: str,
+    session_id: Optional[str],
+    user_id: str,
+    db: Session,
+    trace: RequestTrace,
+) -> str:
     """Async generator that yields SSE-formatted strings for each token.
 
     Emits heartbeat ping events every 10 seconds via a dedicated background
@@ -158,12 +174,13 @@ async def _stream_event_generator(
 
     if check_prompt_injection(query):
         warning = get_injection_warning(query)
+        trace.output = warning
         yield _sse_event({"token": warning, "intent": "injection_blocked"}, event="token")
         yield _sse_event({
             "done": True,
             "response": warning,
             "session_id": session_id,
-            "trace_id": get_trace_id(),
+            "trace_id": trace.trace_id,
         }, event="done")
         return
 
@@ -171,11 +188,11 @@ async def _stream_event_generator(
     # keeps proxies and the browser from treating cold-start routing as silence.
     yield _sse_event({"type": "ping", "stage": "routing"}, event="ping")
 
-    trace_id = new_trace_id()
-    response, intent, confidence = await _traced_route(query, has_context, user_id, session_id, trace_id)
+    response, intent, confidence = await _traced_route(query, has_context, user_id, session_id, trace)
 
     if response:
-        async for event in _yield_direct_response(response, intent, session_id, db, trace_id):
+        trace.output = response
+        async for event in _yield_direct_response(response, intent, session_id, db, trace.trace_id):
             yield event
         return
 
@@ -209,7 +226,7 @@ async def _stream_event_generator(
             user_id=user_id,
             run_info=run_info,
             **routing,
-            **({"trace_id": trace_id} if trace_id else {}),
+            trace_context=trace.context,
         ):
             yield token
 
@@ -257,6 +274,7 @@ async def _stream_event_generator(
                 # Stream termination check must come before heartbeat restart
                 if token_result is None:
                     normalized_text = normalize_citation(full_text)
+                    trace.output = normalized_text
                     yield _sse_event({
                         "done": True,
                         "response": normalized_text,
@@ -283,6 +301,7 @@ async def _stream_event_generator(
                 token_task.cancel()
                 if result is None:
                     normalized_text = normalize_citation(full_text)
+                    trace.output = normalized_text
                     yield _sse_event({
                         "done": True,
                         "response": normalized_text,
@@ -396,12 +415,22 @@ async def chat_sync(
             session_id=body.session_id,
         )
 
-    trace_id = new_trace_id()
+    trace = RequestTrace("chat", input=body.query, user_id=current_user.id, session_id=body.session_id)
+    try:
+        response = await _answer_sync(body, current_user, db, has_context, trace)
+        trace.output = response
+    finally:
+        trace.end()
+    return ChatResponse(response=response, session_id=body.session_id)
+
+
+async def _answer_sync(
+    body: ChatRequest, current_user: User, db: Session, has_context: bool, trace: RequestTrace,
+) -> str:
     response, intent, confidence = await _traced_route(
-        body.query, has_context, current_user.id, body.session_id, trace_id)
-    
+        body.query, has_context, current_user.id, body.session_id, trace)
     if response:
-        return ChatResponse(response=response, session_id=body.session_id)
+        return response
 
     from src.agent.agent import create_agent
     from src.agent.streaming import agent_stream_generator
@@ -416,7 +445,7 @@ async def chat_sync(
             db=db,
             user_id=current_user.id,
             **_agent_routing(intent, confidence),
-            **({"trace_id": trace_id} if trace_id else {}),
+            trace_context=trace.context,
         ):
             if token is None:
                 break
@@ -454,7 +483,4 @@ async def chat_sync(
         },
     )
 
-    return ChatResponse(
-        response=full_response,
-        session_id=body.session_id,
-    )
+    return full_response

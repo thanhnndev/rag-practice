@@ -132,23 +132,6 @@ export default function Home() {
                 Tìm hiểu thêm
               </Link>
             </div>
-            <div className="mt-8 flex flex-col gap-4 border-t border-outline-variant/30 pt-8 sm:flex-row sm:items-center">
-              <div className="flex -space-x-4">
-                {["GV", "CB", "QL"].map((initial) => (
-                  <div
-                    key={initial}
-                    className="flex size-12 items-center justify-center overflow-hidden rounded-full border-2 border-surface bg-surface-variant text-xs font-bold text-primary-deep shadow-sm"
-                  >
-                    {initial}
-                  </div>
-                ))}
-              </div>
-              <p className="text-sm font-medium text-on-surface-variant">
-                Được tin dùng bởi hơn{" "}
-                <span className="font-bold text-primary-deep">5,000+</span>{" "}
-                giảng viên và cán bộ quản lý giáo dục.
-              </p>
-            </div>
           </div>
 
           {/* Hero glass card — template */}

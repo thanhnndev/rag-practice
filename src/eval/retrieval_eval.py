@@ -9,6 +9,7 @@ import json
 import sys
 import time
 
+from src.core.langfuse_tracing import observe, shutdown_tracing
 from src.eval.golden_set import GOLDEN_PATH
 from src.services import legal_retrieval as lr
 from src.services.embedder import get_embedder
@@ -55,6 +56,12 @@ def metrics(ranks: list[int | None]) -> dict:
     }
 
 
+@observe(name="retrieval_eval_case")
+def run_case(strategy: str, question: str) -> list[dict]:
+    """One trace per case and strategy, instead of one per retrieval step."""
+    return SEARCH[strategy](question)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--strategies", nargs="+", default=STRATEGIES, choices=STRATEGIES)
@@ -71,11 +78,12 @@ def main() -> None:
         for case in cases:
             if strategy == "rerank":
                 time.sleep(args.rerank_delay)
-            hits = SEARCH[strategy](case["question"])
+            hits = run_case(strategy, case["question"])
             reranked += any("rerank_score" in h for h in hits)
             ranks[strategy][case["id"]] = first_rank(hits, case["expected"])
         print(strategy, metrics(list(ranks[strategy].values())), flush=True)
 
+    shutdown_tracing()
     types = sorted({c["type"] for c in cases})
     lines = ["# Đánh giá retrieval", "",
              f"{len(cases)} câu hỏi có đáp án (cấp Điều), top {TOP_K}.", "",
