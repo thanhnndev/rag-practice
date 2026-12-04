@@ -65,7 +65,7 @@ class CacheManager:
         self.redis_available = False
         
         redis_host = redis_host or os.getenv("REDIS_HOST", "localhost")
-        redis_port = redis_port if redis_port is not None else int(os.getenv("REDIS_PORT", "6379"))
+        redis_port = redis_port if redis_port is not None else int(os.getenv("REDIS_PORT", "27479"))
         redis_db = redis_db if redis_db is not None else int(os.getenv("REDIS_DB", "0"))
         redis_password = os.getenv("REDIS_PASSWORD") or None
         redis_ssl = os.getenv("REDIS_SSL", "False").lower() in ("true", "1", "yes")

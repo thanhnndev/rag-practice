@@ -26,6 +26,7 @@ from sqlalchemy.orm import Session
 
 from .sessions import get_messages, add_message
 from .tools import get_tool_schemas, async_execute_tool, _sanitize_search_query
+from src.core.llm import completion_options
 from src.core.config import LANGFUSE_ENABLED
 from src.core.guardrails import normalize_citation
 from src.core.langfuse_tracing import (
@@ -371,6 +372,7 @@ async def agent_stream_generator(
                 "stream": True,
                 "temperature": 0.5,
             }
+            request_kwargs.update(completion_options(request_kwargs["model"]))
             response = await client.async_client.chat.completions.create(**request_kwargs)
 
             tool_calls_accum = {}

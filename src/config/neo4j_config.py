@@ -15,9 +15,9 @@ class Neo4jConfig:
     """Configuration class for Neo4j database connection"""
     
     # Connection settings
-    URI: str = os.getenv("NEO4J_URI", "bolt://localhost:7687")
+    URI: str = os.getenv("NEO4J_URI", "bolt://localhost:27487")
     USERNAME: str = os.getenv("NEO4J_USERNAME", "neo4j")
-    PASSWORD: str = os.getenv("NEO4J_PASSWORD", "")
+    PASSWORD: str = os.getenv("NEO4J_PASSWORD", "neo4j12345")
     
     # Connection pool settings — tuned for 100+ concurrent users
     MAX_CONNECTION_LIFETIME: int = int(os.getenv("NEO4J_MAX_CONNECTION_LIFETIME", "1800"))  # 30 min (faster rotation prevents stale connections)

@@ -18,7 +18,6 @@ from src.api.auth_router import router as auth_router
 from src.api.sessions_router import router as sessions_router
 from src.api.chat_router import router as chat_router
 from src.api.admin_router import router as admin_router
-from src.api.eval_router import router as eval_router
 from src.api.audit_router import router as audit_router
 from src.api.health_router import router as health_router
 from src.api.tools_router import router as tools_router
@@ -223,4 +222,3 @@ app.include_router(audit_router)
 app.include_router(health_router)
 app.include_router(tools_router)
 app.include_router(compat_router)
-app.include_router(eval_router)

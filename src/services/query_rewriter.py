@@ -2,28 +2,20 @@ import os
 import re
 from typing import Optional
 from openai import OpenAI, AsyncOpenAI
+from src.core.llm import provider_settings, completion_options
 from src.core.logging import get_logger
 
 logger = get_logger(component="query_rewriter")
 
 class QueryRewriter:
     def __init__(self, model=None):
-        from src.core.config import OPENAI_API_KEY, DASHSCOPE_API_KEY, DASHSCOPE_ENDPOINT, DEFAULT_MODEL
+        from src.core.config import DEFAULT_MODEL
         self.model = model or DEFAULT_MODEL
-        
-        if "gpt" in self.model.lower():
-            self.client = OpenAI(api_key=OPENAI_API_KEY or "dummy")
-            self.async_client = AsyncOpenAI(api_key=OPENAI_API_KEY or "dummy")
-        else:
-            self.client = OpenAI(
-                api_key=DASHSCOPE_API_KEY or "dummy",
-                base_url=DASHSCOPE_ENDPOINT
-            )
-            self.async_client = AsyncOpenAI(
-                api_key=DASHSCOPE_API_KEY or "dummy",
-                base_url=DASHSCOPE_ENDPOINT
-            )
-        
+        settings = provider_settings(self.model)
+        settings["api_key"] = settings["api_key"] or "dummy"
+        self.client = OpenAI(**settings)
+        self.async_client = AsyncOpenAI(**settings)
+
         # Dictionary đồng nghĩa pháp lý (~ROI cao)
         self.synonym_dict = {
             "thành lập": ["thành lập", "mở", "thành lập mới"],
@@ -126,6 +118,7 @@ Kết quả:"""
         try:
             response = self.client.chat.completions.create(
                 model=self.model,
+                **completion_options(self.model),
                 messages=[{"role": "user", "content": prompt}],
                 temperature=0.2,
                 max_tokens=100
@@ -156,6 +149,7 @@ Câu hỏi: {query}
         try:
             response = self.client.chat.completions.create(
                 model=self.model,
+                **completion_options(self.model),
                 messages=[{"role": "user", "content": prompt}],
                 temperature=0.3,
                 max_tokens=200
@@ -178,6 +172,7 @@ Kết quả:"""
         try:
             response = self.client.chat.completions.create(
                 model=self.model,
+                **completion_options(self.model),
                 messages=[{"role": "user", "content": prompt}],
                 temperature=0.1,
                 max_tokens=100
@@ -204,6 +199,7 @@ Kết quả:"""
         try:
             response = await self.async_client.chat.completions.create(
                 model=self.model,
+                **completion_options(self.model),
                 messages=[{"role": "user", "content": prompt}],
                 temperature=0.2,
                 max_tokens=100

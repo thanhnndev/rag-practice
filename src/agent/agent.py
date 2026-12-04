@@ -1,7 +1,8 @@
 import os
 import json
 import logging
-from src.core.config import LOG_LEVEL, DASHSCOPE_API_KEY, DASHSCOPE_ENDPOINT, QWEN_MODEL, DEFAULT_MODEL, OPENAI_API_KEY, LANGFUSE_ENABLED
+from src.core.config import LOG_LEVEL, DEFAULT_MODEL, LANGFUSE_ENABLED
+from src.core.llm import provider_settings, completion_options
 from src.core.langfuse_tracing import observe, get_current_span
 from .tools import get_tool_schemas, execute_tool
 
@@ -84,24 +85,12 @@ class LegalAgent:
         # Use DEFAULT_MODEL (env) if no model provided
         self.model = model or DEFAULT_MODEL
 
-        if "gpt" in self.model.lower():
-            if not OPENAI_API_KEY:
-                raise ValueError("OPENAI_API_KEY is not configured for GPT model.")
-            self.client = OpenAI(api_key=OPENAI_API_KEY)
-            self.async_client = AsyncOpenAI(api_key=OPENAI_API_KEY)
-            logger.info(f"Initialized LegalAgent with OpenAI model: {self.model}")
-        else:
-            if not DASHSCOPE_API_KEY:
-                raise ValueError("DASHSCOPE_API_KEY is not configured for Qwen model.")
-            self.client = OpenAI(
-                api_key=DASHSCOPE_API_KEY,
-                base_url=DASHSCOPE_ENDPOINT
-            )
-            self.async_client = AsyncOpenAI(
-                api_key=DASHSCOPE_API_KEY,
-                base_url=DASHSCOPE_ENDPOINT
-            )
-            logger.info(f"Initialized LegalAgent with DashScope model: {self.model}")
+        settings = provider_settings(self.model)
+        if not settings["api_key"]:
+            raise ValueError(f"API key is not configured for model {self.model}.")
+        self.client = OpenAI(**settings)
+        self.async_client = AsyncOpenAI(**settings)
+        logger.info(f"Initialized LegalAgent with model: {self.model}")
 
         self.system_prompt = SYSTEM_PROMPT
 
@@ -122,6 +111,7 @@ class LegalAgent:
 
             response = self.client.chat.completions.create(
                 model=self.model,
+                **completion_options(self.model),
                 tools=tools,
                 messages=messages,
                 temperature=0.5,
@@ -137,6 +127,7 @@ class LegalAgent:
                     response_prompt_added = True
                 stream = self.client.chat.completions.create(
                     model=self.model,
+                    **completion_options(self.model),
                     messages=messages,
                     stream=True,
                     temperature=0.5,
@@ -200,6 +191,7 @@ class LegalAgent:
 
             response = self.client.chat.completions.create(
                 model=self.model,
+                **completion_options(self.model),
                 tools=tools,
                 messages=messages,
                 temperature=0.5,
@@ -214,6 +206,7 @@ class LegalAgent:
                     messages.append({"role": "system", "content": RESPONSE_PROMPT})
                     response = self.client.chat.completions.create(
                         model=self.model,
+                        **completion_options(self.model),
                         messages=messages,
                         temperature=0.5,
                     )

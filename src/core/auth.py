@@ -6,8 +6,8 @@ from typing import Optional
 
 from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import OAuth2PasswordBearer
+import bcrypt
 from jose import jwt, JWTError
-from passlib.context import CryptContext
 from sqlalchemy.orm import Session
 
 from src.core.config import JWT_SECRET_KEY, JWT_ALGORITHM, ACCESS_TOKEN_EXPIRE_MINUTES
@@ -17,7 +17,8 @@ from src.db.models import User, ApiKey, UserRole
 logger = logging.getLogger(__name__)
 
 # --- Password hashing (bcrypt via passlib) ---
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+# bcrypt only uses the first 72 bytes; bcrypt>=5 rejects longer input instead of truncating.
+BCRYPT_MAX_BYTES = 72
 
 # --- API key hashing (SHA-256 for high-entropy keys) ---
 # bcrypt is designed for low-entropy passwords; API keys have 256+ bits
@@ -35,13 +36,16 @@ api_key_scheme = OAuth2PasswordBearer(
 
 
 def hash_password(password: str) -> str:
-    """Hash a plaintext password using bcrypt via passlib."""
-    return pwd_context.hash(password)
+    """Hash a plaintext password using bcrypt."""
+    return bcrypt.hashpw(password.encode("utf-8")[:BCRYPT_MAX_BYTES], bcrypt.gensalt()).decode("ascii")
 
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
     """Verify a plaintext password against a bcrypt hash."""
-    return pwd_context.verify(plain_password, hashed_password)
+    try:
+        return bcrypt.checkpw(plain_password.encode("utf-8")[:BCRYPT_MAX_BYTES], hashed_password.encode("ascii"))
+    except ValueError:
+        return False
 
 
 def create_access_token(

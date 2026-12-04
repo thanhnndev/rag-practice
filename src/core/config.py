@@ -17,7 +17,9 @@ OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "")
 DASHSCOPE_API_KEY = os.getenv("DASHSCOPE_API_KEY", "")
 DASHSCOPE_ENDPOINT = os.getenv("DASHSCOPE_ENDPOINT", "https://dashscope-intl.aliyuncs.com/compatible-mode/v1")
 QWEN_MODEL = os.getenv("QWEN_MODEL", "qwen-max")
-DEFAULT_MODEL = os.getenv("DEFAULT_MODEL", "gpt-4o")
+DEFAULT_MODEL = os.getenv("DEFAULT_MODEL", "deepseek-flash")
+DEEPSEEK_API_KEY = os.getenv("DEEPSEEK_API_KEY", "")
+DEEPSEEK_ENDPOINT = os.getenv("DEEPSEEK_ENDPOINT", "https://api.deepseek.com")
 LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO")
 FASTAPI_HOST = os.getenv("FASTAPI_HOST", "27480")
 FAQ_SHORTCUT_THRESHOLD = float(os.getenv("FAQ_SHORTCUT_THRESHOLD", "0.82"))
@@ -27,12 +29,12 @@ DASHSCOPE_RERANKER = os.getenv("DASHSCOPE_RERANKER", "qwen3-rerank")
 
 def get_db_url() -> str:
     db_user = os.getenv("POSTGRES_USER", "postgres")
-    db_pwd = os.getenv("POSTGRES_PASSWORD", "")
+    db_pwd = os.getenv("POSTGRES_PASSWORD", "postgres")
     
     # Kiểm tra xem có đang chạy trong Docker container không
     is_docker = os.getenv("IS_DOCKER", "False").lower() in ("true", "1", "yes")
     default_host = "db" if is_docker else "localhost"
-    default_port = "5432" if is_docker else "5432"
+    default_port = "5432" if is_docker else "27438"
     
     db_host = os.getenv("POSTGRES_HOST", default_host)
     db_port = os.getenv("POSTGRES_PORT", default_port)
@@ -76,7 +78,7 @@ RATE_LIMIT_PER_KEY = os.getenv("RATE_LIMIT_PER_KEY", "30/minute")
 RATE_LIMIT_GLOBAL = os.getenv("RATE_LIMIT_GLOBAL", "100/minute")
 
 # --- Qdrant Configuration ---
-QDRANT_HOST = os.getenv("QDRANT_HOST", "")
+QDRANT_HOST = os.getenv("QDRANT_HOST", "http://localhost:27453")
 QDRANT_PORT = int(os.getenv("QDRANT_PORT", "27453"))
 QDRANT_CLUSTER_ENDPOINT = os.getenv("QDRANT_CLUSTER_ENDPOINT", "")
 QDRANT_COLLECTION = os.getenv("QDRANT_COLLECTION", "legal_docs_openai")
@@ -102,9 +104,9 @@ PRELOAD_MODELS = _env_bool("PRELOAD_MODELS", default=False)
 MODEL_PRELOAD_REQUIRED = _env_bool("MODEL_PRELOAD_REQUIRED", default=False)
 
 # --- Neo4j Configuration for GraphRAG ---
-NEO4J_URI = os.getenv("NEO4J_URI", "bolt://localhost:7687")
+NEO4J_URI = os.getenv("NEO4J_URI", "bolt://localhost:27487")
 NEO4J_USERNAME = os.getenv("NEO4J_USERNAME", "neo4j")
-NEO4J_PASSWORD = os.getenv("NEO4J_PASSWORD", "")
+NEO4J_PASSWORD = os.getenv("NEO4J_PASSWORD", "neo4j12345")
 NEO4J_DATABASE = os.getenv("NEO4J_DATABASE", "neo4j")
 NEO4J_MAX_CONNECTION_LIFETIME = int(os.getenv("NEO4J_MAX_CONNECTION_LIFETIME", "3600"))  # 1 hour
 NEO4J_MAX_CONNECTION_POOL_SIZE = int(os.getenv("NEO4J_MAX_CONNECTION_POOL_SIZE", "50"))
@@ -137,14 +139,14 @@ LANGSMITH_PROJECT = os.getenv("LANGSMITH_PROJECT", "luat-giao-duc-agent")
 
 # --- Redis Configuration for Caching ---
 REDIS_HOST = os.getenv("REDIS_HOST", "localhost")
-REDIS_PORT = int(os.getenv("REDIS_PORT", "6379"))
+REDIS_PORT = int(os.getenv("REDIS_PORT", "27479"))
 REDIS_DB = int(os.getenv("REDIS_DB", "0"))
 REDIS_PASSWORD = os.getenv("REDIS_PASSWORD", "")
 REDIS_SSL = os.getenv("REDIS_SSL", "False").lower() in ("true", "1", "yes")
 
 # --- GraphRAG Feature Flags ---
-GRAPHRAG_ENABLED = os.getenv("GRAPHRAG_ENABLED", "false").lower() == "true"
-GRAPHRAG_DEFAULT = os.getenv("GRAPHRAG_DEFAULT", "false").lower() == "true"  # Whether to use GraphRAG by default
+GRAPHRAG_ENABLED = os.getenv("GRAPHRAG_ENABLED", "true").lower() == "true"
+GRAPHRAG_DEFAULT = os.getenv("GRAPHRAG_DEFAULT", "true").lower() == "true"  # Whether to use GraphRAG by default
 GRAPHRAG_CACHE_TTL = int(os.getenv("GRAPHRAG_CACHE_TTL", "300"))  # Cache TTL in seconds
 GRAPHRAG_VECTOR_WEIGHT = float(os.getenv("GRAPHRAG_VECTOR_WEIGHT", "0.8"))
 GRAPHRAG_GRAPH_WEIGHT = float(os.getenv("GRAPHRAG_GRAPH_WEIGHT", "0.2"))
