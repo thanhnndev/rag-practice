@@ -46,7 +46,7 @@ hoá (k1 = 1,2; b = 0,75). Tiếng Việt được tách theo âm tiết và c�
 nên không cần bộ tách từ riêng.
 
 **Vì sao hybrid?**
-Hai cách bù cho nhau: dense hiểu nghĩa, BM25 bắt đúng thuật ngữ. Trên golden set, hit@1 tăng 0,47 → 0,58,
+Hai cách bù cho nhau: dense hiểu nghĩa, BM25 bắt đúng thuật ngữ. Trên golden set, hit@1 tăng 0,47 → 0,60,
 hit@5 tăng 0,69 → 0,80; riêng câu ngữ nghĩa hit@1 tăng 0,70 → 0,83. Lưu ý: hit@3 toàn bộ gần như không đổi
 (0,69 → 0,67), hybrid không thắng ở mọi chỉ số.
 
@@ -56,7 +56,7 @@ hit@5 tăng 0,69 → 0,80; riêng câu ngữ nghĩa hit@1 tăng 0,70 → 0,83. L
 
 **Chỉ hybrid đã đủ với câu trích dẫn chưa?**
 Chưa (hit@5 = 0,12). Phải phân tích truy vấn: nhận ra số hiệu, tên luật, số Điều rồi lọc theo metadata. Bước này
-đưa hit@1 toàn bộ từ 0,58 lên 0,89.
+đưa hit@1 toàn bộ từ 0,60 lên 0,89.
 
 ## D. Top-k và rerank
 

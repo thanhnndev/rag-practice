@@ -70,7 +70,7 @@ Golden set: 50 câu ([evals/golden_set.json](../evals/golden_set.json)); 45 câu
 | Chiến lược | hit@1 | hit@3 | hit@5 | MRR@10 |
 |---|---|---|---|---|
 | Dense | 0,47 | 0,69 | 0,69 | 0,56 |
-| Hybrid (+BM25) | 0,58 | 0,67 | 0,80 | 0,68 |
+| Hybrid (+BM25) | 0,60 | 0,67 | 0,80 | 0,68 |
 | + Phân tích truy vấn pháp luật | 0,89 | 0,93 | 0,98 | 0,92 |
 | + Cohere rerank | **0,96** | **1,00** | **1,00** | **0,98** |
 

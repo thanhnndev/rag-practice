@@ -8,9 +8,9 @@
 | dense | amendment | 0.00 | 0.57 | 0.57 | 0.23 |
 | dense | citation | 0.00 | 0.00 | 0.00 | 0.00 |
 | dense | semantic | 0.70 | 0.90 | 0.90 | 0.79 |
-| hybrid | tất cả | 0.58 | 0.67 | 0.80 | 0.68 |
-| hybrid | amendment | 0.14 | 0.43 | 0.86 | 0.41 |
-| hybrid | citation | 0.00 | 0.00 | 0.12 | 0.11 |
+| hybrid | tất cả | 0.60 | 0.67 | 0.80 | 0.68 |
+| hybrid | amendment | 0.29 | 0.43 | 0.86 | 0.48 |
+| hybrid | citation | 0.00 | 0.00 | 0.12 | 0.10 |
 | hybrid | semantic | 0.83 | 0.90 | 0.97 | 0.89 |
 | legal | tất cả | 0.89 | 0.93 | 0.98 | 0.92 |
 | legal | amendment | 1.00 | 1.00 | 1.00 | 1.00 |
